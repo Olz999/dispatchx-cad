@@ -1,0 +1,446 @@
+{
+ "start": {
+  "credits": 30000,
+  "vehicles": [
+   "SRV",
+   "DCA",
+   "DCA",
+   "DCA",
+   "OTL"
+  ],
+  "building": "STANDARD",
+  "hospital": {
+   "type": "standard",
+   "depts": [
+    "ed",
+    "theatres",
+    "paeds"
+   ]
+  }
+ },
+ "buildings": [
+  {
+   "code": "ACRP",
+   "name": "Ambulance Community Response Post",
+   "spaces": 2,
+   "cost": 3000,
+   "upgrades": [
+    "parking"
+   ]
+  },
+  {
+   "code": "STANDARD",
+   "name": "Ambulance Station",
+   "spaces": 10,
+   "cost": 10000,
+   "upgrades": [
+    "parking",
+    "wash"
+   ]
+  },
+  {
+   "code": "MRC",
+   "name": "Ambulance Make Ready Centre",
+   "spaces": 20,
+   "cost": 25000,
+   "upgrades": [
+    "parking",
+    "wash",
+    "fuel",
+    "workshop"
+   ]
+  },
+  {
+   "code": "HART",
+   "name": "Hazardous Area Response Team Base",
+   "spaces": 5,
+   "cost": 50000,
+   "upgrades": [
+    "parking",
+    "wash",
+    "fuel",
+    "workshop"
+   ]
+  },
+  {
+   "code": "LOGISTICS",
+   "name": "Ambulance Logistics Hub",
+   "spaces": 5,
+   "cost": 30000,
+   "upgrades": [
+    "parking",
+    "wash",
+    "fuel",
+    "workshop"
+   ]
+  },
+  {
+   "code": "EOC",
+   "name": "Emergency Operations Centre",
+   "spaces": 0,
+   "cost": 0,
+   "upgrades": [],
+   "limit": 1
+  },
+  {
+   "code": "HEMS",
+   "name": "Air Ambulance Base",
+   "spaces": 2,
+   "cost": 100000,
+   "upgrades": [
+    "parking",
+    "wash",
+    "fuel",
+    "workshop"
+   ]
+  }
+ ],
+ "buildingUpgrades": {
+  "parking": {
+   "name": "Additional Parking",
+   "what": "Adds 2 additional parking spaces for vehicles",
+   "max": 5,
+   "cost": 3000
+  },
+  "wash": {
+   "name": "Wash Bay",
+   "what": "Vehicle wash and decontamination for vehicles",
+   "max": 1,
+   "cost": 5000
+  },
+  "fuel": {
+   "name": "Fuel Bunker",
+   "what": "On-site refuelling for vehicles",
+   "max": 1,
+   "cost": 2500
+  },
+  "workshop": {
+   "name": "Workshop",
+   "what": "Vehicle repair and maintenance",
+   "max": 1,
+   "cost": 7000
+  }
+ },
+ "vehicles": [
+  {
+   "code": "CFR",
+   "name": "Community First Responder",
+   "cost": 500,
+   "crew": 1,
+   "prefix": "CFR",
+   "at": [
+    "ACRP",
+    "STANDARD"
+   ]
+  },
+  {
+   "code": "ECFR",
+   "name": "Emergency Community First Responder",
+   "cost": 1000,
+   "crew": 1,
+   "prefix": "ECFR",
+   "at": [
+    "ACRP",
+    "STANDARD"
+   ]
+  },
+  {
+   "code": "SRV",
+   "name": "Single Response Vehicle",
+   "cost": 4000,
+   "crew": 1,
+   "prefix": "C",
+   "at": [
+    "ACRP",
+    "STANDARD",
+    "MRC"
+   ]
+  },
+  {
+   "code": "DCA",
+   "name": "Double Crewed Ambulance",
+   "cost": 5000,
+   "crew": 2,
+   "prefix": "",
+   "at": [
+    "ACRP",
+    "STANDARD",
+    "MRC"
+   ]
+  },
+  {
+   "code": "OTL",
+   "name": "Operational Team Leader",
+   "cost": 8000,
+   "crew": 1,
+   "prefix": "T",
+   "at": [
+    "STANDARD",
+    "MRC"
+   ]
+  },
+  {
+   "code": "PPSRV",
+   "name": "Paramedic Practitioner SRV",
+   "cost": 10000,
+   "crew": 1,
+   "prefix": "P",
+   "at": [
+    "STANDARD",
+    "MRC"
+   ]
+  },
+  {
+   "code": "CCSRV",
+   "name": "Critical Care SRV",
+   "cost": 10000,
+   "crew": 1,
+   "prefix": "CC",
+   "at": [
+    "STANDARD",
+    "MRC"
+   ]
+  },
+  {
+   "code": "IRU",
+   "name": "Incident Response Unit",
+   "cost": 12000,
+   "crew": 2,
+   "prefix": "IRU",
+   "at": [
+    "HART"
+   ]
+  },
+  {
+   "code": "ATV",
+   "name": "All Terrain Vehicle",
+   "cost": 12000,
+   "crew": 1,
+   "prefix": "ATV",
+   "at": [
+    "HART"
+   ]
+  },
+  {
+   "code": "MCU",
+   "name": "Mass Casualty Unit",
+   "cost": 15000,
+   "crew": 2,
+   "prefix": "MCU",
+   "at": [
+    "LOGISTICS"
+   ]
+  },
+  {
+   "code": "ACU",
+   "name": "Ambulance Command Unit",
+   "cost": 20000,
+   "crew": 2,
+   "prefix": "ACU",
+   "at": [
+    "HART",
+    "LOGISTICS"
+   ]
+  },
+  {
+   "code": "WV",
+   "name": "Welfare Vehicle",
+   "cost": 15000,
+   "crew": 2,
+   "prefix": "WV",
+   "at": [
+    "HART",
+    "LOGISTICS"
+   ]
+  }
+ ],
+ "hospitalTypes": [
+  {
+   "code": "standard",
+   "name": "Standard Hospital",
+   "cost": 50000,
+   "depts": [
+    "ed",
+    "theatres",
+    "gynae",
+    "urology",
+    "delivery",
+    "neurology",
+    "neurosurgery",
+    "cardiology",
+    "stroke",
+    "paeds"
+   ]
+  },
+  {
+   "code": "trauma",
+   "name": "Trauma Unit",
+   "cost": 100000,
+   "depts": [
+    "ed",
+    "theatres",
+    "gynae",
+    "urology",
+    "delivery",
+    "neurology",
+    "neurosurgery",
+    "cardiology",
+    "stroke",
+    "paeds",
+    "trauma",
+    "burns",
+    "critical"
+   ]
+  },
+  {
+   "code": "major",
+   "name": "Major Trauma Unit",
+   "cost": 150000,
+   "depts": [
+    "ed",
+    "theatres",
+    "gynae",
+    "urology",
+    "delivery",
+    "neurology",
+    "neurosurgery",
+    "cardiology",
+    "stroke",
+    "paeds",
+    "trauma",
+    "burns",
+    "critical"
+   ]
+  },
+  {
+   "code": "specialist",
+   "name": "Specialist Hospital",
+   "cost": 120000,
+   "depts": [
+    "ed",
+    "hasu",
+    "ppci",
+    "ent"
+   ]
+  }
+ ],
+ "departments": {
+  "ed": {
+   "name": "Accident & Emergency",
+   "cost": 0
+  },
+  "theatres": {
+   "name": "Operating Theatres",
+   "cost": 8000
+  },
+  "gynae": {
+   "name": "Gynaecology",
+   "cost": 6000
+  },
+  "urology": {
+   "name": "Urology",
+   "cost": 6000
+  },
+  "delivery": {
+   "name": "Central Delivery Suite",
+   "cost": 9000
+  },
+  "neurology": {
+   "name": "Neurology",
+   "cost": 8000
+  },
+  "neurosurgery": {
+   "name": "Neurosurgery",
+   "cost": 15000
+  },
+  "cardiology": {
+   "name": "Cardiology",
+   "cost": 10000
+  },
+  "stroke": {
+   "name": "Stroke Centre",
+   "cost": 12000
+  },
+  "paeds": {
+   "name": "Paediatrics",
+   "cost": 8000
+  },
+  "trauma": {
+   "name": "Traumatology",
+   "cost": 12000
+  },
+  "burns": {
+   "name": "Burns",
+   "cost": 10000
+  },
+  "critical": {
+   "name": "Critical Care",
+   "cost": 12000
+  },
+  "hasu": {
+   "name": "Hyper Acute Stroke Unit",
+   "cost": 15000
+  },
+  "ppci": {
+   "name": "PPCI (heart attack)",
+   "cost": 15000
+  },
+  "ent": {
+   "name": "ENT",
+   "cost": 5000
+  }
+ },
+ "economy": {
+  "correctTransport": 250,
+  "okTransport": 125,
+  "incidentComplete": 500,
+  "missedTarget": {
+   "1": 0,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0,
+   "6": 0
+  },
+  "wrongDestination": 40,
+  "preAlert": 125,
+  "dischargeOnScene": 125
+ },
+ "ssp": {
+  "posts": [
+   "ACRP",
+   "STANDARD",
+   "MRC"
+  ],
+  "levels": {
+   "1": "Low",
+   "2": "Normal",
+   "3": "Elevated",
+   "4": "High",
+   "5": "Severe"
+  },
+  "defaults": {
+   "ACRP": [
+    0,
+    0,
+    1,
+    1,
+    1
+   ],
+   "STANDARD": [
+    1,
+    1,
+    2,
+    2,
+    3
+   ],
+   "MRC": [
+    1,
+    2,
+    2,
+    3,
+    3
+   ]
+  }
+ }
+}

@@ -1,0 +1,458 @@
+[
+ {
+  "key": "call1",
+  "label": "New Category 1 incident",
+  "hint": "A new immediately life-threatening incident. Large and pulsing.",
+  "mode": "banner",
+  "sound": "critical",
+  "sample": {
+   "title": "NEW CATEGORY 1 EMR CALL"
+  }
+ },
+ {
+  "key": "call",
+  "label": "New EMR incident",
+  "hint": "A new EMR incident is created.",
+  "mode": "banner",
+  "sound": "priority",
+  "sample": {
+   "title": "NEW EMR CALL"
+  }
+ },
+ {
+  "key": "catCritical",
+  "label": "Escalated to Category 1",
+  "hint": "An incident is raised to Category 1. Shows the old and new Category.",
+  "mode": "banner",
+  "sound": "critical",
+  "sample": {
+   "title": "INCIDENT RAISED TO CATEGORY 1",
+   "text": "Sample \u00b7 Category 2 \u2192 1"
+  }
+ },
+ {
+  "key": "catChange",
+  "label": "Call category change",
+  "hint": "An incident is raised to Category 2 or 3. Shows the old and new Category.",
+  "mode": "banner",
+  "sound": "change",
+  "sample": {
+   "title": "CATEGORY CHANGE",
+   "text": "Sample \u00b7 Category 3 \u2192 2"
+  }
+ },
+ {
+  "key": "callback",
+  "label": "Caller ringing back",
+  "hint": "A caller reconnects or provides an update.",
+  "mode": "banner",
+  "sound": "priority",
+  "sample": {
+   "title": "CALLER RINGING BACK",
+   "text": "Sample"
+  }
+ },
+ {
+  "key": "patientCritical",
+  "label": "Critical patient update",
+  "hint": "A waiting patient deteriorates to a life-threatening state.",
+  "mode": "banner",
+  "sound": "critical",
+  "sample": {
+   "title": "CRITICAL PATIENT UPDATE",
+   "text": "Sample \u00b7 now Category 1"
+  }
+ },
+ {
+  "key": "backup",
+  "label": "Immediate backup required",
+  "hint": "A crew asks for urgent assistance. Stays until a resource is allocated.",
+  "mode": "banner",
+  "sound": "emergency",
+  "sample": {
+   "title": "IMMEDIATE BACKUP REQUIRED",
+   "text": "583 \u00b7 Sample"
+  },
+  "ack": true
+ },
+ {
+  "key": "sceneUnsafe",
+  "label": "Scene unsafe",
+  "hint": "A crew reports an immediate safety concern. Stays until acknowledged.",
+  "mode": "banner",
+  "sound": "emergency",
+  "sample": {
+   "title": "SCENE UNSAFE",
+   "text": "583 \u00b7 Sample"
+  },
+  "ack": true
+ },
+ {
+  "key": "criticalIncident",
+  "label": "Critical incident declared",
+  "hint": "Major incident status when many emergency incidents are waiting. Stays until acknowledged.",
+  "mode": "banner",
+  "sound": "critical",
+  "sample": {
+   "title": "CRITICAL INCIDENT DECLARED",
+   "text": "6 emergency incidents waiting"
+  },
+  "ack": true
+ },
+ {
+  "key": "dispatchDown",
+  "label": "Dispatch system disruption",
+  "hint": "Dispatch functions become unavailable for a short time. Stays until restored.",
+  "mode": "banner",
+  "sound": "critical",
+  "sample": {
+   "title": "DISPATCH SYSTEM DISRUPTION",
+   "text": "Allocation unavailable"
+  },
+  "ack": true
+ },
+ {
+  "key": "escalated",
+  "label": "Incident escalated",
+  "hint": "An incident has waited far beyond its response target and needs urgent review.",
+  "mode": "banner",
+  "sound": "priority",
+  "sample": {
+   "title": "INCIDENT ESCALATED",
+   "text": "Sample"
+  }
+ },
+ {
+  "key": "unassigned",
+  "label": "Critical response unassigned",
+  "hint": "A Category 1 incident has no resource after one minute. Stays until one is allocated.",
+  "mode": "banner",
+  "sound": "critical",
+  "sample": {
+   "title": "CRITICAL RESPONSE UNASSIGNED",
+   "text": "Sample"
+  },
+  "ack": true
+ },
+ {
+  "key": "alertCancelled",
+  "label": "Emergency alert cancelled",
+  "hint": "A crew emergency is resolved by control.",
+  "mode": "banner",
+  "sound": "change",
+  "sample": {
+   "title": "EMERGENCY ALERT CANCELLED",
+   "text": "583 \u00b7 crew emergency resolved"
+  }
+ },
+ {
+  "key": "demand",
+  "label": "Demand level changes",
+  "hint": "Operational demand changes level. Shows the previous and new level.",
+  "mode": "banner",
+  "sound": "change",
+  "sample": {
+   "title": "DEMAND LEVEL CHANGE",
+   "text": "Low \u2192 Medium"
+  }
+ },
+ {
+  "key": "target",
+  "label": "Target missed",
+  "hint": "An incident has waited longer than its response target.",
+  "mode": "banner",
+  "sound": "priority",
+  "sample": {
+   "title": "TARGET MISSED",
+   "text": "Sample"
+  }
+ },
+ {
+  "key": "targetRisk",
+  "label": "Target at risk",
+  "hint": "An incident has used 80% of its response target with no vehicle on scene.",
+  "mode": "banner",
+  "sound": "request",
+  "sample": {
+   "title": "TARGET AT RISK",
+   "text": "Sample"
+  }
+ },
+ {
+  "key": "allocated",
+  "label": "Resource allocated",
+  "hint": "A resource is assigned to an incident.",
+  "mode": "toast",
+  "sound": "confirm",
+  "sample": {
+   "text": "583 allocated to Sample incident."
+  }
+ },
+ {
+  "key": "c1Auto",
+  "label": "C1 auto allocation",
+  "hint": "The system sent the nearest suitable resource to a new Category 1 incident.",
+  "mode": "toast",
+  "sound": "confirm",
+  "sample": {
+   "text": "583 auto allocated to Sample incident (about 6 min away)."
+  }
+ },
+ {
+  "key": "c1AutoFail",
+  "label": "C1 auto allocation: no resource",
+  "hint": "No suitable resource was found for a Category 1 incident. Allocate one yourself.",
+  "mode": "banner",
+  "sound": "critical",
+  "sample": {
+   "title": "C1 AUTO ALLOCATION: NO RESOURCE",
+   "text": "Sample incident \u00b7 nothing suitable within 10 miles. Allocate manually."
+  }
+ },
+ {
+  "key": "stoodDown",
+  "label": "Resource stood down",
+  "hint": "An assignment is cancelled or stood down.",
+  "mode": "toast",
+  "sound": "change",
+  "sample": {
+   "text": "583 stood down."
+  }
+ },
+ {
+  "key": "transport",
+  "label": "Transport request",
+  "hint": "A crew has finished and needs a transport decision, or needs a double crewed ambulance to convey.",
+  "mode": "toast",
+  "sound": "request",
+  "sample": {
+   "text": "C462 requests transport at Sample incident."
+  }
+ },
+ {
+  "key": "clear",
+  "label": "Resource available / clear",
+  "hint": "A resource returns to availability.",
+  "mode": "toast",
+  "sound": "soft",
+  "sample": {
+   "text": "583 is clear."
+  }
+ },
+ {
+  "key": "update",
+  "label": "Incident updated",
+  "hint": "Routine incident details change.",
+  "mode": "toast",
+  "sound": "soft",
+  "sample": {
+   "text": "Clinical update logged."
+  }
+ },
+ {
+  "key": "duplicate",
+  "label": "Incident duplicate",
+  "hint": "A possible duplicate is flagged for review.",
+  "mode": "toast",
+  "sound": "request",
+  "sample": {
+   "text": "Possible duplicate: Sample and Sample."
+  }
+ },
+ {
+  "key": "location",
+  "label": "Location updated",
+  "hint": "An incident location is corrected.",
+  "mode": "toast",
+  "sound": "change",
+  "sample": {
+   "text": "Sample location updated."
+  }
+ },
+ {
+  "key": "extraResource",
+  "label": "Additional resource request",
+  "hint": "A crew asks for another resource without immediate danger.",
+  "mode": "toast",
+  "sound": "request",
+  "sample": {
+   "text": "583 requests another resource at Sample."
+  }
+ },
+ {
+  "key": "restored",
+  "label": "Connection restored",
+  "hint": "Normal dispatch connection returns.",
+  "mode": "toast",
+  "sound": "confirm",
+  "sample": {
+   "text": "Dispatch connection restored."
+  }
+ },
+ {
+  "key": "catDown",
+  "label": "Category lowered",
+  "hint": "An incident is downgraded.",
+  "mode": "toast",
+  "sound": "change",
+  "sample": {
+   "text": "Sample \u00b7 Category 2 \u2192 3"
+  }
+ },
+ {
+  "key": "transporting",
+  "label": "Resource transporting",
+  "hint": "A resource leaves the scene with a patient.",
+  "mode": "toast",
+  "sound": "none",
+  "sample": {
+   "text": "583 conveying patient to hospital."
+  }
+ },
+ {
+  "key": "onScene",
+  "label": "First on scene (target missed)",
+  "hint": "The first vehicle arrives after the target has passed.",
+  "mode": "toast",
+  "sound": "soft",
+  "sample": {
+   "text": "583 on scene. Target missed."
+  }
+ },
+ {
+  "key": "targetMet",
+  "label": "Response target met",
+  "hint": "The first vehicle arrives inside the target and earns credits.",
+  "mode": "toast",
+  "sound": "confirm",
+  "sample": {
+   "text": "583 on scene in 05:12. Target met, +100 credits."
+  }
+ },
+ {
+  "key": "closed",
+  "label": "Incident closed",
+  "hint": "An incident is closed.",
+  "mode": "toast",
+  "sound": "none",
+  "sample": {
+   "text": "Incident closed."
+  }
+ },
+ {
+  "key": "callMissed",
+  "label": "Call abandoned",
+  "hint": "A ringing call was not answered in time.",
+  "mode": "toast",
+  "sound": "soft",
+  "sample": {
+   "text": "A call was abandoned before it was answered."
+  }
+ },
+ {
+  "key": "mealStart",
+  "label": "Meal break started",
+  "hint": "A crew starts its meal break. Click the toast to zoom to the vehicle.",
+  "mode": "toast",
+  "sound": "soft",
+  "sample": {
+   "text": "583 has started its meal break."
+  }
+ },
+ {
+  "key": "mealEnd",
+  "label": "Meal break finished",
+  "hint": "A crew finishes its meal break and becomes available.",
+  "mode": "toast",
+  "sound": "confirm",
+  "sample": {
+   "text": "583 has finished its meal break and is available."
+  }
+ },
+ {
+  "key": "wrongDestination",
+  "label": "Wrong destination",
+  "hint": "A hospital cannot treat the patient and sends the crew on. Costs credits and time.",
+  "mode": "toast",
+  "sound": "priority",
+  "sample": {
+   "title": "WRONG DESTINATION",
+   "text": "Sample hospital cannot treat this patient. Crew redirected. -40 credits."
+  }
+ },
+ {
+  "key": "hospitalDivert",
+  "label": "Hospital on divert",
+  "hint": "A hospital closes to ambulance arrivals for a while.",
+  "mode": "toast",
+  "sound": "change",
+  "sample": {
+   "text": "Sample hospital is on divert and closed to ambulance arrivals."
+  }
+ },
+ {
+  "key": "hospitalDivertEnd",
+  "label": "Hospital reopened",
+  "hint": "A hospital on divert reopens to ambulance arrivals.",
+  "mode": "toast",
+  "sound": "confirm",
+  "sample": {
+   "text": "Sample hospital has reopened to ambulance arrivals."
+  }
+ },
+ {
+  "key": "shiftEnd",
+  "label": "Crew signed off",
+  "hint": "A crew has finished its shift and signed off at base.",
+  "mode": "off",
+  "sound": "none",
+  "sample": {
+   "text": "412 crew has signed off at Dartford Ambulance Station.",
+   "callsign": "412"
+  }
+ },
+ {
+  "key": "vehicleService",
+  "label": "Vehicle out of service",
+  "hint": "A vehicle needs fuel, cleaning or repairs and is out of service for a while.",
+  "mode": "toast",
+  "sound": "soft",
+  "sample": {
+   "text": "412 is out of service for refuelling.",
+   "callsign": "412"
+  }
+ },
+ {
+  "key": "sspAssigned",
+  "label": "Standby assigned",
+  "hint": "A resource is manually assigned to a standby post.",
+  "mode": "toast",
+  "sound": "confirm",
+  "sample": {
+   "text": "412 assigned to standby at Dartford Station.",
+   "callsign": "412"
+  }
+ },
+ {
+  "key": "sspCancelled",
+  "label": "Standby cancelled",
+  "hint": "A standby assignment is cancelled.",
+  "mode": "toast",
+  "sound": "soft",
+  "sample": {
+   "text": "412 standby assignment cancelled.",
+   "callsign": "412"
+  }
+ },
+ {
+  "key": "sspArrived",
+  "label": "Standby cover started",
+  "hint": "A resource arrives at its standby post and cover begins.",
+  "mode": "toast",
+  "sound": "soft",
+  "sample": {
+   "text": "412 is at Dartford Station. Standby cover started.",
+   "callsign": "412"
+  }
+ }
+]

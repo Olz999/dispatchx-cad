@@ -1,0 +1,9 @@
+{
+  "requireLogin": false,
+  "email": { "max": 254 },
+  "password": { "min": 10, "max": 128, "needLetter": true, "needNumber": true },
+  "operatorId": { "min": 4, "max": 8, "pattern": "^[0-9]+$", "hint": "4 to 8 digits" },
+  "username": { "min": 3, "max": 24, "pattern": "^[a-z0-9._-]+$", "hint": "3 to 24 letters, numbers, dots, dashes or underscores" },
+  "displayName": { "min": 1, "max": 40 },
+  "lockout": { "failures": 5, "seconds": 60 }
+}

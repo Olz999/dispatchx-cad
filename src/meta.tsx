@@ -1,0 +1,56 @@
+import { Icon } from './ui';
+
+export type Meta = { icon: string; tone: string; role?: string };
+export const VEH: Record<string, Meta> = {
+  CFR: { icon: 'users', tone: 'teal', role: 'Community' }, ECFR: { icon: 'users', tone: 'teal', role: 'Community' },
+  SRV: { icon: 'car', tone: 'green', role: 'Response' }, DCA: { icon: 'truck', tone: 'blue', role: 'Ambulance' },
+  OTL: { icon: 'star', tone: 'indigo', role: 'Command' }, PPSRV: { icon: 'car', tone: 'green', role: 'Response' },
+  CCSRV: { icon: 'pulse', tone: 'red', role: 'Critical care' }, IRU: { icon: 'flame', tone: 'orange', role: 'Specialist' },
+  ATV: { icon: 'mountain', tone: 'orange', role: 'Specialist' }, MCU: { icon: 'users', tone: 'purple', role: 'Major incident' },
+  ACU: { icon: 'radio', tone: 'purple', role: 'Major incident' }, WV: { icon: 'heart', tone: 'pink', role: 'Welfare' },
+};
+export const BLD: Record<string, Meta> = {
+  ACRP: { icon: 'cross', tone: 'teal' }, STANDARD: { icon: 'cross', tone: 'blue' }, MRC: { icon: 'cross', tone: 'indigo' },
+  HART: { icon: 'flame', tone: 'orange' }, LOGISTICS: { icon: 'box', tone: 'purple' }, EOC: { icon: 'radio', tone: 'red' }, HEMS: { icon: 'plane', tone: 'sky' },
+};
+export const UPG: Record<string, Meta> = {
+  parking: { icon: 'parking', tone: 'slate' }, wash: { icon: 'droplet', tone: 'sky' }, fuel: { icon: 'fuel', tone: 'amber' }, workshop: { icon: 'wrench', tone: 'slate' },
+};
+export const HTYPE: Record<string, Meta> = {
+  standard: { icon: 'hospital', tone: 'blue' }, trauma: { icon: 'hospital', tone: 'orange' }, major: { icon: 'hospital', tone: 'red' }, specialist: { icon: 'hospital', tone: 'purple' },
+};
+export const DEPT: Record<string, Meta> = {
+  ed: { icon: 'siren', tone: 'red' }, theatres: { icon: 'wrench', tone: 'slate' }, gynae: { icon: 'heart', tone: 'pink' }, urology: { icon: 'droplet', tone: 'sky' },
+  delivery: { icon: 'baby', tone: 'pink' }, neurology: { icon: 'brain', tone: 'purple' }, neurosurgery: { icon: 'brain', tone: 'indigo' }, cardiology: { icon: 'heart', tone: 'red' },
+  stroke: { icon: 'brain', tone: 'orange' }, paeds: { icon: 'baby', tone: 'teal' }, trauma: { icon: 'wrench', tone: 'orange' }, burns: { icon: 'flame', tone: 'orange' },
+  critical: { icon: 'pulse', tone: 'red' }, hasu: { icon: 'brain', tone: 'orange' }, ppci: { icon: 'heart', tone: 'red' }, ent: { icon: 'search', tone: 'teal' },
+};
+export const CAPM: Record<string, Meta> = {
+  ed: { icon: 'siren', tone: 'red' }, paeds: { icon: 'baby', tone: 'teal' }, maternity: { icon: 'baby', tone: 'pink' }, stroke: { icon: 'brain', tone: 'orange' },
+  mtc: { icon: 'pulse', tone: 'red' }, tu: { icon: 'wrench', tone: 'orange' }, ppci: { icon: 'heart', tone: 'red' }, miu: { icon: 'plus', tone: 'green' },
+};
+export const LEVEL: Record<string, string> = { Normal: 'green', Busy: 'amber', 'Under pressure': 'orange', Critical: 'red' };
+
+export const Tile = ({ meta, size = 40 }: { meta: Meta; size?: number }) => (
+  <span className={`tile t-${meta.tone}`} style={{ width: size, height: size }}><Icon n={meta.icon} size={Math.round(size * 0.5)} /></span>
+);
+export const Badge = ({ tone = 'slate', icon, children, title }: { tone?: string; icon?: string; children: any; title?: string }) => (
+  <span className={`bdg t-${tone}`} title={title}>{icon && <Icon n={icon} size={11} />}{children}</span>
+);
+export const statusTone = (st: string) => (['AT POST', 'AVAILABLE', 'CLEAR'].includes(st) ? 'green' : ['END OF SHIFT', 'OOS UNAVAILABLE', 'OOS AVAILABLE'].includes(st) ? 'slate' : st === 'MEAL BREAK' ? 'amber' : st === 'CREW EMERGENCY' ? 'red' : 'blue');
+export const Meter = ({ v, label, tone, wide }: { v: number; label?: string; tone?: string; wide?: boolean }) => (
+  <span className={wide ? 'meter wide' : 'meter'} title={label}><i className={tone ? `t-${tone}` : v < 25 ? 't-red' : v < 50 ? 't-amber' : 't-green'} style={{ width: Math.max(3, Math.min(100, Math.round(v))) + '%' }} /></span>
+);
+export const goMap = (act: any, id: string, lat: number, lng: number) => { act({ type: 'MAP_FOCUS', id, lat, lng }); window.location.hash = '#/map'; };
+
+/** The icons a player can choose from for buildings. */
+export const ICON_LIBRARY = ['cross', 'building', 'warehouse', 'truck', 'car', 'siren', 'hospital', 'pulse', 'heart', 'shield', 'star', 'flame', 'plane', 'box', 'radio', 'users', 'wrench', 'mountain', 'pin', 'parking', 'fuel', 'droplet', 'brain', 'baby'];
+/** Building types a default icon can be set for. 'HOSPITAL' covers every hospital. */
+export const BUILDING_TYPES: [string, string][] = [['STANDARD', 'Ambulance Station'], ['ACRP', 'Ambulance Community Response Post'], ['MRC', 'Make Ready Centre'], ['HART', 'HART Base'], ['LOGISTICS', 'Logistics Hub'], ['EOC', 'Emergency Operations Centre'], ['HEMS', 'HEMS Base'], ['HOSPITAL', 'Hospital']];
+/** The icon the player chose for one building: its own choice first, then the choice for its type. Empty means the standard icon. */
+export const chosenIcon = (g: any, b: any, hospital = false): string =>
+  g?.settings?.buildingIcons?.[hospital ? 'h:' + (b.id ?? b.name) : b.id] || g?.settings?.buildingTypeIcons?.[hospital ? 'HOSPITAL' : b.code || 'STANDARD'] || '';
+/** A building's icon and colour, honouring any icon the player chose in Buildings Management. */
+export const bldMeta = (g: any, b: any): Meta => ({ ...(BLD[b.code] || BLD.STANDARD), icon: chosenIcon(g, b) || (BLD[b.code] || BLD.STANDARD).icon });
+/** A hospital's tile, honouring any icon the player chose for hospitals. */
+export const hospMeta = (g: any, h: any, base: Meta): Meta => ({ ...base, icon: chosenIcon(g, h, true) || base.icon });
