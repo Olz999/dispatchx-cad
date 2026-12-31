@@ -52,13 +52,16 @@ const methods = {
   spend(cost) { if (this.s.credits < cost) return false; this.s.credits -= cost; return true; },
   // Buildings of the same service keep the full gap. Buildings of different services may stand close together (a fire
   // station beside an ambulance station or hospital is normal), so they only need to avoid sitting on top of each other.
-  placeOk(lat, lng, minM = 120, service = 'ambulance') {
+  placeOk(lat, lng, minM = 120, service = 'ambulance', code = null) {
     if (typeof lat !== 'number' || typeof lng !== 'number' || !isFinite(lat) || !isFinite(lng)) return 'Choose a place on the map.';
     const rg = this.s.region;
     if (rg && rg.center && hav(lat, lng, rg.center[0], rg.center[1]) > rg.radiusKm * 1250) return 'That is outside your play area.';
     const near = (o, m) => { const d = hav(lat, lng, o.lat, o.lng); return d < m ? `Too close to ${o.name}. Keep at least ${m} m away (it is ${Math.round(d)} m).` : null; };
     const OTHER = 25;
-    for (const st of this.s.stations) { const bad = near(st, (st.service || 'ambulance') === service ? minM : Math.min(minM, OTHER)); if (bad) return bad; }
+    // A Custody Suite or Police Control Room may stand next to a different police building (they usually share a site),
+    // but two of the same kind keep the full gap.
+    const SUPPORT = new Set(['CUSTODY', 'PCR']);
+    for (const st of this.s.stations) { const same = (st.service || 'ambulance') === service && !((SUPPORT.has(code) || SUPPORT.has(st.code)) && code !== st.code); const bad = near(st, same ? minM : Math.min(minM, OTHER)); if (bad) return bad; }
     for (const h of this.s.hospitals) { const bad = near(h, service === 'ambulance' ? minM : Math.min(minM, OTHER)); if (bad) return bad; }
     return null;
   },
@@ -98,7 +101,7 @@ const methods = {
   shopBuyBuilding({ code, lat, lng, name }) {
     const b = B(code); if (!b) return { ok: false, error: 'Unknown building.' };
     if (b.limit && this.s.stations.filter((x) => x.code === code).length >= b.limit) return { ok: false, error: `You can only have ${b.limit} ${b.name}.` };
-    const bad = this.placeOk(lat, lng, 120, b.service || 'ambulance'); if (bad) return { ok: false, error: bad };
+    const bad = this.placeOk(lat, lng, 120, b.service || 'ambulance', b.code); if (bad) return { ok: false, error: bad };
     const nm = this.cleanName(name) || `${b.name} ${this.s.stations.filter((x) => x.code === code).length + 1}`;
     // Your first Custody Suite is free.
     const cost = code === 'CUSTODY' && !this.s.stations.some((x) => x.code === 'CUSTODY') ? 0 : b.cost;
