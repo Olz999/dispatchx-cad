@@ -7,7 +7,7 @@ import { mergedGroups } from '../catalogue';
 import logoUrl from '../assets/logo.png';
 import { set, Card, Field, Select } from './sx';
 
-export const APP = { name: 'DispatchX CAD', version: '0.7.4', phase: 'Phase 6 complete', build: '2026.12.31.3', released: '31 Dec 2026' };
+export const APP = { name: 'DispatchX CAD', version: '0.7.5', phase: 'Phase 6 complete', build: '2026.12.31.4', released: '31 Dec 2026' };
 
 export function Updates() {
   const [u, setU] = useState<any>(null); const [busy, setBusy] = useState(false);
@@ -87,6 +87,7 @@ export function Roadmap({ g }: any) {
 
 type Cat = 'New features' | 'Improvements' | 'Bug fixes' | 'Interface changes' | 'Configuration changes';
 const REL: { v: string; date: string; items: [Cat, string][] }[] = [
+  { v: '0.7.5', date: '31 Dec 2026', items: [['New features', 'When a new version is found while the game is open, a pop-up appears on the main screen: first showing the download, then offering Install and restart or Later'], ['Bug fixes', 'Installing an update no longer shows the installer window, and the game reopens by itself']] },
   { v: '0.7.4', date: '31 Dec 2026', items: [['Configuration changes', 'Update test: this version was delivered through automatic updates']] },
   { v: '0.7.3', date: '31 Dec 2026', items: [['New features', 'Choose where the map pictures come from in Settings, Map & Region: OpenStreetMap, Geoapify or MapTiler (free key), or your own tile address. There is a Test button, and the game falls back to OpenStreetMap if a key is missing'], ['Configuration changes', 'Phase 6 complete']] },
   { v: '0.7.2', date: '31 Dec 2026', items: [['Interface changes', 'VECTOR CAD is now DispatchX CAD. The new name is used across the game, the installer and the shortcuts'], ['Improvements', 'Saves, backups, accounts and settings from VECTOR CAD are copied across automatically the first time DispatchX CAD starts. The originals are left untouched']] },

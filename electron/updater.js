@@ -25,8 +25,8 @@ function createUpdater({ onChange }) {
   return {
     state: () => ({ ...state }),
     check,
-    /** Closes the game and installs the downloaded update. */
-    install() { try { au.quitAndInstall(false, true); } catch {} },
+    /** Closes the game, installs the downloaded update without showing the installer, and reopens the game. */
+    install() { try { au.quitAndInstall(true, true); } catch {} },
     startAuto() { setTimeout(check, 15000); setInterval(check, 4 * 3600 * 1000); },
   };
 }

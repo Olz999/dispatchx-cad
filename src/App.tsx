@@ -21,6 +21,7 @@ import { userPrefs, fmtDate } from './prefs';
 import { PlaceMap } from './PlaceMap';
 import IncidentWindow from './pages/IncidentWindow';
 import Loading from './Loading';
+import { UpdatePrompt } from './UpdatePrompt';
 import ShiftSummaryScreen, { buildSummary, type Summary } from './auth/ShiftSummary';
 import { Confirm } from './pages/sx';
 import { Toaster, FlowModals, openIncident, Icon, Modal } from './ui';
@@ -371,7 +372,7 @@ export default function App() {
       {g.setup && g.setup.stage === 'hospital' && <PlaceMap key="hs" g={g} free title="Build your first hospital" sub="Your first hospital is free. Click the map where it will be. It is a Standard Hospital with a few basic departments, and you can add more later in the Shop." defaultName={`${g.region.name} Hospital`} confirmLabel="Open hospital"
         summary={<><div className="kv"><span>Building</span><b>Standard Hospital</b></div><div className="kv"><span>Departments</span><b>A&E, Operating Theatres, Paediatrics</b></div><div className="kv"><span>Cost</span><b>Free</b></div></>}
         onConfirm={(lat: number, lng: number, name: string) => act({ type: 'SETUP_HOSPITAL', lat, lng, name })} onClose={() => {}} />}
-      <GameToasts g={g} /><Toaster /><FlowModals g={g} />
+      <GameToasts g={g} /><Toaster /><FlowModals g={g} /><UpdatePrompt main={isMainWin} />
       {confirmEnd && <Confirm title="End your shift?" sub="You will sign off and see your shift summary." body="Incidents and vehicles are saved as they are. When you have read your summary, you can close the application." action="End shift" onClose={() => setConfirmEnd(false)} onDone={async () => { setConfirmEnd(false); const sm = buildSummary(gRef.current); await act({ type: 'SIGN_OFF' }); setSummary(sm); }} />}
     </div>
   );

@@ -636,3 +636,7 @@ body.colresizing{cursor:col-resize;user-select:none}
 
 .iw-fields .iw-addr{max-width:360px}.iw-fields .iw-addr b{line-height:1.3}
 .iw-alloc{font-weight:600;color:var(--danger)}.iw-alloc.ok{color:var(--ok)}
+
+/* update prompt */
+.upd-bar{height:10px;border-radius:6px;background:var(--line,#2a2f3a);overflow:hidden}
+.upd-bar>span{display:block;height:100%;background:var(--accent,#7c5cff);border-radius:6px;transition:width .3s}
