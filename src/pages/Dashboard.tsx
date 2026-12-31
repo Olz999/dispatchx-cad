@@ -95,7 +95,7 @@ export default function Dashboard({ g }: { g: any }) {
   const amb = g.resources.filter((r: any) => svcOf(r) === sv);
   const count = (s: string) => amb.filter((r: any) => r.status === s).length;
   const open = g.incidents.filter((i: any) => i.status !== 'CLEARED' && svcOf(i) === sv);
-  const waiting = open.filter((i: any) => i.status === 'UNALLOCATED');
+  const waiting = open.filter((i: any) => i.status === 'UNALLOCATED' && !i.pending);
   const free = ['AT POST', 'TO POST', 'CLEAR', 'AVAILABLE'].reduce((n, x) => n + count(x), 0);
   const busyN = ['ALLOCATED', 'MOBILE', 'AT SCENE', 'TRANSPORTING', 'AT HOSPITAL', 'HANDOVER', 'AT CUSTODY', 'BOOKING IN'].reduce((n, x) => n + count(x), 0);
   const out = amb.length - free - busyN;

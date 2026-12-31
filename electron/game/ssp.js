@@ -19,7 +19,7 @@ const methods = {
     s.ssp.disabled = s.ssp.disabled || [];
     s.ssp.demand = this.demandFor(this.unallocatedCount());
   },
-  unallocatedCount() { return this.s.incidents.filter((i) => i.status === 'UNALLOCATED').length; },
+  unallocatedCount() { return this.s.incidents.filter((i) => i.status === 'UNALLOCATED' && !i.pending).length; },
   // Demand is worked out from the number of unallocated incidents. It cannot be set by hand.
   demandFor(n) { const t = this.s.ssp.thresholds; let lv = 1; for (let i = 0; i < 5; i++) if (n >= t[i]) lv = i + 1; return lv; },
   tickDemand(now) {

@@ -329,7 +329,7 @@ export default function App() {
   }
   const h24 = g.settings.timeFormat === '24h';
   const up = userPrefs(g);
-  const unallocated = g.incidents.filter((i: any) => i.status === 'UNALLOCATED').length;
+  const unallocated = g.incidents.filter((i: any) => i.status === 'UNALLOCATED' && !i.pending).length;
   const callsWaiting = (g.calls?.queue || []).filter((c: any) => c.state === 'ringing').length;
   const ringing = g.calls.queue.filter((c: any) => c.state === 'ringing').length;
   const t = simNow(g); const d = new Date(t);

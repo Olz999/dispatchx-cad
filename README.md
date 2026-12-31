@@ -4,7 +4,7 @@ A realistic UK emergency dispatch simulation, starting with the ambulance servic
 
 Police and Fire are planned for later, so DispatchX is the name for the whole game.
 
-**Current version:** 0.12.0 (Phase 8, Police Service Integration, Stage 3 of 7). Windows is the main target.
+**Current version:** 0.13.0 (Phase 8, Police Service Integration, Stage 4 of 7). Windows is the main target.
 
 ## Features
 
@@ -59,7 +59,7 @@ All outside requests go through `electron/net/limiter.js`: a limit per host, de-
 |---|---|---|
 | 1 to 6 | Shell, real map, ECAS triage, economy, callers, accounts, backups, installer, automatic updates | Complete |
 | 7 | Fire Service Integration, built in six stages | Complete |
-| 8 | Police Service Integration, built in seven stages | In progress (Stage 3 of 7) |
+| 8 | Police Service Integration, built in seven stages | In progress (Stage 4 of 7) |
 | 9 | Online Multiplayer Development | Planned |
 | 10 | Apple (Mac) Development | Planned |
 | Later | Specialist incidents, Triage scoring, hosting and website | Planned |

@@ -30,7 +30,7 @@ function AssignModal({ g, posts, cs0, post0, onClose }: any) {
   const [busy, setBusy] = useState(false);
   const elig = g.resources.filter((r: any) => (r.service || 'ambulance') === 'ambulance').filter(isEligible);
   const r = g.resources.find((x: any) => x.callsign === cs), p = posts.find((x: any) => x.id === pid);
-  const outstanding = g.incidents.filter((i: any) => i.status === 'UNALLOCATED').length;
+  const outstanding = g.incidents.filter((i: any) => i.status === 'UNALLOCATED' && !i.pending).length;
   const re = !!(r && r.standbyPostId);
   const go = async () => {
     setBusy(true); const res = await act({ type: 'SSP_ASSIGN', callsign: cs, postId: pid }); setBusy(false);
@@ -127,7 +127,7 @@ export default function Ssp({ g }: { g: any }) {
   const showMoves = g.settings.sspShowMoves !== false;
   const ssp = g.ssp, level = ssp.demand;
   const shown = posts.filter((p: any) => (cf === 'all' || p.cover === cf) && (tf === 'all' || p.code === tf));
-  const unalloc = g.incidents.filter((i: any) => i.status === 'UNALLOCATED').length, open = g.incidents.filter((i: any) => i.status !== 'CLEARED').length;
+  const unalloc = g.incidents.filter((i: any) => i.status === 'UNALLOCATED' && !i.pending).length, open = g.incidents.filter((i: any) => i.status !== 'CLEARED').length;
   const avail = g.resources.filter((r: any) => (r.service || 'ambulance') === 'ambulance' && ['AVAILABLE', 'CLEAR', 'AT POST'].includes(r.status)).length;
   const atPosts = posts.reduce((a: number, p: any) => a + p.at.length, 0), enRoute = posts.reduce((a: number, p: any) => a + p.en.length, 0);
   const moves = g.resources.filter((r: any) => r.standbyPostId || (r.status === 'TO POST' && r.dest?.stationId));

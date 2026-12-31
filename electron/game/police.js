@@ -57,6 +57,10 @@ const methods = {
       const [lo, hi] = POL.economy.apptLeadHours, lead = rnd(lo, hi) * 60 * MIN, len = POL.economy.apptSlotHours * 60 * MIN;
       inc.slotStart = s.clock.sim + lead; inc.slotEnd = inc.slotStart + len; inc.targetSec = Math.round((inc.slotEnd - s.clock.sim) / 1000);
     }
+    // Timed grades stay out of Unallocated and Demand until they are nearly due: Response24 from 2 hours before its deadline, appointments from 30 minutes before the slot.
+    if (gk === 'appt') inc.dueAt = inc.slotStart - POL.economy.apptDueMin * MIN;
+    else if (g.cat === 23) inc.dueAt = inc.createdAt + this.incTarget(inc) * 1000 - POL.economy.r24DueHours * 60 * MIN;
+    if (inc.dueAt && s.clock.sim < inc.dueAt) inc.pending = true; else delete inc.dueAt;
     const dup = s.incidents.find((o) => o.status !== 'CLEARED' && o.service === 'police' && hav(o.lat, o.lng, inc.lat, inc.lng) < 120 && s.clock.sim - o.createdAt < 60 * MIN);
     this.tl(inc, `Incident ${inc.id} created as ${g.name} (${label})`);
     s.incidents.push(inc);
@@ -68,7 +72,7 @@ const methods = {
       this.tl(inc, 'Resolved by the call taker. No police response required'); this.tl(inc, 'Incident closed: Contact Resolution');
       return inc;
     }
-    this.alert('call', { title: 'NEW POLICE CALL', incidentId: inc.id });
+    if (!inc.pending) this.alert('call', { title: 'NEW POLICE CALL', incidentId: inc.id });
     return inc;
   },
   /** Extra police calls alongside the others, only once the player owns a police station that takes calls. (Auto Call Taking only for now.) */
@@ -97,6 +101,9 @@ const methods = {
   policeChangeGrade(inc, grade, why = 'by the dispatcher') {
     const g = GR[grade]; inc.grade = grade; inc.category = g.cat;
     this.tl(inc, `Grade changed to ${g.name} ${why}`); this.log('info', `Incident ${inc.id} is now ${g.name}.`);
+    // Moving into or out of Response24 changes when the job counts as unallocated.
+    if (grade === 'r24' || g.cat === 23) { inc.dueAt = inc.createdAt + this.incTarget(inc) * 1000 - POL.economy.r24DueHours * 60 * MIN; if (this.s.clock.sim >= inc.dueAt) { delete inc.dueAt; inc.pending = false; } }
+    else { delete inc.dueAt; inc.pending = false; }
     if (!inc.firstArrivalAt) { inc.targetWarned = false; inc.riskWarned = false; inc.escalated = false; }
   },
 };

@@ -674,3 +674,6 @@ body.colresizing{cursor:col-resize;user-select:none}
 .cat-21{background:var(--c21)}.cat-22{background:var(--c22)}.cat-23{background:var(--c23)}.cat-24{background:var(--c24)}.cat-25{background:var(--c25)}
 .tag.cat21{background:var(--c21);color:#fff}.tag.cat22{background:var(--c22);color:#fff}.tag.cat23{background:var(--c23);color:#fff}.tag.cat24{background:var(--c24);color:#fff}.tag.cat25{background:var(--c25);color:#fff;border:1px solid #4b5563}
 .mk.bld.stn.police{background:#2563eb}
+
+/* Timed police jobs that are not due yet */
+.group tr.notdue td { opacity: .62; }

@@ -11,7 +11,7 @@ export function sample() {
   const open = g.incidents.filter((i: any) => i.status !== 'CLEARED');
   const free = g.resources.filter((r: any) => (r.service || 'ambulance') === 'ambulance').filter((r: any) => ['AVAILABLE', 'CLEAR', 'AT POST', 'TO POST'].includes(r.status)).length;
   const busy = g.resources.filter((r: any) => (r.service || 'ambulance') === 'ambulance').filter((r: any) => ['ALLOCATED', 'MOBILE', 'AT SCENE', 'TRANSPORTING', 'AT HOSPITAL', 'HANDOVER'].includes(r.status)).length;
-  buf.push({ t: simNow(g), open: open.length, waiting: open.filter((i: any) => i.status === 'UNALLOCATED').length, avail: free, busy, ringing: g.calls.queue.filter((c: any) => c.state === 'ringing').length });
+  buf.push({ t: simNow(g), open: open.length, waiting: open.filter((i: any) => i.status === 'UNALLOCATED' && !i.pending).length, avail: free, busy, ringing: g.calls.queue.filter((c: any) => c.state === 'ringing').length });
   if (buf.length > MAX) buf.shift();
 }
 if (typeof window !== 'undefined') { setInterval(sample, 3000); setTimeout(sample, 500); }

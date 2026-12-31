@@ -37,7 +37,7 @@
   }
  },
  "economy": {
-  "fullAttendanceBonus": 250,
+  "r24DueHours": 2, "apptDueMin": 30, "fullAttendanceBonus": 250,
   "creditsPerTarget": {
    "21": 500,
    "22": 300,

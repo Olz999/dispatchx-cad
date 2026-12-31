@@ -922,11 +922,14 @@ class Engine {
       else if (rs.some((r) => r.status === 'AT CUSTODY' || r.status === 'BOOKING IN')) st = 'AT CUSTODY';
       else if (rs.some((r) => r.status === 'AT SCENE')) st = 'ON SCENE';
       else st = 'ALLOCATED';
-      if (!inc.firstArrivalAt && !inc.escalated && (sim - inc.createdAt) / 1000 > this.incTarget(inc) * 1.5) { inc.escalated = true; this.tl(inc, 'Incident escalated for urgent review'); this.alert('escalated', { title: 'INCIDENT ESCALATED', text: `${inc.id} · urgent review`, incidentId: inc.id }); }
+      // Response24 and Scheduled Appointments wait quietly until they are due (see police.js, policeDueAt).
+      const wasPending = !!inc.pending; inc.pending = st === 'UNALLOCATED' && !!inc.dueAt && sim < inc.dueAt;
+      if (wasPending && !inc.pending && st === 'UNALLOCATED') { this.tl(inc, inc.slotStart ? 'Appointment is due soon. Now counted as unallocated' : 'Response24 job is nearly due. Now counted as unallocated'); this.alert('call', { title: 'NEW POLICE CALL', incidentId: inc.id }); }
+      if (!inc.pending && !inc.firstArrivalAt && !inc.escalated && (sim - inc.createdAt) / 1000 > this.incTarget(inc) * 1.5) { inc.escalated = true; this.tl(inc, 'Incident escalated for urgent review'); this.alert('escalated', { title: 'INCIDENT ESCALATED', text: `${inc.id} · urgent review`, incidentId: inc.id }); }
       if (rs.length) inc.unassignedSent = false;
       else if (inc.category === 1 && !inc.firstArrivalAt && !inc.unassignedSent && sim - inc.createdAt > 60000) { inc.unassignedSent = true; this.alert('unassigned', { title: 'CRITICAL RESPONSE UNASSIGNED', text: inc.id, incidentId: inc.id }); }
-      if (!inc.firstArrivalAt && !inc.riskWarned && !inc.targetWarned && (sim - inc.createdAt) / 1000 > this.incTarget(inc) * 0.8) { inc.riskWarned = true; this.alert('targetRisk', { title: 'TARGET AT RISK', text: inc.id, incidentId: inc.id }); }
-      if (!inc.firstArrivalAt && !inc.targetWarned && (sim - inc.createdAt) / 1000 > this.incTarget(inc)) {
+      if (!inc.pending && !inc.firstArrivalAt && !inc.riskWarned && !inc.targetWarned && (sim - inc.createdAt) / 1000 > this.incTarget(inc) * 0.8) { inc.riskWarned = true; this.alert('targetRisk', { title: 'TARGET AT RISK', text: inc.id, incidentId: inc.id }); }
+      if (!inc.pending && !inc.firstArrivalAt && !inc.targetWarned && (sim - inc.createdAt) / 1000 > this.incTarget(inc)) {
         inc.targetWarned = true; this.tl(inc, 'Response target missed'); this.alert('target', { title: 'TARGET MISSED', text: inc.id, incidentId: inc.id });
       }
       if (st === 'CLEARED' && inc.firstArrivalAt && (inc.category < 6 || inc.service !== 'ambulance') && !inc.rewarded && !inc.cancelled) { inc.rewarded = true; this.s.stats.completed = (this.s.stats.completed || 0) + 1; if (inc.hospital) this.s.stats.conveyed = (this.s.stats.conveyed || 0) + 1; else if (inc.service === 'ambulance') this.s.stats.notConveyed = (this.s.stats.notConveyed || 0) + 1; const c = ECON.CAT.economy.incidentComplete; this.earn(c); this.log('good', `Incident ${inc.id} completed. +${c} credits.`); }

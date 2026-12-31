@@ -28,16 +28,17 @@ function StackTable({ g, stack, rows, now, onSelect, onDropRes }: any) {
   const v = (k: string) => visible.some((c) => c.key === k);
   return (
     <div className="group">
-      <h3><span><i className={`sd ${stack.key}`} /> {stack.label}</span><span className="count">{rows.length}</span></h3>
+      <h3><span><i className={`sd ${stack.key}`} /> {stack.label}</span><span className="count">{rows.filter((x: any) => !x.pending).length}{rows.some((x: any) => x.pending) && <span className="muted" title="Timed jobs that are not due yet. They are not counted as unallocated."> + {rows.filter((x: any) => x.pending).length} booked</span>}</span></h3>
       <ResizeTable id="stacks" cols={COLS}>
         <tbody>
           {rows.length === 0 && <tr><td colSpan={visible.length} className="empty">{stack.empty}</td></tr>}
           {rows.map((i: any) => {
             const rs = g.resources.filter((r: any) => r.incidentId === i.id);
             const ctype = i.details?.callType || i.complaint;
-            const status = i.status === 'CLEARED' ? (i.outcome === 'community' ? 'Closed · Community pathway' : 'Closed') : i.status === 'ON SCENE' && i.decision === 'pending' ? 'ON SCENE · DECISION' : i.status;
+            const dueIn = i.pending && i.dueAt ? Math.max(0, i.dueAt - now) / 1000 : 0, dueTxt = `${Math.floor(dueIn / 3600)}h ${String(Math.floor((dueIn % 3600) / 60)).padStart(2, '0')}m`;
+            const status = i.pending ? `Due in ${dueTxt}` : i.status === 'CLEARED' ? (i.outcome === 'community' ? 'Closed · Community pathway' : 'Closed') : i.status === 'ON SCENE' && i.decision === 'pending' ? 'ON SCENE · DECISION' : i.status;
             return (
-              <tr key={i.id} className={`${i.status === 'CLEARED' ? 'closed' : 'cat-' + i.category} clickable ${over === i.id ? 'dropover' : ''}`} onClick={() => onSelect(i.id)}
+              <tr key={i.id} className={`${i.status === 'CLEARED' ? 'closed' : 'cat-' + i.category}${i.pending ? ' notdue' : ''} clickable ${over === i.id ? 'dropover' : ''}`} onClick={() => onSelect(i.id)}
                 onDragOver={(e) => { if (i.status !== 'CLEARED' && e.dataTransfer.types.includes('text/plain')) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; setOver(i.id); } }}
                 onDragLeave={() => setOver((o: string) => (o === i.id ? '' : o))}
                 onDrop={(e) => { e.preventDefault(); setOver(''); const cs = readDrop(e); if (cs) onDropRes(cs, i.id); }}>
@@ -46,7 +47,7 @@ function StackTable({ g, stack, rows, now, onSelect, onDropRes }: any) {
                 {v('ctype') && <td title={ctype}>{ctype}</td>}
                 {v('location') && <td title={i.location}>{i.location}</td>}
                 {v('services') && <td title={svcName(svcOf(i))}><span className="tag">{svcName(svcOf(i))}</span></td>}
-                {v('status') && <td title={rs.length ? `${status}. Vehicles: ` + rs.map((r: any) => r.callsign).join(', ') : `${status}. No vehicles allocated`}>{status}</td>}
+                {v('status') && <td title={i.pending ? (i.slotStart ? `Booked appointment. It counts as unallocated from 30 minutes before the slot (${fmtClock(i.slotStart)}).` : 'Response24. It counts as unallocated from 2 hours before its deadline.') : rs.length ? `${status}. Vehicles: ` + rs.map((r: any) => r.callsign).join(', ') : `${status}. No vehicles allocated`}>{status}</td>}
                 {v('callsign') && <td className="mono" title={rs.length ? 'Vehicles allocated: ' + rs.map((r: any) => r.callsign).join(', ') : 'No vehicles allocated'}>{rs.length ? rs.map((r: any) => r.callsign).join(', ') : <span className="muted">None</span>}</td>}
                 {v('time') && <td className="mono" title="Time the call was answered">{fmtClock(i.callAt ?? i.createdAt)}</td>}
                 {v('elapsed') && <td className="mono" title="Time since the incident was created">{hhmmss((i.closedAt || now) - i.createdAt)}</td>}
@@ -86,7 +87,7 @@ export default function Stacks({ g, route }: { g: any; route: string }) {
   const toggle = (k: string) => { if (view.shown[k] && shownKeys.length === 1) return; patch({ shown: { ...view.shown, [k]: !view.shown[k] } }); };
   const match = (i: any) => (i.id + i.location + i.complaint + (i.details?.callType || '')).toLowerCase().includes(q.toLowerCase());
   // Persons Reported moves a fire call to the top of its grade. Police grades are numbered in priority order, so they sort as they are.
-  const rowsFor = (s: any) => mine.filter((i: any) => s.statuses.includes(i.status) && match(i)).sort((a: any, b: any) => view.sort === 'cat' ? a.category - b.category || (b.personsReported ? 1 : 0) - (a.personsReported ? 1 : 0) || a.createdAt - b.createdAt : sorter(view.sort, now)(a, b));
+  const rowsFor = (s: any) => mine.filter((i: any) => s.statuses.includes(i.status) && match(i)).sort((a: any, b: any) => (a.pending ? 1 : 0) - (b.pending ? 1 : 0) || (a.pending && b.pending ? (a.dueAt || 0) - (b.dueAt || 0) : 0) || (view.sort === 'cat' ? a.category - b.category || (b.personsReported ? 1 : 0) - (a.personsReported ? 1 : 0) || a.createdAt - b.createdAt : sorter(view.sort, now)(a, b)));
   // A window opened for one stack (#/stacks/unallocated) always shows just that stack.
   const stacks = (only ? STK.filter((s) => s.key === only) : STK.filter((s) => view.shown[s.key])).map((s) => ({ s, rows: rowsFor(s) })).filter(({ rows }) => only || !view.hideEmpty || rows.length > 0);
   return (
@@ -98,7 +99,7 @@ export default function Stacks({ g, route }: { g: any; route: string }) {
             <div className="seg wrapseg" role="group" aria-label="Stacks to show">
               <button className={allShown ? 'on' : ''} onClick={() => patch({ shown: allOn() })} title="Show every stack">All</button>
               {STK.map((s) => {
-                const n = mine.filter((i: any) => s.statuses.includes(i.status)).length;
+                const n = mine.filter((i: any) => s.statuses.includes(i.status) && !i.pending).length;
                 return <button key={s.key} className={view.shown[s.key] ? 'on' : ''} aria-pressed={!!view.shown[s.key]} title={view.shown[s.key] ? `Click to hide ${s.label}` : `Click to show ${s.label}`} onClick={() => toggle(s.key)}>{s.label} <span className="count-chip">{n}</span></button>;
               })}
             </div>)}
