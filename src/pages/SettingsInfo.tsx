@@ -7,7 +7,7 @@ import { mergedGroups } from '../catalogue';
 import logoUrl from '../assets/logo.png';
 import { set, Card, Field, Select } from './sx';
 
-export const APP = { name: 'DispatchX CAD', version: '0.9.1', phase: 'Phase 7 in development', build: '2026.12.31.14', released: '31 Dec 2026' };
+export const APP = { name: 'DispatchX CAD', version: '0.9.2', phase: 'Phase 7 in development', build: '2026.12.31.15', released: '31 Dec 2026' };
 
 export function Updates() {
   const [u, setU] = useState<any>(null); const [busy, setBusy] = useState(false);
@@ -98,6 +98,7 @@ export function Roadmap({ g }: any) {
 
 type Cat = 'New features' | 'Improvements' | 'Bug fixes' | 'Interface changes' | 'Configuration changes';
 const REL: { v: string; date: string; items: [Cat, string][] }[] = [
+  { v: '0.9.2', date: '31 Dec 2026', items: [['Configuration changes', 'Call taking takes the colour of the service on the call. A fire call uses red for the speech bubbles, tabs and accents. Ambulance stays green, and Police will be blue']] },
   { v: '0.9.1', date: '31 Dec 2026', items: [['New features', 'Phase 7, Stage 5: once you own a fire station, every 999 call starts with "Which service do you need?". Ambulance calls carry on as before'], ['New features', 'Fire calls ask six questions, then follow-up questions for the incident type. Answers can change the type, raise the grade, set Persons Reported and show hazard flags'], ['New features', 'The fire incident appears as soon as the address and what has happened are known, so crews can be sent while the call carries on'], ['New features', 'If someone is hurt or trapped, a linked ambulance incident is created, as long as an ambulance station covers the area'], ['New features', 'Fire calls ring in with the ambulance ones when calls are automatic. Call Volume has a button to ring a fire call now'], ['Configuration changes', 'Until you build a fire station, call taking is exactly as it was']] },
   { v: '0.9.0', date: '31 Dec 2026', items: [['New features', 'Phase 7, Stage 4: a fire job with people hurt or trapped (persons reported, trapped in a vehicle, person in water, building collapse) now also creates a linked ambulance incident at the same address'], ['New features', 'Linked incidents show a Linked badge in the stacks, a Linked chip in the incident window that opens the other incident, and a note on the Map'], ['New features', 'Each half has its own stack, target and credits. The call credit is paid once. When one half closes, the other one gets a note in its timeline'], ['Configuration changes', 'No linked ambulance incident is made if you have no ambulance station']] },
   { v: '0.8.5', date: '31 Dec 2026', items: [['Bug fixes', 'The top-bar service switch is now the same height as the other top-bar buttons'], ['Bug fixes', 'On the Resources page the search bar shrinks to leave room, so the service buttons show in full']] },

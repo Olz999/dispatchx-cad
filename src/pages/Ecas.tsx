@@ -162,7 +162,7 @@ export default function Ecas({ g, id, onClose }: { g: any; id: string; onClose: 
   };
   const Chip = ({ icon, k, v }: any) => <span className="echip"><Icon n={icon} size={12} /> <span className="muted">{k}</span> <b className="mono">{v}</b></span>;
   return (
-    <div className="page ecas">
+    <div className={'page ecas' + (fireCall ? ' svc-fire' : '')}>
       <div className="row between">
         <div><a className="back" href="#/calls" onClick={(e) => { e.preventDefault(); onClose(); }}>← Call queue</a>
           <h1 style={{ margin: '4px 0 0' }}>Emergency Call Assessment System: 999 <span className="mode">{g.calls.mode === 'manual' ? 'MANUAL MODE' : 'AUTO MODE'}</span></h1>

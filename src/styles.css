@@ -660,3 +660,11 @@ body.colresizing{cursor:col-resize;user-select:none}
 
 .tag.linked{margin-left:4px;background:#7c3aed;color:#fff}
 .chip.linkchip{background:#7c3aed;color:#fff;border:0;cursor:pointer;font-family:inherit;font-size:11px;letter-spacing:.04em}.chip.linkchip b{font-size:12px}.chip.linkchip:hover{filter:brightness(1.1)}
+
+/* Call taking takes the colour of the service on the call: green for ambulance, red for fire, blue for police (Phase 8). */
+.ecas.svc-fire{--ok:var(--danger,#dc2626)}
+.ecas.svc-fire .echip.live{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}.ecas.svc-fire .echip.live.hold{background:#fef3c7;border-color:#fcd34d;color:#b45309}
+.ecas.svc-fire .tri-done{border-color:#fca5a5}
+.ecas.svc-police{--ok:#2563eb}
+.ecas.svc-police .echip.live{background:#dbeafe;border-color:#93c5fd;color:#1d4ed8}.ecas.svc-police .echip.live.hold{background:#fef3c7;border-color:#fcd34d;color:#b45309}
+.ecas.svc-police .tri-done{border-color:#93c5fd}
