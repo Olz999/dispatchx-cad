@@ -651,3 +651,9 @@ body.colresizing{cursor:col-resize;user-select:none}
 .attend{display:flex;flex-direction:column;gap:6px}.attend .arow{display:flex;align-items:center;gap:8px;justify-content:space-between;border:1px solid var(--line);border-radius:calc(var(--r)*.7);padding:6px 10px}
 .attend .arow.ok{border-color:#16a34a}.attend .arow.miss.ess{border-color:#dc2626}.attend .ess-tag{font-size:10.5px;font-weight:800;color:#dc2626;letter-spacing:.04em}
 .fitbadge{font-size:10.5px;font-weight:800;color:#16a34a;margin-left:6px}
+/* The service switch matches the other top-bar buttons (36px) and never gets squashed */
+.svcsw{flex-shrink:0;box-sizing:border-box;align-items:stretch}
+.topbar .svcsw{height:36px;margin:0}.topbar .svcsw button{height:100%;padding:0 14px;font:600 13px system-ui;display:inline-flex;align-items:center}
+@media (max-width:1560px){.topbar .svcsw button{padding:0 10px}}
+.row .search.rs{width:auto;flex:1 1 160px;min-width:120px}
+.row .svcsw button{padding:9px 14px;font-size:13px}

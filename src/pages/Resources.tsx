@@ -41,7 +41,7 @@ export default function Resources({ g }: { g: any }) {
       <h1>Resources</h1>
       <p className="sub">Monitor and manage available resources by service. Right-click a resource to change its status.</p>
       <div className="row" style={{ marginBottom: 14 }}>
-        <input className="search" style={{ marginBottom: 0 }} placeholder="Search callsign, type, station or location…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input className="search rs" style={{ marginBottom: 0 }} placeholder="Search callsign, type, station or location…" value={q} onChange={(e) => setQ(e.target.value)} />
         <select className="filter" value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter by status">
           <option value="">All statuses</option>{STATUSES.map((s) => <option key={s}>{s}</option>)}
         </select>
