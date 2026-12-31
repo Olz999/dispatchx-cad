@@ -7,7 +7,7 @@ import { mergedGroups } from '../catalogue';
 import logoUrl from '../assets/logo.png';
 import { set, Card, Field, Select } from './sx';
 
-export const APP = { name: 'DispatchX CAD', version: '0.7.3', phase: 'Phase 6 complete', build: '2026.12.31.2', released: '31 Dec 2026' };
+export const APP = { name: 'DispatchX CAD', version: '0.7.4', phase: 'Phase 6 complete', build: '2026.12.31.3', released: '31 Dec 2026' };
 
 export function Updates() {
   const [u, setU] = useState<any>(null); const [busy, setBusy] = useState(false);
@@ -87,6 +87,7 @@ export function Roadmap({ g }: any) {
 
 type Cat = 'New features' | 'Improvements' | 'Bug fixes' | 'Interface changes' | 'Configuration changes';
 const REL: { v: string; date: string; items: [Cat, string][] }[] = [
+  { v: '0.7.4', date: '31 Dec 2026', items: [['Configuration changes', 'Update test: this version was delivered through automatic updates']] },
   { v: '0.7.3', date: '31 Dec 2026', items: [['New features', 'Choose where the map pictures come from in Settings, Map & Region: OpenStreetMap, Geoapify or MapTiler (free key), or your own tile address. There is a Test button, and the game falls back to OpenStreetMap if a key is missing'], ['Configuration changes', 'Phase 6 complete']] },
   { v: '0.7.2', date: '31 Dec 2026', items: [['Interface changes', 'VECTOR CAD is now DispatchX CAD. The new name is used across the game, the installer and the shortcuts'], ['Improvements', 'Saves, backups, accounts and settings from VECTOR CAD are copied across automatically the first time DispatchX CAD starts. The originals are left untouched']] },
   { v: '0.7.1', date: '23 Dec 2026', items: [['New features', 'Automatic backups: timed copies of your game, plus one when you close the game, load a save or start a new game. Restore any of them in Settings, Account & Saves'], ['Improvements', 'Personal settings (appearance, notifications, layouts, column widths) are now stored apart from the game, so loading a save or backup never changes them and saves no longer carry them'], ['New features', 'Windows installer set-up with the VECTOR CAD icon, a desktop shortcut and a Start menu entry (built with npm run dist:win)'], ['New features', 'Automatic updates: the installed game checks for a newer version, downloads it and installs it when you close the game. See Settings, About & Updates']] },
