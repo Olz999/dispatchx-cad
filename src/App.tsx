@@ -338,7 +338,7 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <div className="tb-row">
-          <div className="brand"><img className="logo" src={logoUrl} alt="VECTOR CAD" /><div><b>VECTOR</b><small>CAD</small></div></div>
+          <div className="brand"><img className="logo" src={logoUrl} alt="DispatchX CAD" /><div><b>DispatchX</b><small>CAD</small></div></div>
           <nav className="tb-nav">
             {TOP.map((n) => <a key={n.path} href={`#${n.path}`} className={section === n.path ? 'active' : ''}><Icon n={n.icon} size={16} />{n.label}</a>)}
           </nav>

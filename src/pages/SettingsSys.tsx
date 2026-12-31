@@ -113,7 +113,7 @@ export function Catalogue({ g }: any) {
       right={<div className="row" style={{ gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
         <button className="btn primary small" onClick={() => setEdit('new')}><Icon n="plus" size={13} /> Create NOC</button>
         <button className="btn small" onClick={() => pickFile('.json,application/json', async (text) => { try { res(await act({ type: 'CAT_IMPORT', data: JSON.parse(text) }), 'Catalogue imported.'); } catch { toast('error', 'That file is not a catalogue export.'); } })}>Import catalogue…</button>
-        <button className="btn small" onClick={() => { download('VECTOR CAD NOC catalogue.json', JSON.stringify({ format: 'vector-cad-noc', version: 1, edits: cat.edits, custom: cat.custom, removed: cat.removed }, null, 1)); toast('ok', 'Catalogue exported.'); }}>Export catalogue</button>
+        <button className="btn small" onClick={() => { download('DispatchX CAD NOC catalogue.json', JSON.stringify({ format: 'dispatchx-cad-noc', version: 1, edits: cat.edits, custom: cat.custom, removed: cat.removed }, null, 1)); toast('ok', 'Catalogue exported.'); }}>Export catalogue</button>
         <button className="btn small danger" onClick={() => setRestore(true)}>Restore default catalogue…</button></div>}>
       <div className="row" style={{ flexWrap: 'wrap' }}>
         <input className="search" style={{ marginBottom: 0, width: 280 }} placeholder="Search name, identifier, terms…" value={q} onChange={(e) => setQ(e.target.value)} />

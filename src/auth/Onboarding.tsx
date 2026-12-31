@@ -70,7 +70,7 @@ export default function Onboarding({ g, acct, replay, onDone }: { g: any; acct: 
   return (
     <div className="ob">
       <aside className="ob-side">
-        <div className="so-brand"><img src={logoUrl} alt="" /><div><b>VECTOR</b><span>CAD</span></div></div>
+        <div className="so-brand"><img src={logoUrl} alt="" /><div><b>DispatchX</b><span>CAD</span></div></div>
         <div className="ob-steps">{STEPS.map((x, k) => <div key={x.id} className={k === i ? 'on' : k < i ? 'done' : ''}><i>{k < i ? <Ic n="check" /> : k + 1}</i><span>{x.t}</span></div>)}</div>
         <div className="ob-note">{replay ? 'Replaying the tutorial. Your answers are already filled in.' : 'About 5 minutes. You can skip any part and replay it later from Settings.'}</div>
       </aside>

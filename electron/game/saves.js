@@ -162,9 +162,9 @@ function createSaves({ dir, autoFile, backupDir }) {
     },
     readText(id) { if (!/^save-[a-z0-9]+$/.test(id)) return null; try { return fs.readFileSync(slotFile(id), 'utf8'); } catch { return null; } },
     importText(text, name) {
-      let j; try { j = JSON.parse(text); } catch { return { ok: false, error: 'That file is not a VECTOR CAD save.' }; }
+      let j; try { j = JSON.parse(text); } catch { return { ok: false, error: 'That file is not a DispatchX CAD save.' }; }
       const st = j && (j.state || (j.resources && j.clock ? j : null));
-      if (!st || !st.resources || !st.clock) return { ok: false, error: 'That file is not a VECTOR CAD save.' };
+      if (!st || !st.resources || !st.clock) return { ok: false, error: 'That file is not a DispatchX CAD save.' };
       const id = 'save-' + Date.now().toString(36);
       const meta = { id, name: String((j.meta && j.meta.name) || name || 'Imported save').slice(0, 52) + ' (imported)', savedAt: Date.now(), version: st.version || 0, ...summary(st) };
       writeAtomic(slotFile(id), JSON.stringify({ meta, state: st })); return { ok: true, meta };

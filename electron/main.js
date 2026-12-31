@@ -12,6 +12,10 @@ const { createRouter } = require('./geo/router');
 const { createLive, createLiveRouter } = require('./geo/live');
 const { createRegions } = require('./geo/regions');
 const { createAccounts } = require('./accounts');
+const { carryOverOldData } = require('./rename');
+
+// Must run before anything reads or writes the player's data folder.
+carryOverOldData(app);
 
 const DEV_URL = process.env.VITE_DEV_SERVER_URL;
 
@@ -79,7 +83,7 @@ function createWindow(route = '/dashboard', displayId = null, main = false) {
     icon: path.join(__dirname, '../build/icon.png'),
     width: isInc ? 1280 : 1600, height: isInc ? 860 : 950,
     x: d ? d.bounds.x + 40 : undefined, y: d ? d.bounds.y + 40 : undefined,
-    backgroundColor: '#f8fafc', title: isInc ? 'VECTOR CAD · Incident' : 'VECTOR CAD', autoHideMenuBar: true,
+    backgroundColor: '#f8fafc', title: isInc ? 'DispatchX CAD · Incident' : 'DispatchX CAD', autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, autoplayPolicy: 'no-user-gesture-required' },
   });
   if (d && !isInc) win.maximize();
@@ -136,7 +140,7 @@ app.whenReady().then(async () => {
   userSettings = createUserSettings({ file: path.join(app.getPath('userData'), 'user-settings.json') });
   const netLayer = createNet({
     cacheDir: path.join(app.getPath('userData'), 'cache'),
-    userAgent: `VectorCAD/${app.getVersion()} (desktop CAD simulation game)`,
+    userAgent: `DispatchXCAD/${app.getVersion()} (desktop CAD simulation game)`,
     fetchImpl: (u, i) => net.fetch(u, i),
   });
   const OVERPASS_MIRRORS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];

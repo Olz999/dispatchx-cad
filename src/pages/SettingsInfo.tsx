@@ -7,7 +7,7 @@ import { mergedGroups } from '../catalogue';
 import logoUrl from '../assets/logo.png';
 import { set, Card, Field, Select } from './sx';
 
-export const APP = { name: 'VECTOR CAD', version: '0.7.1', phase: 'Phase 6 started', build: '2026.12.23.7', released: '23 Dec 2026' };
+export const APP = { name: 'DispatchX CAD', version: '0.7.2', phase: 'Phase 6 started', build: '2026.12.31.1', released: '31 Dec 2026' };
 
 export function Updates() {
   const [u, setU] = useState<any>(null); const [busy, setBusy] = useState(false);
@@ -15,7 +15,7 @@ export function Updates() {
   if (!u) return <Card icon="up" title="Updates"><p className="empty">Update information is not available here.</p></Card>;
   const when = (t: number) => (t ? new Date(t).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : 'Not yet this session');
   return (<>
-    <Card icon="up" title="Updates" sub="VECTOR CAD checks for a newer version on its own and installs it when you close the game. Everyone playing online needs the same version, so keep this on.">
+    <Card icon="up" title="Updates" sub="DispatchX CAD checks for a newer version on its own and installs it when you close the game. Everyone playing online needs the same version, so keep this on.">
       <Field label="Installed version"><b>{u.current}</b></Field>
       <Field label="Status"><span>{u.message || 'Up to date.'}{u.status === 'downloading' ? ` ${u.percent}%` : ''}</span></Field>
       {u.latest && u.latest !== u.current && <Field label="Newest version"><b>{u.latest}</b></Field>}
@@ -87,6 +87,7 @@ export function Roadmap({ g }: any) {
 
 type Cat = 'New features' | 'Improvements' | 'Bug fixes' | 'Interface changes' | 'Configuration changes';
 const REL: { v: string; date: string; items: [Cat, string][] }[] = [
+  { v: '0.7.2', date: '31 Dec 2026', items: [['Interface changes', 'VECTOR CAD is now DispatchX CAD. The new name is used across the game, the installer and the shortcuts'], ['Improvements', 'Saves, backups, accounts and settings from VECTOR CAD are copied across automatically the first time DispatchX CAD starts. The originals are left untouched']] },
   { v: '0.7.1', date: '23 Dec 2026', items: [['New features', 'Automatic backups: timed copies of your game, plus one when you close the game, load a save or start a new game. Restore any of them in Settings, Account & Saves'], ['Improvements', 'Personal settings (appearance, notifications, layouts, column widths) are now stored apart from the game, so loading a save or backup never changes them and saves no longer carry them'], ['New features', 'Windows installer set-up with the VECTOR CAD icon, a desktop shortcut and a Start menu entry (built with npm run dist:win)'], ['New features', 'Automatic updates: the installed game checks for a newer version, downloads it and installs it when you close the game. See Settings, About & Updates']] },
   { v: '0.7.0', date: '23 Dec 2026', items: [['Configuration changes', 'Phase 5 complete. Roadmap updated: Phases 4 and 5 are marked Completed and Phase 6 (Save Polish, hosted map tiles, Windows Installer) is next']] },
   { v: '0.6.20', date: '23 Dec 2026', items: [['Improvements', 'Map tiles are now only loaded when you look at them. Pre-loading around new incidents was removed to follow the OpenStreetMap tile usage policy']] },
@@ -137,13 +138,13 @@ export function Changelog() {
 export function About() {
   const links: [string, string][] = [['OpenStreetMap', 'https://www.openstreetmap.org'], ['Leaflet', 'https://leafletjs.com'], ['OSRM routing', 'https://project-osrm.org'], ['Nominatim', 'https://nominatim.org'], ['Electron', 'https://www.electronjs.org'], ['React', 'https://react.dev']];
   return (<>
-    <div className="card about-hero"><img className="logo big" src={logoUrl} alt="VECTOR CAD logo" /><div><h2 style={{ margin: 0 }}>VECTOR CAD</h2><div className="muted">Version {APP.version} · {APP.phase} · build {APP.build}</div>
+    <div className="card about-hero"><img className="logo big" src={logoUrl} alt="DispatchX CAD logo" /><div><h2 style={{ margin: 0 }}>DispatchX CAD</h2><div className="muted">Version {APP.version} · {APP.phase} · build {APP.build}</div>
       <p className="sub">A realistic desktop game based on the UK ambulance 999 computer-aided dispatch system. You are the call taker and the dispatcher: answer calls, triage, create incidents and send the right resources.</p></div></div>
-    <Card icon="users" title="Development credits and contributors"><Field label="Concept, design and direction"><b>The VECTOR CAD project owner</b></Field><Field label="Engineering"><b>Built with Claude, by Anthropic</b></Field>
+    <Card icon="users" title="Development credits and contributors"><Field label="Concept, design and direction"><b>The DispatchX CAD project owner</b></Field><Field label="Engineering"><b>Built with Claude, by Anthropic</b></Field>
       <p className="sub">ECAS (Emergency Call Assessment System – 999) is the game's own triage system. It is not NHS Pathways.</p></Card>
     <Card icon="heart" title="Acknowledgements"><p className="sub" style={{ margin: 0 }}>Map data © OpenStreetMap contributors. Routing by OSRM. Addresses by Nominatim. Maps drawn with Leaflet. Built with Electron and React.</p></Card>
-    <Card icon="box" title="Asset credits"><p className="sub" style={{ margin: 0 }}>Map tiles and data: © OpenStreetMap contributors, available under the Open Database Licence. Interface icons and artwork are made for VECTOR CAD.</p></Card>
-    <Card icon="shield" title="Licence information"><p className="sub" style={{ margin: 0 }}>VECTOR CAD is a private project and no licence for it has been chosen yet. The components it is built from keep their own licences, including Leaflet (BSD-2-Clause), React and Electron (MIT) and OpenStreetMap data (ODbL).</p></Card>
+    <Card icon="box" title="Asset credits"><p className="sub" style={{ margin: 0 }}>Map tiles and data: © OpenStreetMap contributors, available under the Open Database Licence. Interface icons and artwork are made for DispatchX CAD.</p></Card>
+    <Card icon="shield" title="Licence information"><p className="sub" style={{ margin: 0 }}>DispatchX CAD is a private project and no licence for it has been chosen yet. The components it is built from keep their own licences, including Leaflet (BSD-2-Clause), React and Electron (MIT) and OpenStreetMap data (ODbL).</p></Card>
     <Card icon="pin" title="Project links">{links.map(([n, u]) => <div className="formrow" key={n}><span><b>{n}</b> <span className="mono muted">{u}</span></span><button className="btn small" onClick={() => navigator.clipboard?.writeText(u).then(() => toast('ok', 'Link copied.'))}>Copy link</button></div>)}</Card>
   </>);
 }

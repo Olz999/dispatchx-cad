@@ -28,7 +28,7 @@ export function UserPrefsExtra({ g }: any) {
       <Toggle label="Open in full screen" hint="Start the game full screen, from the login page onwards." on={fs.startFullscreen} onChange={async (v: boolean) => { setFs({ ...fs, startFullscreen: v }); await window.api.setFullscreen?.(null, v); }} />
       <Field label="Right now"><button className="btn small" onClick={async () => { await window.api.setFullscreen?.(!fs.fullscreen); const st = await window.api.windowState?.(); if (st) setFs(st); }}>{fs.fullscreen ? 'Exit full screen' : 'Go full screen'}</button></Field>
     </Card>
-    <Card icon="dashboard" title="Landing page and session" sub="Where VECTOR CAD opens and what it remembers between sessions.">
+    <Card icon="dashboard" title="Landing page and session" sub="Where DispatchX CAD opens and what it remembers between sessions.">
       <Field label="Default landing page" hint="The screen shown when you start the game."><Select value={u.landing} onChange={(v: string) => up({ landing: v })} options={LANDING} /></Field>
       <Toggle label="Remember last opened page" hint="Start on the page you were last using instead of the landing page." on={u.rememberPage} onChange={(v: boolean) => up({ rememberPage: v })} />
       <Toggle label="Restore previous session layout" hint="Keeps your column widths, stack choices and map layers from last time. Turn off to start every session from the default workspace." on={u.restoreSession} onChange={(v: boolean) => up({ restoreSession: v })} />
@@ -70,7 +70,7 @@ export function Workspace({ g }: any) {
   const cols = Object.keys(s.cols || {});
   const when = (t: number) => new Date(t).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
   return (<>
-    <Card icon="dashboard" title="Default workspace layout" sub="The layout applied every time VECTOR CAD starts. A workspace holds your column widths, stack choices, panel order and map layers.">
+    <Card icon="dashboard" title="Default workspace layout" sub="The layout applied every time DispatchX CAD starts. A workspace holds your column widths, stack choices, panel order and map layers.">
       <Field label="Start with"><Select value={s.defaultWorkspace || ''} onChange={(v: string) => set({ defaultWorkspace: v || null })} options={[['', 'Whatever I last used'], ...spaces.map((w) => [w.id, w.name])]} /></Field>
     </Card>
     <Card icon="plus" title="Save current workspace" sub="Take a copy of how things are laid out right now.">
@@ -202,7 +202,7 @@ export function Saves({ g }: any) {
             <button className="btn small" onClick={async () => { if (!ask(`Load “${m.name}”? Your current shift is replaced (the autosave is overwritten).`)) return; const r = await window.api.saveLoad(m.id); toast(r.ok ? 'ok' : 'error', r.ok ? (r.paused ? 'Loaded. The game is paused: press Resume when ready.' : 'Game loaded') : r.error); }}>Load</button>
             <button className="btn small" onClick={() => setRen(m)}>Rename</button>
             <button className="btn small" onClick={async () => res(await window.api.saveDuplicate(m.id), 'Save duplicated.')}>Duplicate</button>
-            <button className="btn small" onClick={async () => { const r = await window.api.saveRead(m.id); if (r.ok) { download(`${m.name}.vectorsave.json`, r.text); toast('ok', 'Save exported.'); } else toast('error', r.error); }}>Export</button>
+            <button className="btn small" onClick={async () => { const r = await window.api.saveRead(m.id); if (r.ok) { download(`${m.name}.dispatchx-save.json`, r.text); toast('ok', 'Save exported.'); } else toast('error', r.error); }}>Export</button>
             <button className="btn small danger" onClick={async () => { if (!ask(`Delete “${m.name}”?`)) return; await window.api.saveDelete(m.id); refresh(); }}>Delete</button>
           </span>
         </div>))}

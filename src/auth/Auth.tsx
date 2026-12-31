@@ -73,7 +73,7 @@ export default function Auth({ onDone, reduceMotion }: { onDone: () => void; red
       <div className="au-left">
         <AuthScene still={!!reduceMotion} />
         <div className="au-shade" />
-        <div className="au-brand"><img src={logoUrl} alt="" /><div><b>VECTOR</b><span>CAD</span></div></div>
+        <div className="au-brand"><img src={logoUrl} alt="" /><div><b>DispatchX</b><span>CAD</span></div></div>
         <div className="au-copy"><div key={slide}>
           <div className="au-kick">UK Dispatch Simulator</div>
           <h1>{S.h.map((l, i) => <span key={i} style={{ animationDelay: `${i * 0.12}s` }}>{l}</span>)}</h1>
@@ -88,7 +88,7 @@ export default function Auth({ onDone, reduceMotion }: { onDone: () => void; red
           {mode === 'register' && <Register onDone={onDone} go={go} />}
           {mode === 'forgot' && <Forgot onDone={onDone} go={go} />}
         </div>
-        <div className="au-foot">VECTOR CAD is a fictional dispatch simulator. It is not affiliated with the NHS or any ambulance trust, and it contains no real patient data.</div>
+        <div className="au-foot">DispatchX CAD is a fictional dispatch simulator. It is not affiliated with the NHS or any ambulance trust, and it contains no real patient data.</div>
       </div>
     </div>
   );
@@ -161,8 +161,8 @@ function Register({ onDone, go }: { onDone: () => void; go: (m: Mode) => void })
   const finish = async () => { setBusy(true); const r = await accounts.login(f.email.trim(), f.password, true); setBusy(false); if (!r.ok) { setErr(r.error || 'Sign in failed.'); return; } setGuest(false); setOnboardPending(r.account?.id || 'new'); onDone(); };
   const copy = async () => { try { await navigator.clipboard.writeText(key); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* ignore */ } };
   const download = () => {
-    const txt = `VECTOR CAD recovery key\r\nOperator: ${f.displayName} (${f.username}, ${f.operatorId})\r\n\r\n${key}\r\n\r\nKeep this safe. It is the only way to reset your password. This is a fictional simulation account.\r\n`;
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' })); a.download = 'VECTOR-CAD-recovery-key.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    const txt = `DispatchX CAD recovery key\r\nOperator: ${f.displayName} (${f.username}, ${f.operatorId})\r\n\r\n${key}\r\n\r\nKeep this safe. It is the only way to reset your password. This is a fictional simulation account.\r\n`;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' })); a.download = 'DispatchX-CAD-recovery-key.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
   return (<>
     {step < 3 && <div className="au-steps">{['Sign-in details', 'Your operator profile'].map((t, i) => <div key={t} className={step === i + 1 ? 'on' : step > i + 1 ? 'done' : ''}><i>{step > i + 1 ? <Ic n="check" /> : i + 1}</i><span>{t}</span></div>)}</div>}
@@ -184,13 +184,13 @@ function Register({ onDone, go }: { onDone: () => void; go: (m: Mode) => void })
         <Field icon="id" label="Operator ID" value={f.operatorId} onChange={set('operatorId')} max={accountRules.operatorId.max} inputMode="numeric" mono error={e(v2, 'operatorId', taken('operatorId') ? 'That Operator ID is taken.' : '')} ok={!v2.operatorId && avail.operatorId ? 'Available' : ''} onEnter={submit}
           right={<button type="button" className="au-mini" onClick={async () => { const v = await accounts.suggestOperatorId(); if (v) set('operatorId')(v); }}>New</button>} />
       </div>
-      <label className="au-chk wrap"><input type="checkbox" checked={terms} onChange={(e2) => { setTerms(e2.target.checked); setErr(''); }} /><i><Ic n="check" /></i><span>I understand VECTOR CAD is a fictional simulation and my account is stored on this computer.</span></label>
+      <label className="au-chk wrap"><input type="checkbox" checked={terms} onChange={(e2) => { setTerms(e2.target.checked); setErr(''); }} /><i><Ic n="check" /></i><span>I understand DispatchX CAD is a fictional simulation and my account is stored on this computer.</span></label>
       {err && <div className="au-err" role="alert">{err}</div>}
       <div className="au-btns"><button className="au-back" onClick={() => setStep(1)}><Ic n="back" />Back</button><button className="au-go" disabled={busy} onClick={submit}>{busy ? 'Creating…' : <>Create account <Ic n="arrow" /></>}</button></div>
     </>}
     {step === 3 && <>
       <div className="au-badge"><Ic n="shield" /></div>
-      <h2>Account created</h2><p className="au-sub">Save your recovery key. It is shown only once and is the only way to reset your password, because VECTOR CAD does not send emails.</p>
+      <h2>Account created</h2><p className="au-sub">Save your recovery key. It is shown only once and is the only way to reset your password, because DispatchX CAD does not send emails.</p>
       <div className="au-key" aria-label="Recovery key"><code>{key}</code></div>
       <div className="au-btns tight"><button className="au-ghost sm" onClick={copy}><Ic n={copied ? 'check' : 'copy'} />{copied ? 'Copied' : 'Copy'}</button><button className="au-ghost sm" onClick={download}><Ic n="down" />Download</button></div>
       <label className="au-chk wrap"><input type="checkbox" checked={saved} onChange={(e2) => setSaved(e2.target.checked)} /><i><Ic n="check" /></i><span>I have stored my recovery key somewhere safe.</span></label>

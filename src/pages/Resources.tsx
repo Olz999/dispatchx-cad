@@ -52,7 +52,7 @@ export default function Resources({ g }: { g: any }) {
               return (<>
                 {header && <tr key={'g' + gk(r)} className="grp-row"><td colSpan={visible.length || 1}><b>{gk(r)}</b> <span className="muted small">{rows.filter((x: any) => gk(x) === gk(r)).length}</span></td></tr>}
                 <tr key={r.callsign} className={statusClass(r, inc) + (canDrag(r.status) ? ' dragrow' : '')} style={inc && r.status === 'ALLOCATED' ? ({ '--pc': `var(--c${inc.category})` } as any) : undefined} onDoubleClick={() => { if (r.incidentId) openIncident(r.incidentId); }} draggable={canDrag(r.status)} title={canDrag(r.status) ? 'Drag onto an incident to allocate · right-click to change status' : 'Right-click to change status'} onContextMenu={(e) => { e.preventDefault(); setMenu(r.callsign); }}
-                    onDragStart={(e) => { e.dataTransfer.setData('text/plain', 'vectorcad-res:' + r.callsign); e.dataTransfer.effectAllowed = 'move'; }}>
+                    onDragStart={(e) => { e.dataTransfer.setData('text/plain', 'dispatchx-res:' + r.callsign); e.dataTransfer.effectAllowed = 'move'; }}>
                   {v('callsign') && <td className="mono" title={r.callsign}>{r.callsign}</td>}
                   {v('type') && <td title={TYPE[r.type]}><span className="tag">{rv.typeLabel === 'code' ? r.type : TYPE[r.type]}</span></td>}
                   {v('station') && <td title={r.station}>{r.station}</td>}

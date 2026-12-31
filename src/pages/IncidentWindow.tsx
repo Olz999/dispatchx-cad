@@ -97,7 +97,7 @@ function Dispatch({ g, inc, now }: any) {
     { id: 'override', title: 'Not eligible · dispatcher override only', hint: 'Committed to equal or higher priority work' },
   ];
   const tl = (inc.timeline && inc.timeline.length ? inc.timeline : [{ t: inc.createdAt, text: `Incident ${inc.id} created as ${catName(inc.category)}` }]).slice().reverse();
-  const drag = (e: React.DragEvent, cs: string) => { e.dataTransfer.setData('text/plain', 'vectorcad-res:' + cs); e.dataTransfer.effectAllowed = 'move'; };
+  const drag = (e: React.DragEvent, cs: string) => { e.dataTransfer.setData('text/plain', 'dispatchx-res:' + cs); e.dataTransfer.effectAllowed = 'move'; };
   return (
     <div className="iw-split">
       <div className="iw-col">

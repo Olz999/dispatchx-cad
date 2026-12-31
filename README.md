@@ -1,4 +1,4 @@
-# VECTOR CAD
+# DispatchX CAD
 
 UK ambulance CAD simulation: answer 999 calls (ECAS), triage, then dispatch resources.
 

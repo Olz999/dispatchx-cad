@@ -151,7 +151,7 @@ function UserPrefsBody({ g }: any) {
       <Desc>Choose how many monitors you play on. You can change this at any time. Incident pop-up windows work in both set-ups.</Desc>
       <div className="choices two">
         <ChoiceCard on={s.screenSetup === 'single'} onClick={() => set({ screenSetup: 'single' })} title="Single screen"
-          preview={<Monitor label="VECTOR CAD" w={190} h={110}><div className="mon-tabs"><em className="on">Calls</em><em>Call Stacks</em><em>Resources</em><em>Map</em></div><Lines n={5} /></Monitor>}>
+          preview={<Monitor label="DispatchX CAD" w={190} h={110}><div className="mon-tabs"><em className="on">Calls</em><em>Call Stacks</em><em>Resources</em><em>Map</em></div><Lines n={5} /></Monitor>}>
           <p>Everything in one window. You move between pages with the tabs in the top bar.</p>
           <ul><li>Best for a laptop or one monitor</li><li>No extra windows to manage</li><li>Incidents still open in their own pop-up when you click them</li></ul>
         </ChoiceCard>
@@ -396,7 +396,7 @@ export default function Settings({ g, route }: { g: any; route: string }) {
   const all = HUB.flatMap((x) => x.items.map((i) => ({ ...i, group: x.group })));
   if (!sub) return (
     <div className="page wide">
-      <div className="row between"><div><h1>Welcome back, {g.operator.name}</h1><p className="sub">Manage your VECTOR CAD preferences</p></div>
+      <div className="row between"><div><h1>Welcome back, {g.operator.name}</h1><p className="sub">Manage your DispatchX CAD preferences</p></div>
         <div className="searchbox"><Icon n="search" size={15} /><input placeholder="Search settings…" value={find} onChange={(e) => setFind(e.target.value)} /></div></div>
       {HUB.map((grp) => {
         const items = grp.items.filter((i) => (i.title + ' ' + i.desc).toLowerCase().includes(find.toLowerCase()));

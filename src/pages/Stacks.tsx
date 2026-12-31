@@ -5,7 +5,7 @@ import { ResizeTable, ColumnPicker, useCols } from '../ResizeTable';
 import { act, setOpt, useOpt } from '../store';
 import { requestAllocate, openIncident } from '../ui';
 
-const readDrop = (e: React.DragEvent) => { const t = e.dataTransfer.getData('text/plain'); return t.startsWith('vectorcad-res:') ? t.slice(14) : ''; };
+const readDrop = (e: React.DragEvent) => { const t = e.dataTransfer.getData('text/plain'); return t.startsWith('dispatchx-res:') ? t.slice(14) : ''; };
 
 function Target({ inc, now, targets }: any) {
   if (inc.status === 'CLEARED' && !inc.firstArrivalAt) return <span className="muted">Cancelled</span>;

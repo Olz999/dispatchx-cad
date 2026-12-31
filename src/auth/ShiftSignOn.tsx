@@ -65,7 +65,7 @@ export default function ShiftSignOn({ g, expectedId, name, reduceMotion, onDone 
       {phase === 'form' ? (
         <div className="so-card">
           <div className="so-head">
-            <div className="so-brand"><img src={logoUrl} alt="" /><div><b>VECTOR</b><span>CAD</span></div></div>
+            <div className="so-brand"><img src={logoUrl} alt="" /><div><b>DispatchX</b><span>CAD</span></div></div>
             <div className="so-title"><h1>Shift sign on</h1><p>Sign on to take your place in the control room</p></div>
             <div className="so-clock"><b>{clock}</b><span>{ukDate()}</span></div>
           </div>

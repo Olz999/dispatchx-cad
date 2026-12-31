@@ -46,8 +46,8 @@ export default function Loading({ ready = false }: { ready?: boolean }) {
     <div className="boot ld"><Skyline />
       <div className="ld-main">
         <img className="ld-logo" src={logoUrl} alt="" />
-        <h1 className="ld-title" aria-label="VECTOR CAD">
-          <span className="ld-word">{'VECTOR'.split('').map((c, i) => <span key={i} style={{ animationDelay: `${0.15 + i * 0.09}s` }}>{c}</span>)}</span>
+        <h1 className="ld-title" aria-label="DispatchX CAD">
+          <span className="ld-word">{'DispatchX'.split('').map((c, i) => <span key={i} style={{ animationDelay: `${0.15 + i * 0.09}s` }}>{c}</span>)}</span>
           <span className="ld-cad">CAD</span>
         </h1>
         <div className="ld-sub">UK Dispatch Simulator</div>
