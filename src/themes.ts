@@ -56,5 +56,9 @@ export const CAT_SHORT = ['', 'CAT 1', 'CAT 2', 'CAT 3', 'CAT 4', 'URG', 'CAT 5'
 CAT_COLOURS[11] = '#dc2626'; CAT_COLOURS[12] = '#ea580c'; CAT_COLOURS[13] = '#6b7280';
 CAT_NAME[11] = 'Emergency'; CAT_NAME[12] = 'Prompt'; CAT_NAME[13] = 'Non-Emergency';
 CAT_SHORT[11] = 'EMERG'; CAT_SHORT[12] = 'PROMPT'; CAT_SHORT[13] = 'NON-EMERG';
+// Police grades are numbered 21 to 25: Emergency, Priority, Response24, Scheduled Appointment and Contact Resolution.
+CAT_COLOURS[21] = '#dc2626'; CAT_COLOURS[22] = '#1d4ed8'; CAT_COLOURS[23] = '#ea580c'; CAT_COLOURS[24] = '#6b7280'; CAT_COLOURS[25] = '#000000';
+CAT_NAME[21] = 'Emergency'; CAT_NAME[22] = 'Priority'; CAT_NAME[23] = 'Response24'; CAT_NAME[24] = 'Scheduled Appointment'; CAT_NAME[25] = 'Contact Resolution';
+CAT_SHORT[21] = 'EMERG'; CAT_SHORT[22] = 'PRIORITY'; CAT_SHORT[23] = 'R24'; CAT_SHORT[24] = 'APPT'; CAT_SHORT[25] = 'CR';
 export const catName = (n: number) => CAT_NAME[n] || `Category ${n}`;
 export const catShort = (n: number) => CAT_SHORT[n] || `CAT ${n}`;

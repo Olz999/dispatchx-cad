@@ -834,6 +834,10 @@
    "caps": [
     "traffic",
     "armed"
+   ],
+   "counts": [
+    "TC",
+    "ARV"
    ]
   },
   {

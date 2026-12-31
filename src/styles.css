@@ -668,3 +668,9 @@ body.colresizing{cursor:col-resize;user-select:none}
 .ecas.svc-police{--ok:#2563eb}
 .ecas.svc-police .echip.live{background:#dbeafe;border-color:#93c5fd;color:#1d4ed8}.ecas.svc-police .echip.live.hold{background:#fef3c7;border-color:#fcd34d;color:#b45309}
 .ecas.svc-police .tri-done{border-color:#93c5fd}
+
+/* Police grades (21 to 25) and the Police building colour */
+:root{--c21:#dc2626;--c22:#1d4ed8;--c23:#ea580c;--c24:#6b7280;--c25:#000}
+.cat-21{background:var(--c21)}.cat-22{background:var(--c22)}.cat-23{background:var(--c23)}.cat-24{background:var(--c24)}.cat-25{background:var(--c25)}
+.tag.cat21{background:var(--c21);color:#fff}.tag.cat22{background:var(--c22);color:#fff}.tag.cat23{background:var(--c23);color:#fff}.tag.cat24{background:var(--c24);color:#fff}.tag.cat25{background:var(--c25);color:#fff;border:1px solid #4b5563}
+.mk.bld.stn.police{background:#2563eb}

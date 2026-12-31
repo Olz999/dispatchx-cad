@@ -147,7 +147,7 @@ class Engine {
   // A real address that passes the service-area checks. Gives live mode a few seconds to find one.
   /** What sort of road a collision of this type happens on, or null if the call is not a road collision. */
   roadKind(groupId) {
-    const f = this.fireType(groupId); if (f && f.road) return f.road;
+    const f = this.fireType(groupId) || this.policeType(groupId); if (f && f.road) return f.road;
     const g = TRI.group(groupId); if (!g || !/^rtc-/.test(g.id)) return null;
     if (/Major Trauma|Rollover/.test(g.label)) return 'major';
     if (/Pedestrian|Cyclist/.test(g.label)) return 'urban';
@@ -358,7 +358,7 @@ class Engine {
     this.tickEvents(dtReal);
     this.expireCalls();
     this.moveResources();
-    this.tickFire(c.sim);
+    this.tickFire(c.sim);   // runs for fire and police incidents
     this.progressResources();
     this.syncIncidents();
     if (this.tickN % 3 === 0) this.updateLocations();
@@ -376,7 +376,7 @@ class Engine {
   }
   generateCalls(dtSimSec) {
     const cg = this.s.calls;
-    if (cg.autoTaking) { this.generateFireCalls(dtSimSec); this.generateAutoCalls(dtSimSec); return; }   // Auto Call Taking makes fire incidents directly
+    if (cg.autoTaking) { this.generateFireCalls(dtSimSec); this.generatePoliceCalls(dtSimSec); this.generateAutoCalls(dtSimSec); return; }   // Auto Call Taking makes fire incidents directly
     if (!(cg.mode === 'auto' || cg.backgroundAuto)) return;
     let lambda = this.rate() * dtSimSec / 3600;
     while (lambda > 0) { if (Math.random() < Math.min(1, lambda)) this.spawnCall(); lambda -= 1; }
@@ -635,6 +635,7 @@ class Engine {
     const inc = this.s.incidents.find((i) => i.id === id);
     if (!inc || inc.status === 'CLEARED') return { ok: false, error: 'That incident is closed.' };
     if (inc.service === 'fire') return this.fireSetGrade(inc, delta);
+    if (inc.service === 'police') return this.policeSetGrade(inc, delta);
     const n = Math.max(1, Math.min(inc.category >= 5 ? 5 : 4, inc.category + delta));   // Urgent can be upgraded, but nothing is downgraded to Urgent
     if (n === inc.category) return { ok: false, error: n === 1 ? 'Already Category 1.' : n === 5 ? 'Already Urgent.' : 'Already Category 4.' };
     this.changeCategory(inc, n);
@@ -717,7 +718,7 @@ class Engine {
     const sim = this.s.clock.sim, inc = this.incidentOf(res);
     if (res.status === 'MOBILE') {
       if (!inc || inc.status === 'CLEARED') { this.sendHome(res); return; }
-      if (inc.service === 'fire') { this.fireArrive(res, inc); return; }
+      if (inc.service === 'fire' || inc.service === 'police') { this.fireArrive(res, inc); return; }
       res.status = 'AT SCENE'; res.dest = null;
       // The whole crew on scene finishes together when the job does. Late arrivals still stay at least a couple of minutes.
       if (!inc.sceneEndsAt) { inc.sceneMin = this.sceneMinutes(inc); inc.sceneEndsAt = sim + inc.sceneMin * MIN * this.s.rules.timeScale; }
@@ -785,6 +786,7 @@ class Engine {
     const inc = this.incidentOf(res); const sim = this.s.clock.sim;
     if (!inc) { this.releaseResource(res); return; }
     if (inc.service === 'fire') { this.fireFinishScene(res, inc); return; }
+    if (inc.service === 'police') { this.policeFinishScene(res, inc); return; }
     if (!inc.decision) {
       inc.decision = 'pending'; inc.decisionAt = sim; inc.remindAt = sim + 5 * MIN;
       inc.need = inc.need || HOSP.needOf(inc);
@@ -914,19 +916,19 @@ class Engine {
       else if (rs.some((r) => r.status === 'AT HOSPITAL' || r.status === 'HANDOVER')) st = 'AT HOSPITAL';
       else if (rs.some((r) => r.status === 'AT SCENE')) st = 'ON SCENE';
       else st = 'ALLOCATED';
-      if (!inc.firstArrivalAt && !inc.escalated && (sim - inc.createdAt) / 1000 > this.s.rules.targets[inc.category] * 1.5) { inc.escalated = true; this.tl(inc, 'Incident escalated for urgent review'); this.alert('escalated', { title: 'INCIDENT ESCALATED', text: `${inc.id} · urgent review`, incidentId: inc.id }); }
+      if (!inc.firstArrivalAt && !inc.escalated && (sim - inc.createdAt) / 1000 > this.incTarget(inc) * 1.5) { inc.escalated = true; this.tl(inc, 'Incident escalated for urgent review'); this.alert('escalated', { title: 'INCIDENT ESCALATED', text: `${inc.id} · urgent review`, incidentId: inc.id }); }
       if (rs.length) inc.unassignedSent = false;
       else if (inc.category === 1 && !inc.firstArrivalAt && !inc.unassignedSent && sim - inc.createdAt > 60000) { inc.unassignedSent = true; this.alert('unassigned', { title: 'CRITICAL RESPONSE UNASSIGNED', text: inc.id, incidentId: inc.id }); }
-      if (!inc.firstArrivalAt && !inc.riskWarned && !inc.targetWarned && (sim - inc.createdAt) / 1000 > this.s.rules.targets[inc.category] * 0.8) { inc.riskWarned = true; this.alert('targetRisk', { title: 'TARGET AT RISK', text: inc.id, incidentId: inc.id }); }
-      if (!inc.firstArrivalAt && !inc.targetWarned && (sim - inc.createdAt) / 1000 > this.s.rules.targets[inc.category]) {
+      if (!inc.firstArrivalAt && !inc.riskWarned && !inc.targetWarned && (sim - inc.createdAt) / 1000 > this.incTarget(inc) * 0.8) { inc.riskWarned = true; this.alert('targetRisk', { title: 'TARGET AT RISK', text: inc.id, incidentId: inc.id }); }
+      if (!inc.firstArrivalAt && !inc.targetWarned && (sim - inc.createdAt) / 1000 > this.incTarget(inc)) {
         inc.targetWarned = true; this.tl(inc, 'Response target missed'); this.alert('target', { title: 'TARGET MISSED', text: inc.id, incidentId: inc.id });
       }
-      if (st === 'CLEARED' && inc.firstArrivalAt && (inc.category < 6 || inc.service === 'fire') && !inc.rewarded && !inc.cancelled) { inc.rewarded = true; this.s.stats.completed = (this.s.stats.completed || 0) + 1; if (inc.hospital) this.s.stats.conveyed = (this.s.stats.conveyed || 0) + 1; else if (inc.service !== 'fire') this.s.stats.notConveyed = (this.s.stats.notConveyed || 0) + 1; const c = ECON.CAT.economy.incidentComplete; this.earn(c); this.log('good', `Incident ${inc.id} completed. +${c} credits.`); }
+      if (st === 'CLEARED' && inc.firstArrivalAt && (inc.category < 6 || inc.service !== 'ambulance') && !inc.rewarded && !inc.cancelled) { inc.rewarded = true; this.s.stats.completed = (this.s.stats.completed || 0) + 1; if (inc.hospital) this.s.stats.conveyed = (this.s.stats.conveyed || 0) + 1; else if (inc.service === 'ambulance') this.s.stats.notConveyed = (this.s.stats.notConveyed || 0) + 1; const c = ECON.CAT.economy.incidentComplete; this.earn(c); this.log('good', `Incident ${inc.id} completed. +${c} credits.`); }
       if (st === 'CLEARED') { inc.closedAt = sim; this.tl(inc, 'Incident closed'); this.log('info', `Incident ${inc.id} closed.`); }
       // Back on the Unallocated stack after having had a vehicle: alert again, exactly like a new call.
       if (st === 'UNALLOCATED' && inc.status && inc.status !== 'UNALLOCATED') {
         this.tl(inc, 'Returned to the Unallocated stack');
-        this.alert(inc.category === 1 ? 'call1' : 'call', inc.category === 1 ? { title: 'NEW CATEGORY 1 EMR CALL', incidentId: inc.id } : { title: inc.service === 'fire' ? 'NEW FIRE CALL' : 'NEW EMR CALL', incidentId: inc.id });
+        this.alert(inc.category === 1 ? 'call1' : 'call', inc.category === 1 ? { title: 'NEW CATEGORY 1 EMR CALL', incidentId: inc.id } : { title: inc.service === 'fire' ? 'NEW FIRE CALL' : inc.service === 'police' ? 'NEW POLICE CALL' : 'NEW EMR CALL', incidentId: inc.id });
       }
       inc.status = st;
     }
@@ -957,7 +959,7 @@ class Engine {
     const full = this.router.etaFull ? await this.router.etaFull(cands.map((r) => [r.lat, r.lng]), [inc.lat, inc.lng]) : (await this.router.eta(cands.map((r) => [r.lat, r.lng]), [inc.lat, inc.lng])).map((sec) => ({ sec, dist: null }));
     const etas = full.map((f) => f.sec);
     return cands.map((r, i) => ({
-      fits: inc.service === 'fire' ? this.fireFits(inc, r) : null, callsign: r.callsign, type: r.type, station: r.station, status: r.status, busy: BUSY.has(r.status), oos: r.status === 'OOS AVAILABLE', incidentId: r.incidentId || null, locationText: r.locationText || '',
+      fits: inc.service !== 'ambulance' ? this.fireFits(inc, r) : null, callsign: r.callsign, type: r.type, station: r.station, status: r.status, busy: BUSY.has(r.status), oos: r.status === 'OOS AVAILABLE', incidentId: r.incidentId || null, locationText: r.locationText || '',
       etaSec: Math.round(etas[i]), distM: Math.round(hav(r.lat, r.lng, inc.lat, inc.lng)), roadM: full[i].dist == null ? null : Math.round(full[i].dist),
     })).sort((a, b) => (a.busy - b.busy) || a.etaSec - b.etaSec);
   }
@@ -1144,6 +1146,7 @@ class Engine {
       }
       case 'TRANSPORT_DISCHARGE': return this.transportDischarge(a.incidentId);
       case 'TRANSPORT_CONFIRM': return this.transportConfirm(a.incidentId, a.hospitalId, !!a.prealert);
+      case 'POLICE_SPAWN': { if (!this.policeOwned()) return { ok: false, error: 'Build a police station that takes calls first.' }; const inc = await this.spawnPoliceIncident(a.typeId || null); return inc ? { ok: true, incidentId: inc.id } : { ok: false, error: 'No police incident could be created right now.' }; }
       case 'FIRE_SPAWN': { if (!this.fireOwned()) return { ok: false, error: 'Build a fire station that takes calls first.' }; const inc = await this.spawnFireIncident(a.typeId || null); return inc ? { ok: true, incidentId: inc.id } : { ok: false, error: 'No fire incident could be created right now.' }; }
       case 'ALLOCATE': return this.allocate(a.incidentId, a.callsigns);
       case 'STAND_DOWN': return this.standDown(a.callsign, a.reason);
@@ -1199,5 +1202,6 @@ require('./autoalloc').install(Engine);
 require('./services').install(Engine);
 require('./fire').install(Engine);
 require('./firecall').install(Engine);
+require('./police').install(Engine);
 require('./ssp').install(Engine); require('./catalogue').install(Engine);
 module.exports = { Engine };

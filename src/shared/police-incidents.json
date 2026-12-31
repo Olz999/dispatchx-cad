@@ -1,0 +1,656 @@
+{
+ "grades": {
+  "emergency": {
+   "cat": 21,
+   "name": "Emergency",
+   "short": "EMERG",
+   "colour": "#dc2626",
+   "targetSec": 900
+  },
+  "priority": {
+   "cat": 22,
+   "name": "Priority",
+   "short": "PRIORITY",
+   "colour": "#1d4ed8",
+   "targetSec": 3600
+  },
+  "r24": {
+   "cat": 23,
+   "name": "Response24",
+   "short": "R24",
+   "colour": "#ea580c",
+   "targetSec": 86400
+  },
+  "appt": {
+   "cat": 24,
+   "name": "Scheduled Appointment",
+   "short": "APPT",
+   "colour": "#6b7280",
+   "targetSec": null
+  },
+  "cr": {
+   "cat": 25,
+   "name": "Contact Resolution",
+   "short": "CR",
+   "colour": "#0b0b0b",
+   "targetSec": 0
+  }
+ },
+ "economy": {
+  "fullAttendanceBonus": 250,
+  "creditsPerTarget": {
+   "21": 500,
+   "22": 300,
+   "23": 150,
+   "24": 150,
+   "25": 0
+  },
+  "callRate": 0.5,
+  "apptLeadHours": [
+   1,
+   4
+  ],
+  "apptSlotHours": 2
+ },
+ "types": [
+  {
+   "id": "assault",
+   "label": "Assault in progress",
+   "grade": "emergency",
+   "weight": 5,
+   "attend": [
+    {
+     "key": "IRV",
+     "label": "Incident Response Vehicle",
+     "n": 2,
+     "type": "IRV"
+    }
+   ],
+   "workMin": [
+    15,
+    30
+   ],
+   "service": "police",
+   "description": "A fight or assault happening now.",
+   "needs": {
+    "services": [],
+    "buildings": []
+   },
+   "flags": [
+    [
+     "Weapons or Violence",
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "stabbing",
+   "label": "Stabbing",
+   "grade": "emergency",
+   "weight": 2,
+   "attend": [
+    {
+     "key": "IRV",
+     "label": "Incident Response Vehicle",
+     "n": 3,
+     "type": "IRV"
+    },
+    {
+     "key": "PVAN",
+     "label": "Police Van",
+     "n": 1,
+     "type": "PVAN"
+    }
+   ],
+   "workMin": [
+    25,
+    45
+   ],
+   "service": "police",
+   "description": "A person has been stabbed.",
+   "needs": {
+    "services": [
+     "ambulance"
+    ],
+    "buildings": []
+   },
+   "flags": [
+    [
+     "Weapons or Violence",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "robbery",
+   "label": "Robbery in progress",
+   "grade": "emergency",
+   "weight": 2,
+   "attend": [
+    {
+     "key": "IRV",
+     "label": "Incident Response Vehicle",
+     "n": 2,
+     "type": "IRV"
+    },
+    {
+     "key": "DSU",
+     "label": "Dog Support Unit",
+     "n": 1,
+     "type": "DSU"
+    }
+   ],
+   "workMin": [
+    20,
+    40
+   ],
+   "service": "police",
+   "description": "A robbery happening now.",
+   "needs": {
+    "services": [],
+    "buildings": []
+   },
+   "flags": [
+    [
+     "Weapons or Violence",
+     0.6
+    ]
+   ]
+  },
+  {
+   "id": "burglary-now",
+   "label": "Burglary in progress",
+   "grade": "emergency",
+   "weight": 3,
+   "attend": [
+    {
+     "key": "IRV",
+     "label": "Incident Response Vehicle",
+     "n": 2,
+     "type": "IRV"
+    },
+    {
+     "key": "DSU",
+     "label": "Dog Support Unit",
+     "n": 1,
+     "type": "DSU"
+    }
+   ],
+   "workMin": [
+    20,
+    40
+   ],
+   "service": "police",
+   "description": "A burglary happening now, offender possibly still inside.",
+   "needs": {
+    "services": [],
+    "buildings": []
+   }
+  },
+  {
+   "id": "serious-rtc",
+   "label": "Serious RTC",
+   "grade": "emergency",
+   "weight": 2,
+   "attend": [
+    {
+     "key": "TC",
+     "label": "Traffic Car",
+     "n": 2,
+     "type": "TC"
+    },
+    {
+     "key": "CIU",
+     "label": "Collision Investigation Unit",
+     "n": 1,
+     "type": "CIU"
+    }
+   ],
+   "workMin": [
+    40,
+    80
+   ],
+   "service": "police",
+   "description": "A serious road collision that needs investigating.",
+   "needs": {
+    "services": [
+     "ambulance"
+    ],
+    "buildings": [
+     "ROADS"
+    ]
+   },
+   "road": "major"
+  },
+  {
+   "id": "failing-stop",
+   "label": "Vehicle failing to stop",
+   "grade": "emergency",
+   "weight": 1.5,
+   "attend": [
+    {
+     "key": "TC",
+     "label": "Traffic Car",
+     "n": 2,
+     "type": "TC"
+    },
+    {
+     "key": "DSU",
+     "label": "Dog Support Unit",
+     "n": 1,
+     "type": "DSU"
+    }
+   ],
+   "workMin": [
+    15,
+    35
+   ],
+   "service": "police",
+   "description": "A vehicle failing to stop for police.",
+   "needs": {
+    "services": [],
+    "buildings": [
+     "ROADS"
+    ]
+   },
+   "road": "mixed"
+  },
+  {
+   "id": "firearm",
+   "label": "Person with a firearm",
+   "grade": "emergency",
+   "weight": 0.5,
+   "attend": [
+    {
+     "key": "ARV",
+     "label": "Armed Response Vehicle",
+     "n": 2,
+     "type": "ARV"
+    },
+    {
+     "key": "FPC",
+     "label": "Firearms Personnel Carrier",
+     "n": 1,
+     "type": "FPC"
+    },
+    {
+     "key": "DSU",
+     "label": "Dog Support Unit",
+     "n": 1,
+     "type": "DSU"
+    }
+   ],
+   "workMin": [
+    30,
+    60
+   ],
+   "service": "police",
+   "description": "A person reported with a firearm.",
+   "needs": {
+    "services": [],
+    "buildings": [
+     "ARMED"
+    ]
+   },
+   "flags": [
+    [
+     "Weapons or Violence",
+     1
+    ]
+   ],
+   "mustHave": {
+    "label": "Armed Response Vehicle or Armed Traffic Car",
+    "anyOf": [
+     "ARV",
+     "ATC"
+    ]
+   }
+  },
+  {
+   "id": "public-disorder",
+   "label": "Large public disorder",
+   "grade": "emergency",
+   "weight": 0.5,
+   "attend": [
+    {
+     "key": "PSU",
+     "label": "Police Support Unit Carrier",
+     "n": 2,
+     "type": "PSU"
+    },
+    {
+     "key": "IRV",
+     "label": "Incident Response Vehicle",
+     "n": 2,
+     "type": "IRV"
+    },
+    {
+     "key": "PVAN",
+     "label": "Police Van",
+     "n": 1,
+     "type": "PVAN"
+    }
+   ],
+   "workMin": [
+    45,
+    90
+   ],
+   "service": "police",
+   "description": "A large crowd causing disorder.",
+   "needs": {
+    "services": [],
+    "buildings": [
+     "OSB"
+    ]
+   },
+   "flags": [
+    [
+     "Weapons or Violence",
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "missing-high",
+   "label": "High-risk missing person",
+   "grade": "emergency",
+   "weight": 0.7,
+   "attend": [
+    {
+     "key": "IRV",
+     "label": "Incident Response Vehicle",
+     "n": 2,
+     "type": "IRV"
+    },
+    {
+     "key": "DSU",
+     "label": "Dog Support Unit",
+     "n": 1,
+     "type": "DSU"
+    },
+    {
+     "key": "DRONE",
+     "label": "Drone Vehicle",
+     "n": 1,
+     "type": "DRONE"
+    }
+   ],
+   "workMin": [
+    40,
+    90
+   ],
+   "service": "police",
+   "description": "A vulnerable person is missing and at serious risk.",
+   "needs": {
+    "services": [],
+    "buildings": [
+     "OSB"
+    ]
+   }
+  },
+  {
+   "id": "minor-rtc",
+   "label": "Minor RTC",
+   "grade": "priority",
+   "weight": 4,
+   "attend": [
+    {
+     "key": "response",
+     "label": "Response vehicle (IRV or Traffic Car)",
+     "n": 1,
+     "cap": "response"
+    }
+   ],
+   "workMin": [
+    15,
+    30
+   ],
+   "service": "police",
+   "description": "A minor road collision.",
+   "needs": {
+    "services": [],
+    "buildings": []
+   },
+   "road": "urban"
+  },
+  {
+   "id": "road-blocked",
+   "label": "Road blocked",
+   "grade": "priority",
+   "weight": 3,
+   "attend": [
+    {
+     "key": "response",
+     "label": "Response vehicle (IRV or Traffic Car)",
+     "n": 1,
+     "cap": "response"
+    }
+   ],
+   "workMin": [
+    10,
+    25
+   ],
+   "service": "police",
+   "description": "A road is blocked.",
+   "needs": {
+    "services": [],
+    "buildings": []
+   },
+   "road": "mixed"
+  },
+  {
+   "id": "suspicious",
+   "label": "Suspicious person",
+   "grade": "priority",
+   "weight": 4,
+   "attend": [
+    {
+     "key": "IRV",
+     "label": "Incident Response Vehicle",
+     "n": 1,
+     "type": "IRV"
+    }
+   ],
+   "workMin": [
+    10,
+    25
+   ],
+   "service": "police",
+   "description": "A suspicious person reported.",
+   "needs": {
+    "services": [],
+    "buildings": []
+   }
+  },
+  {
+   "id": "shoplifter",
+   "label": "Shoplifter held",
+   "grade": "priority",
+   "weight": 3,
+   "attend": [
+    {
+     "key": "IRV",
+     "label": "Incident Response Vehicle",
+     "n": 1,
+     "type": "IRV"
+    }
+   ],
+   "workMin": [
+    15,
+    30
+   ],
+   "service": "police",
+   "description": "A shoplifter is being held by staff.",
+   "needs": {
+    "services": [],
+    "buildings": []
+   }
+  },
+  {
+   "id": "asb",
+   "label": "Antisocial behaviour",
+   "grade": "priority",
+   "weight": 5,
+   "attend": [
+    {
+     "key": "IRV",
+     "label": "Incident Response Vehicle",
+     "n": 1,
+     "type": "IRV"
+    }
+   ],
+   "workMin": [
+    10,
+    25
+   ],
+   "service": "police",
+   "description": "Antisocial behaviour reported.",
+   "needs": {
+    "services": [],
+    "buildings": []
+   }
+  },
+  {
+   "id": "burglary-later",
+   "label": "Burglary found later",
+   "grade": "r24",
+   "weight": 3,
+   "attend": [
+    {
+     "key": "IRV",
+     "label": "Incident Response Vehicle",
+     "n": 1,
+     "type": "IRV"
+    }
+   ],
+   "workMin": [
+    20,
+    40
+   ],
+   "service": "police",
+   "description": "A burglary discovered after the event.",
+   "needs": {
+    "services": [],
+    "buildings": []
+   }
+  },
+  {
+   "id": "vehicle-theft",
+   "label": "Vehicle theft",
+   "grade": "r24",
+   "weight": 3,
+   "attend": [
+    {
+     "key": "IRV",
+     "label": "Incident Response Vehicle",
+     "n": 1,
+     "type": "IRV"
+    }
+   ],
+   "workMin": [
+    15,
+    30
+   ],
+   "service": "police",
+   "description": "A vehicle has been stolen.",
+   "needs": {
+    "services": [],
+    "buildings": []
+   }
+  },
+  {
+   "id": "criminal-damage",
+   "label": "Criminal damage",
+   "grade": "r24",
+   "weight": 3,
+   "attend": [
+    {
+     "key": "IRV",
+     "label": "Incident Response Vehicle",
+     "n": 1,
+     "type": "IRV"
+    }
+   ],
+   "workMin": [
+    15,
+    30
+   ],
+   "service": "police",
+   "description": "Criminal damage reported.",
+   "needs": {
+    "services": [],
+    "buildings": []
+   }
+  },
+  {
+   "id": "statement",
+   "label": "Statement",
+   "grade": "appt",
+   "weight": 3,
+   "attend": [
+    {
+     "key": "IRV",
+     "label": "Incident Response Vehicle",
+     "n": 1,
+     "type": "IRV"
+    }
+   ],
+   "workMin": [
+    20,
+    40
+   ],
+   "service": "police",
+   "description": "A booked visit to take a statement.",
+   "needs": {
+    "services": [],
+    "buildings": []
+   }
+  },
+  {
+   "id": "neighbour",
+   "label": "Neighbour dispute",
+   "grade": "appt",
+   "weight": 2,
+   "attend": [
+    {
+     "key": "IRV",
+     "label": "Incident Response Vehicle",
+     "n": 1,
+     "type": "IRV"
+    }
+   ],
+   "workMin": [
+    20,
+    40
+   ],
+   "service": "police",
+   "description": "A booked visit about a neighbour dispute.",
+   "needs": {
+    "services": [],
+    "buildings": []
+   }
+  },
+  {
+   "id": "contact-resolution",
+   "label": "Lost property, fraud report or advice",
+   "grade": "cr",
+   "weight": 5,
+   "attend": [],
+   "workMin": [
+    0,
+    0
+   ],
+   "service": "police",
+   "description": "Handled by the call taker. No vehicle is sent.",
+   "needs": {
+    "services": [],
+    "buildings": []
+   },
+   "labels": [
+    "Lost property",
+    "Fraud report",
+    "Request for advice"
+   ]
+  }
+ ]
+}

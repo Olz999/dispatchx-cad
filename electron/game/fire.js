@@ -12,13 +12,16 @@ const pick = (l) => l[Math.floor(Math.random() * l.length)];
 const TYPES = FIRE.types, BYID = Object.fromEntries(TYPES.map((t) => [t.id, t]));
 const GR = FIRE.grades, GRADE_OF_CAT = Object.fromEntries(Object.entries(GR).map(([k, v]) => [v.cat, k]));
 const capsOf = (code) => ((CAT.vehicles.find((v) => v.code === code) || {}).caps) || [];
+const countsOf = (code) => ((CAT.vehicles.find((v) => v.code === code) || {}).counts) || [];
 const ASSIGNED = new Set(['ALLOCATED', 'MOBILE', 'AT SCENE']);
 
 const methods = {
   fireType(id) { return BYID[id] || null; },
   /** A triage group or a fire incident type, by id. */
-  groupSpec(id) { return require('./triage').group(id) || BYID[id] || null; },
-  fireStats() { return (this.s.stats.fire ||= { targetsMet: 0, targetsMissed: 0, respTotal: 0, respCount: 0 }); },
+  groupSpec(id) { return require('./triage').group(id) || BYID[id] || (this.policeType ? this.policeType(id) : null) || null; },
+  /** Response figures kept per service (fire, police), so the ambulance ones stay exactly as they were. */
+  svcStats(sv) { return (this.s.stats[sv] ||= { targetsMet: 0, targetsMissed: 0, respTotal: 0, respCount: 0 }); },
+  fireStats() { return this.svcStats('fire'); },
   fireOwned() { return this.stationsOfService('fire', { callers: true }).length > 0; },
 
   /** Which vehicles fill which parts of the full attendance. `pool` is the list of vehicles to count. Specific types first, then pumps. */
@@ -27,6 +30,8 @@ const methods = {
     const take = (s, test) => { for (let i = left.length - 1; i >= 0 && s.have < s.n; i--) if (test(left[i])) { left.splice(i, 1); s.have++; } };
     for (const s of out) if (s.type) take(s, (r) => r.type === s.type);
     for (const s of out) if (s.cap) take(s, (r) => capsOf(r.type).includes(s.cap));
+    // A vehicle that can count as another type (an Armed Traffic Car as a Traffic Car or an ARV) fills one slot only, as it leaves the pool once used.
+    for (const s of out) if (s.type) take(s, (r) => countsOf(r.type).includes(s.type));
     return out;
   },
   /** Attendance now: what has been sent, what has arrived, what is still missing and which missing vehicles are essential. */
@@ -36,7 +41,10 @@ const methods = {
     const need = (inc.attend || []).reduce((a, s) => a + s.n, 0) || 1;
     const sum = (l) => l.reduce((a, s) => a + Math.min(s.have, s.n), 0);
     const state = sent.map((s, i) => ({ key: s.key, label: s.label, n: s.n, essential: !!s.essential, sent: s.have, here: here[i].have }));
-    return { state, fulfilSent: sum(sent) / need, fulfilHere: sum(here) / need, fullHere: sum(here) >= need, missingEssential: state.filter((s) => s.essential && s.here < s.n).map((s) => s.label) };
+    const missingEssential = state.filter((s) => s.essential && s.here < s.n).map((s) => s.label);
+    // A required vehicle type only has to have been on scene once. It may leave before the rest of the attendance arrives.
+    if (inc.mustHave) { if (rs.some((r) => r.status === 'AT SCENE' && inc.mustHave.anyOf.includes(r.type))) inc.mustSeen = true; if (!inc.mustSeen) missingEssential.push(inc.mustHave.label); }
+    return { state, fulfilSent: sum(sent) / need, fulfilHere: sum(here) / need, fullHere: sum(here) >= need, missingEssential };
   },
 
   /** Fire incident types the player's buildings could attend right now. */
@@ -129,11 +137,11 @@ const methods = {
     this.tl(inc, `Resource ${res.callsign} arrived at scene`);
     if (!inc.firstArrivalAt) {
       inc.firstArrivalAt = sim; inc.responseSec = Math.round((sim - inc.createdAt) / 1000); inc.lastWork = sim;
-      const fs = this.fireStats(); fs.respTotal += inc.responseSec; fs.respCount++;   // fire keeps its own response figures, so the ambulance ones stay as they were
-      inc.targetMet = inc.responseSec <= R.targets[inc.category];
+      const fs = this.svcStats(inc.service); fs.respTotal += inc.responseSec; fs.respCount++;   // fire keeps its own response figures, so the ambulance ones stay as they were
+      inc.targetMet = inc.responseSec <= this.incTarget(inc);
       const mm = Math.floor(inc.responseSec / 60), ss = String(inc.responseSec % 60).padStart(2, '0');
-      if (inc.targetMet) { const b = R.creditsPerTarget[inc.category] || 0; this.earn(b); this.fireStats().targetsMet++; const t = `${res.callsign} on scene at ${inc.id} in ${mm}:${ss}. Target met, +${b} credits.`; this.log('good', t); this.alert('targetMet', { text: t, incidentId: inc.id }); }
-      else { this.fireStats().targetsMissed++; const t = `${res.callsign} on scene at ${inc.id} in ${mm}:${ss}. Target missed.`; this.log('bad', t); this.alert('onScene', { text: t, incidentId: inc.id }); }
+      if (inc.targetMet) { const b = R.creditsPerTarget[inc.category] || 0; this.earn(b); this.svcStats(inc.service).targetsMet++; const t = `${res.callsign} on scene at ${inc.id} in ${mm}:${ss}. Target met, +${b} credits.`; this.log('good', t); this.alert('targetMet', { text: t, incidentId: inc.id }); }
+      else { this.svcStats(inc.service).targetsMissed++; const t = `${res.callsign} on scene at ${inc.id} in ${mm}:${ss}. Target missed.`; this.log('bad', t); this.alert('onScene', { text: t, incidentId: inc.id }); }
     }
   },
   /** Each second: work on scene goes faster the nearer the attendance is to full, and finishes only once essential vehicles have arrived. */
@@ -141,7 +149,7 @@ const methods = {
     this.noteLinkedClosures();
     const ts = this.s.rules.timeScale || 1;
     for (const inc of this.s.incidents) {
-      if (inc.service !== 'fire' || inc.status === 'CLEARED') continue;
+      if ((inc.service !== 'fire' && inc.service !== 'police') || inc.status === 'CLEARED') continue;
       const m = this.fireMatch(inc);
       inc.attendNow = m.state; inc.attendFull = m.fullHere; inc.missingEssential = m.missingEssential;
       if (!inc.firstArrivalAt) continue;
@@ -150,7 +158,7 @@ const methods = {
       if (!scene.length) continue;
       const rate = 0.4 + 0.6 * m.fulfilHere, need = inc.workMin * ts;
       inc.workDone += dt * rate;
-      if (m.fullHere && !inc.bonusPaid) { inc.bonusPaid = true; const b = FIRE.economy.fullAttendanceBonus; this.earn(b); this.tl(inc, 'Full attendance on scene'); this.log('good', `Full attendance at ${inc.id}. +${b} credits.`); }
+      if (m.fullHere && !inc.bonusPaid && !(inc.service === 'police' && inc.required < 2)) { inc.bonusPaid = true; const b = (inc.service === 'police' ? require('../../src/shared/police-incidents.json') : FIRE).economy.fullAttendanceBonus; this.earn(b); this.tl(inc, 'Full attendance on scene'); this.log('good', `Full attendance at ${inc.id}. +${b} credits.`); }
       this.dropFlag(inc, 'Awaiting Essential Vehicle');
       const done = inc.workDone >= need;
       if (done && m.missingEssential.length) { this.addFlag(inc, 'Awaiting Essential Vehicle'); if (!inc.essentialNoted) { inc.essentialNoted = true; this.tl(inc, `Work is complete but the incident cannot close until it has: ${m.missingEssential.join(', ')}`); } }

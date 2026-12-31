@@ -1,4 +1,4 @@
-import { hasFire } from '../serviceView';
+import { hasFire, ownedServices } from '../serviceView';
 import { act } from '../store';
 import { Icon, toast } from '../ui';
 
@@ -59,6 +59,7 @@ export function CallVolume({ g }: any) {
       <div className="cv-line"><span>Happens every</span><Num v={S.every[0]} min={5} max={480} on={(n: number) => pair(S, 'surge', 'every', 0, n)} /><span>to</span><Num v={S.every[1]} min={5} max={480} on={(n: number) => pair(S, 'surge', 'every', 1, n)} /><span>minutes</span></div>
     </Row>
 
+    {ownedServices(g).includes('police') && <div className="cv-block"><div className="formrow"><span><b>Police incident</b><span className="sub" style={{ display: 'block', margin: 0 }}>Police incidents become ready-made incidents with Auto Call Taking. This makes one straight away. Police call taking comes in a later stage.</span></span><button className="btn small" onClick={async () => { const r = await act({ type: 'POLICE_SPAWN' }); toast(r.ok ? 'ok' : 'warn', r.ok ? 'A police incident has been created.' : r.error || 'No police incident could be created.'); }}><Icon n="shield" size={13} /> Create a police incident now</button></div></div>}
     {hasFire(g) && <div className="cv-block"><div className="formrow"><span><b>Fire incident</b><span className="sub" style={{ display: 'block', margin: 0 }}>Fire calls ring in alongside ambulance calls when calls are automatic, and become ready-made incidents with Auto Call Taking. These make one straight away.</span></span><button className="btn small" onClick={async () => { const r = await act({ type: 'FIRE_SPAWN' }); toast(r.ok ? 'ok' : 'warn', r.ok ? 'A fire incident has been created.' : r.error || 'No fire incident could be created.'); }}><Icon n="flame" size={13} /> Create a fire incident now</button><button className="btn small" style={{ marginLeft: 8 }} onClick={async () => { const r = await act({ type: 'CALL_GENERATE', service: 'fire' }); toast(r.ok ? 'ok' : 'warn', r.ok ? 'A fire call is ringing.' : 'No fire call could ring just now.'); }}><Icon n="phone" size={13} /> Ring a fire call now</button></div></div>}
     <div className="cv-block"><div className="formrow"><span><b>Start one now</b><span className="sub" style={{ display: 'block', margin: 0 }}>Try a surge or a quiet spell straight away, whatever the switches above say.</span></span></div>
       <div className="cv-presets">

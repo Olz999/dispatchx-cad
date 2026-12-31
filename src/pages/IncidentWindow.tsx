@@ -19,7 +19,7 @@ function splitAddress(loc: string) {
   const postcode = parts.length && pc.test(parts[parts.length - 1]) ? parts.pop() : '';
   return { street: parts[0] || '', town: parts[1] || '', postcode };
 }
-const FLAG_HOT = ['Persons Reported', 'Gas Cylinders', 'Chemicals', 'Electric Vehicle', 'Fuel Leak', 'Gas Leak', 'Smoke in Stairwell', 'Awaiting Essential Vehicle', 'Scene Unsafe', 'Police Assistance Required', 'Fire Service Assistance Required', 'Access Difficult', 'Caller Unable to Access Patient', 'Multiple Casualties'];
+const FLAG_HOT = ['Persons Reported', 'Gas Cylinders', 'Chemicals', 'Electric Vehicle', 'Fuel Leak', 'Gas Leak', 'Smoke in Stairwell', 'Awaiting Essential Vehicle', 'Scene Unsafe', 'Weapons or Violence', 'Police Assistance Required', 'Fire Service Assistance Required', 'Access Difficult', 'Caller Unable to Access Patient', 'Multiple Casualties'];
 const FLAG_CLIN = ['Unconscious', 'Not Breathing Normally', 'Abnormal Breathing', 'Condition Unknown', 'Clinical Update Received', 'Pregnant', 'Neonatal', 'Infant'];
 function Flags({ list }: { list: string[] }) {
   if (!list || !list.length) return null;
@@ -33,13 +33,13 @@ const ageGroup = (a?: number) => a == null ? '' : a < 1 ? 'Infant' : a < 16 ? 'C
 
 function Details({ inc }: any) {
   const ad = splitAddress(inc.location);
-  const d = inc.details || {}, fire = inc.service === 'fire';
+  const d = inc.details || {}, fire = inc.service !== 'ambulance';
   const [tr, setTr] = useState(false);
   return (
     <div className="iw-grid3">
       <Card icon="info2" title="Incident">
         <Row k="Status" v={inc.status} /><Row k="Created" v={new Date(inc.createdAt).toLocaleString('en-GB', { timeZone: TZ(), weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' })} />
-        <Row k="When It Happened" v={d.when || "Just now"} />{fire ? <><Row k="Persons Reported" v={inc.personsReported ? 'Yes' : 'No'} /><Row k="Linked Incident" v={inc.linkedId || ''} /></> : <><Row k="People Involved" v={d.people ?? (inc.patient ? 1 : '')} /><Row k="Patients" v={d.patients ?? (inc.patient ? 1 : '')} /><Row k="Age Group" v={d.ageGroup || ageGroup(inc.patient?.age)} /></>}
+        <Row k="When It Happened" v={d.when || "Just now"} />{fire ? <>{inc.service === 'fire' && <Row k="Persons Reported" v={inc.personsReported ? 'Yes' : 'No'} />}{inc.slotStart && <Row k="Booked Slot" v={`${new Date(inc.slotStart).toLocaleTimeString('en-GB', { timeZone: TZ(), hour: '2-digit', minute: '2-digit' })} to ${new Date(inc.slotEnd).toLocaleTimeString('en-GB', { timeZone: TZ(), hour: '2-digit', minute: '2-digit' })}`} />}<Row k="Linked Incident" v={inc.linkedId || ''} /></> : <><Row k="People Involved" v={d.people ?? (inc.patient ? 1 : '')} /><Row k="Patients" v={d.patients ?? (inc.patient ? 1 : '')} /><Row k="Age Group" v={d.ageGroup || ageGroup(inc.patient?.age)} /></>}
       </Card>
       <Card icon="pin" title="Location">
         <Row k="Building" v="" /><Row k="Street" v={ad.street} /><Row k="Town/City" v={ad.town} /><Row k="Postcode" v={ad.postcode} /><Row k="Landmark" v="" /><Row k="Access Info" v="" />
@@ -80,7 +80,7 @@ function Dispatch({ g, inc, now }: any) {
     load(); const t = setInterval(load, 3000); return () => { live = false; clearInterval(t); };
   }, [inc.id, open]);
   const assigned = g.resources.filter((r: any) => r.incidentId === inc.id);
-  const bestFree = etas.find((e) => !e.busy && !e.oos && (inc.service !== 'fire' || e.fits));
+  const bestFree = etas.find((e) => !e.busy && !e.oos && (inc.service === 'ambulance' || e.fits));
   // Eligible = free. Busy on a lower-priority job = can be taken. Anything else needs a deliberate dispatcher override.
   const catOf = (id: string) => g.incidents.find((i: any) => i.id === id)?.category as number | undefined;
   const tierOf = (e: any): { id: string; reason?: string } => {
@@ -103,7 +103,7 @@ function Dispatch({ g, inc, now }: any) {
       <div className="iw-col">
         {open && (
           <Card icon="truck" title="Eligible Resources" right={<span className="muted small">{etas.filter((e) => tierOf(e).id === 'free').length} eligible · {etas.length} vehicles</span>}>
-            <div className="grp"><i className="sdot free" /> <b>{inc.service === 'fire' ? 'FIRE' : 'AMBULANCE'}</b> <span className={`tag cat${inc.category}`}>{catName(inc.category)}</span></div>
+            <div className="grp"><i className="sdot free" /> <b>{inc.service === 'fire' ? 'FIRE' : inc.service === 'police' ? 'POLICE' : 'AMBULANCE'}</b> <span className={`tag cat${inc.category}`}>{catName(inc.category)}</span></div>
             {etas.length === 0 && <p className="sub">No vehicles are available.</p>}
             {TIERS.map((t) => {
               const dd: any = { showReallocatable: true, showOverride: true, ...((getState() as any)?.settings?.dispatch || {}) };
@@ -116,7 +116,7 @@ function Dispatch({ g, inc, now }: any) {
                   {list.map((e) => { const ti = tierOf(e); return (
                     <div key={e.callsign} className={`resrow ${e.busy ? 'busy' : ''} ${ti.id} ${bestFree && bestFree.callsign === e.callsign ? 'rec' : ''}`} draggable={canDrag(e.status)} onDragStart={(ev) => drag(ev, e.callsign)} onClick={() => requestAllocate(e.callsign, inc.id)}>
                       <span className="resico"><Icon n={ti.id === 'override' ? 'lock' : 'truck'} size={18} /></span>
-                      <div className="resmain"><div><b className="mono">{e.callsign}</b>{bestFree && bestFree.callsign === e.callsign && <span className="recbadge">★ RECOMMENDED</span>}{inc.service === 'fire' && e.fits && <span className="fitbadge">NEEDED</span>}</div>
+                      <div className="resmain"><div><b className="mono">{e.callsign}</b>{bestFree && bestFree.callsign === e.callsign && <span className="recbadge">★ RECOMMENDED</span>}{inc.service !== 'ambulance' && e.fits && <span className="fitbadge">NEEDED</span>}</div>
                         <div className="muted small">{TYPE_NAME[e.type]}{e.busy && e.incidentId ? ` · on ${e.incidentId}` : ''}</div>
                         {ti.reason && <div className="whynot">{ti.reason}</div>}</div>
                       <div className="resright"><span className={`stag ${e.busy || e.oos ? 'busy' : 'free'}`}>{statusLabel(e.status)}</span><span className="mono small">{mmss(e.etaSec)} ~ {((e.roadM ?? e.distM) / 1609.34).toFixed(1)} mi</span></div>
@@ -151,13 +151,13 @@ function Manage({ g, inc }: any) {
   const open = inc.status !== 'CLEARED';
   const assigned = g.resources.filter((r: any) => r.incidentId === inc.id).length;
   const need = inc.required ?? REQUIRED[inc.category];
-  const fire = inc.service === 'fire';
+  const fire = inc.service !== 'ambulance', svcTop = inc.service === 'police' ? 21 : inc.service === 'fire' ? 11 : 1, svcLow = inc.service === 'police' ? 23 : inc.service === 'fire' ? 13 : 4, svcWord = inc.service === 'police' ? 'Police' : inc.service === 'fire' ? 'Fire' : 'Ambulance';
   const cat = async (delta: number) => { const r = await act({ type: 'INCIDENT_CATEGORY', incidentId: inc.id, delta }); toast(r.ok ? 'ok' : 'warn', r.ok ? `${fire ? 'Grade' : 'Category'} ${delta < 0 ? 'upgraded' : 'downgraded'} to ${r.category}.` : r.error || ''); };
   return (
     <div className="iw-grid3">
       <Card icon="up" title="Call Priority">
-        <div className="kv"><span>{fire ? 'Current Grade' : 'Current Category'}</span><b>{fire ? 'Fire' : 'Ambulance'} {catName(inc.category)}</b></div>
-        <div className="btnpair"><button className="btn" disabled={!open || inc.category === (fire ? 11 : 1)} onClick={() => cat(-1)}><Icon n="up" size={14} /> UPGRADE</button><button className="btn" disabled={!open || inc.category >= (fire ? 13 : 4)} onClick={() => cat(1)}><Icon n="down" size={14} /> DOWNGRADE</button></div>
+        <div className="kv"><span>{fire ? 'Current Grade' : 'Current Category'}</span><b>{svcWord} {catName(inc.category)}</b></div>
+        <div className="btnpair"><button className="btn" disabled={!open || inc.category === svcTop} onClick={() => cat(-1)}><Icon n="up" size={14} /> UPGRADE</button><button className="btn" disabled={!open || inc.category >= svcLow} onClick={() => cat(1)}><Icon n="down" size={14} /> DOWNGRADE</button></div>
       </Card>
       <Card icon="lock" title="Close Call">
         <div className="kv"><span>Status</span><b>{inc.status}</b></div>
@@ -173,7 +173,7 @@ function Manage({ g, inc }: any) {
             </div>))}
           {inc.attendFull && <div className="muted small">Full attendance is on scene.</div>}
           {!!(inc.missingEssential || []).length && inc.workDone >= inc.workMin && <div className="warnbox">The incident cannot close until it has: {inc.missingEssential.join(', ')}.</div>}
-          <div className="muted small">Any suitable vehicle can start the job. Work is slower until the full attendance arrives, and full attendance pays a credit bonus.</div>
+          <div className="muted small">{inc.slotStart ? 'This is a booked appointment: the target is the end of the slot. ' : ''}Any suitable vehicle can start the job. Work is slower until the full attendance arrives, and full attendance pays a credit bonus.</div>
         </div> : <div className="reqrow" style={{ borderLeftColor: CATC[inc.category] }}><div><b>AMBULANCE</b><div className="muted small">{catName(inc.category)}</div></div><div className="reqn"><b>{need}</b> <span className="muted small">REQ</span> · <b className={assigned >= need ? 'okc' : ''}>{assigned}</b> <span className="muted small">ALLOCATED</span></div></div>
       }
       </Card>
@@ -197,7 +197,7 @@ export default function IncidentWindow({ g, id }: { g: any; id: string }) {
   const hAd = splitAddress(inc.location), hNeed = inc.required ?? REQUIRED[inc.category], hAssigned = g.resources.filter((r: any) => r.incidentId === inc.id).length;
   const waiting = !inc.firstArrivalAt && inc.status !== 'CLEARED';
   const label = inc.status === 'CLEARED' ? 'CLOSED' : waiting ? (inc.status === 'ALLOCATED' ? 'RESPONDING' : 'WAITING') : inc.status;
-  const targetLeft = g.rules.targets[inc.category] - (now - inc.createdAt) / 1000;
+  const targetLeft = (inc.targetSec ?? g.rules.targets[inc.category]) - (now - inc.createdAt) / 1000;
   const viewOnMap = () => { act({ type: 'MAP_FOCUS', id: inc.id, lat: inc.lat, lng: inc.lng }); window.api.openWindow('/map', null); };
   return (
     <div className="iw">
@@ -208,12 +208,12 @@ export default function IncidentWindow({ g, id }: { g: any; id: string }) {
           <div><small>CALL TAKER NAME</small><b>{inc.callTaker || 'Automatic Call Generator'}</b></div>
           <div><small>CALL TYPE</small><b>{inc.complaint || '—'}</b></div>
           <div className="iw-addr"><small>INCIDENT ADDRESS</small><b>{[hAd.street, hAd.town, hAd.postcode].filter(Boolean).join(', ') || '—'}</b></div>
-          <div><small>REQUIRED RESOURCES</small><b>{hNeed} {inc.service === 'fire' ? 'appliance' : 'ambulance'}{hNeed === 1 ? '' : 's'} <span className={'iw-alloc' + (hAssigned >= hNeed ? ' ok' : '')}>· {hAssigned} allocated</span></b></div>
-          <div className="chips"><span className="chip">STATUS <b>{inc.status}</b></span><span className="chip cat" style={{ background: CATC[inc.category] }}>{inc.service === 'fire' ? 'GRADE' : 'CATEGORY'} <b>{catShort(inc.category).replace('CAT ', '')}</b></span>{inc.linkedId && <button className="chip linkchip" title={`Open the linked incident ${inc.linkedId}`} onClick={() => openIncident(inc.linkedId)}>LINKED <b>{inc.linkedId}</b></button>}<span className="chip">SERVICE <b>{inc.service === 'fire' ? 'FIRE' : 'AMBULANCE'}</b></span></div>
+          <div><small>REQUIRED RESOURCES</small><b>{hNeed} {inc.service === 'fire' ? 'appliance' : inc.service === 'police' ? 'vehicle' : 'ambulance'}{hNeed === 1 ? '' : 's'} <span className={'iw-alloc' + (hAssigned >= hNeed ? ' ok' : '')}>· {hAssigned} allocated</span></b></div>
+          <div className="chips"><span className="chip">STATUS <b>{inc.status}</b></span><span className="chip cat" style={{ background: CATC[inc.category] }}>{inc.service !== 'ambulance' ? 'GRADE' : 'CATEGORY'} <b>{catShort(inc.category).replace('CAT ', '')}</b></span>{inc.linkedId && <button className="chip linkchip" title={`Open the linked incident ${inc.linkedId}`} onClick={() => openIncident(inc.linkedId)}>LINKED <b>{inc.linkedId}</b></button>}<span className="chip">SERVICE <b>{inc.service === 'fire' ? 'FIRE' : inc.service === 'police' ? 'POLICE' : 'AMBULANCE'}</b></span></div>
         </div>
         <div className="iw-actions">
           <button className="mapbtn" onClick={viewOnMap}><Icon n="pin" size={18} />VIEW ON MAP</button>
-          <div className="timer"><b className="mono">{hhmmss((inc.closedAt || now) - inc.createdAt)}</b><small><Icon n="clock" size={11} /> {label}{!inc.firstArrivalAt && inc.status !== 'CLEARED' ? ` · target ${targetLeft < 0 ? 'missed' : mmss(targetLeft)}` : ''}</small></div>
+          <div className="timer"><b className="mono">{hhmmss((inc.closedAt || now) - inc.createdAt)}</b><small><Icon n="clock" size={11} /> {label}{!inc.firstArrivalAt && inc.status !== 'CLEARED' ? ` · target ${targetLeft < 0 ? 'missed' : (targetLeft >= 7200 ? `${Math.floor(targetLeft / 3600)}h ${String(Math.floor((targetLeft % 3600) / 60)).padStart(2, '0')}m` : mmss(targetLeft))}` : ''}</small></div>
         </div>
       </div>
       <Flags list={inc.details?.flags} />

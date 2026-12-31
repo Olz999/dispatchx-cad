@@ -133,7 +133,7 @@ export function Account({ g }: any) {
       <Field label="Operator ID" hint="Fixed. It can't be changed."><b className="mono">{o.id}</b></Field>
       <Field label="Account created"><b>{o.created ? new Date(o.created).toLocaleDateString('en-GB', { dateStyle: 'long' }) : 'Unknown'}</b></Field>
       <Field label="Credits"><b className="mono">{g.credits.toLocaleString('en-GB')}</b></Field>
-      <Field label="Career"><span>Calls handled <b>{g.stats.callsHandled}</b> · Targets met <b>{g.stats.targetsMet + (g.stats.fire?.targetsMet || 0)}</b> · Targets missed <b>{g.stats.targetsMissed + (g.stats.fire?.targetsMissed || 0)}</b></span></Field>
+      <Field label="Career"><span>Calls handled <b>{g.stats.callsHandled}</b> · Targets met <b>{g.stats.targetsMet + (g.stats.fire?.targetsMet || 0) + (g.stats.police?.targetsMet || 0)}</b> · Targets missed <b>{g.stats.targetsMissed + (g.stats.fire?.targetsMissed || 0) + (g.stats.police?.targetsMissed || 0)}</b></span></Field>
     </Card>
     <Card icon="clock" title="Preferred time zone" sub="Used for the clock and times shown in the CAD. The game itself still runs on UK time.">
       <Field label="Time zone"><Select value={u.tz} onChange={(v: string) => set({ userPrefs: { ...(g.settings.userPrefs || {}), tz: v } })} options={ZONES} /></Field>
