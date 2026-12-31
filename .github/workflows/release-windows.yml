@@ -1,0 +1,67 @@
+# Builds the Windows installer on GitHub's own Windows machine and publishes it as a GitHub Release.
+# Nothing is built or run on your PC, so Windows Smart App Control never gets in the way of the build.
+#
+# To release: raise "version" in package.json, push it, then push a tag that matches, for example v0.9.1
+# (or press "Run workflow" on the Actions page). The installer and the auto-update files appear under Releases.
+#
+# Signing (needed so Smart App Control lets people RUN the installer) is switched on by adding the repository
+# variables and secrets listed in INSTALLER-AND-UPDATES.md. Until then the installer is built unsigned.
+name: Release Windows installer
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write   # lets this job create the release using GitHub's own built-in token (no personal token needed)
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Check the tag matches package.json
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          V=$(node -p "require('./package.json').version")
+          if [ "refs/tags/v$V" != "$GITHUB_REF" ]; then echo "Tag $GITHUB_REF does not match package.json version $V"; exit 1; fi
+
+      - run: npm install --no-audit --no-fund
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Turn on code signing (only when it has been set up)
+        if: ${{ vars.SIGN_ENDPOINT != '' }}
+        shell: bash
+        env:
+          SIGN_ENDPOINT: ${{ vars.SIGN_ENDPOINT }}
+          SIGN_ACCOUNT: ${{ vars.SIGN_ACCOUNT }}
+          SIGN_PROFILE: ${{ vars.SIGN_PROFILE }}
+          SIGN_PUBLISHER: ${{ vars.SIGN_PUBLISHER }}
+        run: |
+          node -e "
+          const fs=require('fs'),p=JSON.parse(fs.readFileSync('package.json','utf8'));
+          p.build.win.azureSignOptions={endpoint:process.env.SIGN_ENDPOINT,codeSigningAccountName:process.env.SIGN_ACCOUNT,certificateProfileName:process.env.SIGN_PROFILE,publisherName:process.env.SIGN_PUBLISHER};
+          fs.writeFileSync('package.json',JSON.stringify(p,null,2));
+          console.log('Code signing is on.');"
+
+      - name: Build and publish the installer
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+        run: |
+          npx vite build
+          npx electron-builder --win --publish always

@@ -32,3 +32,30 @@ An installer that is not digitally signed can be blocked by Smart App Control. F
 choose "More info > Run anyway" if Windows SmartScreen shows, but Smart App Control (if switched on) gives no such
 choice. For a real public release you need a code-signing certificate. This is a cost and a separate step, which we
 should plan before release.
+
+
+## Building releases on GitHub (recommended)
+
+Windows Smart App Control can stop an unsigned installer from being built or run on your own PC. The release workflow
+(`.github/workflows/release-windows.yml`) builds the installer on a GitHub Windows machine instead, so nothing unsigned runs on yours.
+
+To release:
+1. Raise `version` in `package.json` and push it to GitHub.
+2. Push a tag that matches it, for example `v0.9.1`, or press **Run workflow** on the repository's **Actions** page.
+3. After about ten minutes the installer and the auto-update files appear under **Releases**. The game's updater picks them up as before.
+
+The workflow uses GitHub's own built-in token, so no personal access token is needed, and none is ever stored.
+
+### Turning on code signing
+An installer built this way is still **unsigned**, so Smart App Control will still block it when you run it. Signing fixes that.
+Once you have a Microsoft Artifact Signing (Trusted Signing) account, add these in the repository's **Settings, Secrets and variables, Actions**:
+
+| Kind | Name | What it is |
+|---|---|---|
+| Variable | `SIGN_ENDPOINT` | The signing endpoint for your region |
+| Variable | `SIGN_ACCOUNT` | Your code signing account name |
+| Variable | `SIGN_PROFILE` | Your certificate profile name |
+| Variable | `SIGN_PUBLISHER` | The publisher name on the certificate |
+| Secret | `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET` | The app registration that is allowed to sign |
+
+With `SIGN_ENDPOINT` set, the next release is signed automatically. This path is prepared but has not been run against a real signing account yet.
