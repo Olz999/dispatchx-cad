@@ -8,9 +8,9 @@ const DEFAULT_SETTINGS = {
 };
 const DEFAULT_RULES = {
   creditsPerCall: 125,
-  creditsPerTarget: { 1: 750, 2: 500, 3: 300, 4: 200, 5: 150, 6: 0 },
+  creditsPerTarget: { 1: 750, 2: 500, 3: 300, 4: 200, 5: 150, 6: 0, 11: 500, 12: 300, 13: 150 },
   econVer: 3,
-  targets: { 1: 420, 2: 1080, 3: 7200, 4: 10800, 5: 14400, 6: 0 },   // seconds from incident creation to first arrival
+  targets: { 1: 420, 2: 1080, 3: 7200, 4: 10800, 5: 14400, 6: 0, 11: 600, 12: 1200, 13: 3600 },   // seconds from incident creation to first arrival
   timeScale: 1,                                       // multiplies on-scene and hospital times
   atHospitalMin: 3, handoverDurMin: 3,               // minutes at hospital, then in handover, before a crew is clear
   mobileDelaySec: [5, 25],                           // a crew takes this long to turn out after being allocated

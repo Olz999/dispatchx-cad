@@ -13,7 +13,7 @@ const DEFAULT_NOTIFICATIONS = {
 };
 // Response targets are set by the system. They are not a player setting.
 const SOUND_IDS = ['emergency', 'critical', 'priority', 'request', 'change', 'confirm', 'soft', 'none'];
-const TARGETS = { 1: 420, 2: 1080, 3: 7200, 4: 10800, 5: 14400, 6: 0 };
+const TARGETS = { 1: 420, 2: 1080, 3: 7200, 4: 10800, 5: 14400, 6: 0, 11: 600, 12: 1200, 13: 3600 };   // 11 to 13 are the fire grades
 
 // Moves every game-time stamp in the state by `delta` ms, so the clock can be put back in step with real time
 // without ageing anything. Real-time call data and the player's settings are left alone.
@@ -47,6 +47,7 @@ function migrate(saved, { pause = false, keepSettings = null } = {}) {
   // The game clock follows real UK time. A save from earlier is brought forward without ageing its incidents.
   if (s.clock && typeof s.clock.sim === 'number') { const old = s.clock.sim, now = Date.now(); shiftTimes(s, now - old, old); s.clock.sim = now; }
   if (s.rules) { s.rules.targets = { ...TARGETS }; if ((s.rules.econVer || 0) < 3) { s.rules.econVer = 3; s.rules.creditsPerCall = 125; s.rules.creditsPerTarget = { 1: 750, 2: 500, 3: 300, 4: 200, 5: 150, 6: 0 }; } }
+  if (s.rules) s.rules.creditsPerTarget = { 11: 500, 12: 300, 13: 150, ...(s.rules.creditsPerTarget || {}) };
   s.ui = {};
   s.settings = { ...(s.settings || {}), ...(keepSettings || {}) };
   const n = s.settings.notifications || {};

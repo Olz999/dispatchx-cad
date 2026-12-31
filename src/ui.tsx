@@ -1,3 +1,4 @@
+import CATALOG from './shared/catalog.json';
 import { CAT_COLOURS, catName } from './themes';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { act, getState, mmss } from './store';
@@ -25,6 +26,7 @@ export const STAND_DOWN_REASONS = ['Stood down by dispatcher', 'No longer requir
 const CLOSING = new Set(['No longer required', 'False alarm / good intent', 'Duplicate incident', 'Cancelled by caller']);
 export const statusLabel = (s: string) => s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()).replace(/\bOos\b/g, 'OOS').replace(/\bRtc\b/g, 'RTC');
 export const TYPE_NAME: any = { DCA: 'Double Crewed Ambulance (DCA)', SRV: 'Single Response Vehicle (SRV)', OTL: 'Operational Team Leader (OTL)' };
+for (const v of CATALOG.vehicles as any[]) if (v.service === 'fire') TYPE_NAME[v.code] = `${v.name} (${v.code})`;
 
 // ---------- icons ----------
 const P: any = {

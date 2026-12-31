@@ -52,5 +52,9 @@ export const CAT5_COLOUR = '#000000';
 export const CAT_COLOURS = ['', '#7c3aed', '#dc2626', '#ea580c', '#166534', URG_COLOUR, CAT5_COLOUR];
 export const CAT_NAME = ['', 'Category 1', 'Category 2', 'Category 3', 'Category 4', 'Urgent Non-Emergency', 'Category 5'];
 export const CAT_SHORT = ['', 'CAT 1', 'CAT 2', 'CAT 3', 'CAT 4', 'URG', 'CAT 5'];
+// Fire grades share the same lookups, numbered 11 to 13 so they never clash with ambulance categories.
+CAT_COLOURS[11] = '#dc2626'; CAT_COLOURS[12] = '#ea580c'; CAT_COLOURS[13] = '#6b7280';
+CAT_NAME[11] = 'Emergency'; CAT_NAME[12] = 'Prompt'; CAT_NAME[13] = 'Non-Emergency';
+CAT_SHORT[11] = 'EMERG'; CAT_SHORT[12] = 'PROMPT'; CAT_SHORT[13] = 'NON-EMERG';
 export const catName = (n: number) => CAT_NAME[n] || `Category ${n}`;
 export const catShort = (n: number) => CAT_SHORT[n] || `CAT ${n}`;

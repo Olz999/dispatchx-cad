@@ -136,7 +136,7 @@ class Engine {
       if (t && !allowed.has(t)) return false;
     }
     // A call that involves another service must be covered by that service's buildings (Required Services check).
-    if (group && !SVCS.ambulanceOnly(TRI.group(group))) return this.requiredServicesOk(group, a);
+    if (group && !SVCS.ambulanceOnly(this.groupSpec(group))) return this.requiredServicesOk(group, a);
     const sts = this.stationsOfService('ambulance'); if (!sts.length) return true;
     return this.coveredBy(sts, a);
   }
@@ -147,6 +147,7 @@ class Engine {
   // A real address that passes the service-area checks. Gives live mode a few seconds to find one.
   /** What sort of road a collision of this type happens on, or null if the call is not a road collision. */
   roadKind(groupId) {
+    const f = this.fireType(groupId); if (f && f.road) return f.road;
     const g = TRI.group(groupId); if (!g || !/^rtc-/.test(g.id)) return null;
     if (/Major Trauma|Rollover/.test(g.label)) return 'major';
     if (/Pedestrian|Cyclist/.test(g.label)) return 'urban';
@@ -164,10 +165,11 @@ class Engine {
       if (!cand) break;
       if (await this.coverageOk(cand, truth && truth.group)) return cand;
     }
-    return this.fallbackNear();
+    return this.fallbackNear(truth && this.groupSpec(truth.group));
   }
-  fallbackNear() {
-    const sts = this.s.stations, st = sts.length ? pick(sts) : null;
+  fallbackNear(spec = null) {
+    const sv = spec && SVCS.groupService(spec);
+    const sts = sv && sv !== 'ambulance' ? this.stationsOfService(sv, { callers: true }) : this.s.stations, st = sts.length ? pick(sts) : null;
     const c = st ? [st.lat, st.lng] : this.s.region.center, rad = Math.min(3, (this.s.rules.coverage || {}).maxKm || 3);
     const r = rad * Math.sqrt(Math.random()), ang = Math.random() * 2 * Math.PI;
     return { text: `Road near ${st ? st.name.replace(/ Ambulance Station$/, '') : this.s.region.name}`, lat: c[0] + (r * Math.cos(ang)) / 111.2, lng: c[1] + (r * Math.sin(ang)) / (111.2 * Math.cos(c[0] * Math.PI / 180)) };
@@ -356,6 +358,7 @@ class Engine {
     this.tickEvents(dtReal);
     this.expireCalls();
     this.moveResources();
+    this.tickFire(c.sim);
     this.progressResources();
     this.syncIncidents();
     if (this.tickN % 3 === 0) this.updateLocations();
@@ -373,6 +376,7 @@ class Engine {
   }
   generateCalls(dtSimSec) {
     const cg = this.s.calls;
+    if (cg.autoTaking || cg.mode === 'auto' || cg.backgroundAuto) this.generateFireCalls(dtSimSec);   // extra fire calls once a fire station is built
     if (cg.autoTaking) { this.generateAutoCalls(dtSimSec); return; }
     if (!(cg.mode === 'auto' || cg.backgroundAuto)) return;
     let lambda = this.rate() * dtSimSec / 3600;
@@ -509,7 +513,7 @@ class Engine {
       // The crew takes a few seconds to acknowledge and turn out before the vehicle goes mobile.
       const [lo, hi] = this.s.rules.mobileDelaySec || [5, 25];
       r.incidentId = inc.id; r.oosReason = ''; r.status = 'ALLOCATED'; r.dest = { lat: inc.lat, lng: inc.lng, kind: 'incident' };
-      r.mobileAt = this.s.clock.sim + rnd(lo, hi) * 1000; r.clearSince = 0; r.preBreak = null;
+      r.mobileAt = this.s.clock.sim + rnd(lo, hi) * 1000 + this.onCallDelayMs(r); r.clearSince = 0; r.preBreak = null;
       this.routes.delete(r.callsign); r.routeLine = null; r.etaAt = 0; r.routing = 0;
       n++;
     }
@@ -530,7 +534,7 @@ class Engine {
 
   nearestStation(res) {
     let best = null, bd = Infinity;
-    for (const st of this.s.stations) { const d = hav(res.lat, res.lng, st.lat, st.lng); if (d < bd) { bd = d; best = st; } }
+    for (const st of this.s.stations) { if (SVCS.stationService(st) !== (res.service || 'ambulance')) continue; const d = hav(res.lat, res.lng, st.lat, st.lng); if (d < bd) { bd = d; best = st; } }
     return best || this.station(res);
   }
 
@@ -580,6 +584,7 @@ class Engine {
     if (to === 'TO POST') {
       const chosen = stationId && this.s.stations.find((x) => x.id === stationId);
       if (stationId && !chosen) return { ok: false, error: 'That post no longer exists.' };
+      if (chosen && SVCS.stationService(chosen) !== (r.service || 'ambulance')) return { ok: false, error: 'A vehicle can only be sent to a building of its own service.' };
       this.sendHome(r, { nearest: true, station: chosen || null }); return { ok: true };
     }
     if (to === 'MEAL BREAK') { this.startBreak(r); return { ok: true }; }
@@ -619,6 +624,7 @@ class Engine {
   setCategory(id, delta) {
     const inc = this.s.incidents.find((i) => i.id === id);
     if (!inc || inc.status === 'CLEARED') return { ok: false, error: 'That incident is closed.' };
+    if (inc.service === 'fire') return this.fireSetGrade(inc, delta);
     const n = Math.max(1, Math.min(inc.category >= 5 ? 5 : 4, inc.category + delta));   // Urgent can be upgraded, but nothing is downgraded to Urgent
     if (n === inc.category) return { ok: false, error: n === 1 ? 'Already Category 1.' : n === 5 ? 'Already Urgent.' : 'Already Category 4.' };
     this.changeCategory(inc, n);
@@ -701,6 +707,7 @@ class Engine {
     const sim = this.s.clock.sim, inc = this.incidentOf(res);
     if (res.status === 'MOBILE') {
       if (!inc || inc.status === 'CLEARED') { this.sendHome(res); return; }
+      if (inc.service === 'fire') { this.fireArrive(res, inc); return; }
       res.status = 'AT SCENE'; res.dest = null;
       // The whole crew on scene finishes together when the job does. Late arrivals still stay at least a couple of minutes.
       if (!inc.sceneEndsAt) { inc.sceneMin = this.sceneMinutes(inc); inc.sceneEndsAt = sim + inc.sceneMin * MIN * this.s.rules.timeScale; }
@@ -767,6 +774,7 @@ class Engine {
   finishScene(res) {
     const inc = this.incidentOf(res); const sim = this.s.clock.sim;
     if (!inc) { this.releaseResource(res); return; }
+    if (inc.service === 'fire') { this.fireFinishScene(res, inc); return; }
     if (!inc.decision) {
       inc.decision = 'pending'; inc.decisionAt = sim; inc.remindAt = sim + 5 * MIN;
       inc.need = inc.need || HOSP.needOf(inc);
@@ -903,12 +911,12 @@ class Engine {
       if (!inc.firstArrivalAt && !inc.targetWarned && (sim - inc.createdAt) / 1000 > this.s.rules.targets[inc.category]) {
         inc.targetWarned = true; this.tl(inc, 'Response target missed'); this.alert('target', { title: 'TARGET MISSED', text: inc.id, incidentId: inc.id });
       }
-      if (st === 'CLEARED' && inc.firstArrivalAt && inc.category < 6 && !inc.rewarded && !inc.cancelled) { inc.rewarded = true; this.s.stats.completed = (this.s.stats.completed || 0) + 1; if (inc.hospital) this.s.stats.conveyed = (this.s.stats.conveyed || 0) + 1; else this.s.stats.notConveyed = (this.s.stats.notConveyed || 0) + 1; const c = ECON.CAT.economy.incidentComplete; this.earn(c); this.log('good', `Incident ${inc.id} completed. +${c} credits.`); }
+      if (st === 'CLEARED' && inc.firstArrivalAt && (inc.category < 6 || inc.service === 'fire') && !inc.rewarded && !inc.cancelled) { inc.rewarded = true; this.s.stats.completed = (this.s.stats.completed || 0) + 1; if (inc.hospital) this.s.stats.conveyed = (this.s.stats.conveyed || 0) + 1; else if (inc.service !== 'fire') this.s.stats.notConveyed = (this.s.stats.notConveyed || 0) + 1; const c = ECON.CAT.economy.incidentComplete; this.earn(c); this.log('good', `Incident ${inc.id} completed. +${c} credits.`); }
       if (st === 'CLEARED') { inc.closedAt = sim; this.tl(inc, 'Incident closed'); this.log('info', `Incident ${inc.id} closed.`); }
       // Back on the Unallocated stack after having had a vehicle: alert again, exactly like a new call.
       if (st === 'UNALLOCATED' && inc.status && inc.status !== 'UNALLOCATED') {
         this.tl(inc, 'Returned to the Unallocated stack');
-        this.alert(inc.category === 1 ? 'call1' : 'call', inc.category === 1 ? { title: 'NEW CATEGORY 1 EMR CALL', incidentId: inc.id } : { title: 'NEW EMR CALL', incidentId: inc.id });
+        this.alert(inc.category === 1 ? 'call1' : 'call', inc.category === 1 ? { title: 'NEW CATEGORY 1 EMR CALL', incidentId: inc.id } : { title: inc.service === 'fire' ? 'NEW FIRE CALL' : 'NEW EMR CALL', incidentId: inc.id });
       }
       inc.status = st;
     }
@@ -939,7 +947,7 @@ class Engine {
     const full = this.router.etaFull ? await this.router.etaFull(cands.map((r) => [r.lat, r.lng]), [inc.lat, inc.lng]) : (await this.router.eta(cands.map((r) => [r.lat, r.lng]), [inc.lat, inc.lng])).map((sec) => ({ sec, dist: null }));
     const etas = full.map((f) => f.sec);
     return cands.map((r, i) => ({
-      callsign: r.callsign, type: r.type, station: r.station, status: r.status, busy: BUSY.has(r.status), oos: r.status === 'OOS AVAILABLE', incidentId: r.incidentId || null, locationText: r.locationText || '',
+      fits: inc.service === 'fire' ? this.fireFits(inc, r) : null, callsign: r.callsign, type: r.type, station: r.station, status: r.status, busy: BUSY.has(r.status), oos: r.status === 'OOS AVAILABLE', incidentId: r.incidentId || null, locationText: r.locationText || '',
       etaSec: Math.round(etas[i]), distM: Math.round(hav(r.lat, r.lng, inc.lat, inc.lng)), roadM: full[i].dist == null ? null : Math.round(full[i].dist),
     })).sort((a, b) => (a.busy - b.busy) || a.etaSec - b.etaSec);
   }
@@ -1103,6 +1111,7 @@ class Engine {
       }
       case 'TRANSPORT_DISCHARGE': return this.transportDischarge(a.incidentId);
       case 'TRANSPORT_CONFIRM': return this.transportConfirm(a.incidentId, a.hospitalId, !!a.prealert);
+      case 'FIRE_SPAWN': { if (!this.fireOwned()) return { ok: false, error: 'Build a fire station that takes calls first.' }; const inc = await this.spawnFireIncident(a.typeId || null); return inc ? { ok: true, incidentId: inc.id } : { ok: false, error: 'No fire incident could be created right now.' }; }
       case 'ALLOCATE': return this.allocate(a.incidentId, a.callsigns);
       case 'STAND_DOWN': return this.standDown(a.callsign, a.reason);
       case 'INCIDENT_CATEGORY': return this.setCategory(a.incidentId, a.delta);
@@ -1155,5 +1164,6 @@ ECON.install(Engine);
 require('./autocall').install(Engine);
 require('./autoalloc').install(Engine);
 require('./services').install(Engine);
+require('./fire').install(Engine);
 require('./ssp').install(Engine); require('./catalogue').install(Engine);
 module.exports = { Engine };

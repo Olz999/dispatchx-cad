@@ -5,6 +5,7 @@ import { canDrag, statusClass, statusText, statusLabel, openIncident } from '../
 import { StatusModal } from '../StatusModal';
 import CAT from '../shared/catalog.json';
 import SVC from '../shared/services.json';
+import { useService } from '../serviceView';
 
 const COLS = [
   { key: 'callsign', label: 'Callsign', width: 90 }, { key: 'type', label: 'Type', width: 230, min: 90 }, { key: 'station', label: 'Station', width: 220 },
@@ -25,6 +26,7 @@ const etaText = (r: any, now: number) => r.status === 'ALLOCATED' ? 'Turning out
 export default function Resources({ g }: { g: any }) {
   useTicker();
   const [q, setQ] = useState('');
+  const [shownSv] = useService(g);
   const [status, setStatus] = useState('');
   const [menu, setMenu] = useState<string | null>(null);
   const now = simNow(g);
@@ -45,7 +47,7 @@ export default function Resources({ g }: { g: any }) {
         </select>
         <ColumnPicker id="resources" cols={COLS} />
       </div>
-      {SVC.order.map((sv) => { const svRows = rows.filter((r: any) => (r.service || 'ambulance') === sv); if (sv !== 'ambulance' && !svRows.length) return null; return (
+      {SVC.order.filter((sv) => sv === shownSv).map((sv) => { const svRows = rows.filter((r: any) => (r.service || 'ambulance') === sv); return (
       <div className="group" key={sv}>
         <h3><span><i className="sd resource" /> {(SVC.services as any)[sv].name}</span><span className="count">{svRows.length}</span></h3>
         <ResizeTable id="resources" cols={COLS}>

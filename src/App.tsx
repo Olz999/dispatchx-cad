@@ -22,6 +22,7 @@ import { PlaceMap } from './PlaceMap';
 import IncidentWindow from './pages/IncidentWindow';
 import Loading from './Loading';
 import { UpdatePrompt } from './UpdatePrompt';
+import { ServiceSwitch } from './serviceView';
 import ShiftSummaryScreen, { buildSummary, type Summary } from './auth/ShiftSummary';
 import { Confirm } from './pages/sx';
 import { Toaster, FlowModals, openIncident, Icon, Modal } from './ui';
@@ -343,6 +344,7 @@ export default function App() {
           <nav className="tb-nav">
             {TOP.map((n) => <a key={n.path} href={`#${n.path}`} className={section === n.path ? 'active' : ''}><Icon n={n.icon} size={16} />{n.label}</a>)}
           </nav>
+          <ServiceSwitch g={g} />
           <span className="tb-sep" />
           {g.settings.screenSetup === 'multi' && <ScreensMenu />}
           <History g={g} />

@@ -1,0 +1,640 @@
+{
+ "grades": {
+  "emergency": {
+   "cat": 11,
+   "name": "Emergency",
+   "short": "EMERG",
+   "colour": "#dc2626",
+   "targetSec": 600
+  },
+  "prompt": {
+   "cat": 12,
+   "name": "Prompt",
+   "short": "PROMPT",
+   "colour": "#ea580c",
+   "targetSec": 1200
+  },
+  "non": {
+   "cat": 13,
+   "name": "Non-Emergency",
+   "short": "NON-EMERG",
+   "colour": "#6b7280",
+   "targetSec": 3600
+  }
+ },
+ "economy": {
+  "fullAttendanceBonus": 250,
+  "creditsPerTarget": {
+   "11": 500,
+   "12": 300,
+   "13": 150
+  },
+  "onCallExtraSec": [
+   120,
+   180
+  ]
+ },
+ "types": [
+  {
+   "id": "fire-persons",
+   "label": "Fire, persons reported",
+   "grade": "emergency",
+   "weight": 2,
+   "attend": [
+    {
+     "key": "pump",
+     "label": "Pumps",
+     "n": 3,
+     "cap": "pump"
+    },
+    {
+     "key": "ALP",
+     "label": "Aerial Ladder Platform",
+     "n": 1,
+     "type": "ALP"
+    },
+    {
+     "key": "FO",
+     "label": "Fire Officer Car",
+     "n": 1,
+     "type": "FO"
+    }
+   ],
+   "workMin": [
+    25,
+    50
+   ],
+   "service": "fire",
+   "description": "Fire with people reported inside the building.",
+   "needs": {
+    "services": [
+     "ambulance"
+    ],
+    "buildings": []
+   },
+   "persons": true,
+   "hazards": [
+    [
+     "Gas Cylinders",
+     0.15
+    ],
+    [
+     "Smoke in Stairwell",
+     0.2
+    ]
+   ]
+  },
+  {
+   "id": "high-rise",
+   "label": "High-rise fire",
+   "grade": "emergency",
+   "weight": 1,
+   "attend": [
+    {
+     "key": "pump",
+     "label": "Pumps",
+     "n": 4,
+     "cap": "pump"
+    },
+    {
+     "key": "ALP",
+     "label": "Aerial Ladder Platform",
+     "n": 1,
+     "type": "ALP"
+    },
+    {
+     "key": "FCU",
+     "label": "Fire Command Unit",
+     "n": 1,
+     "type": "FCU"
+    },
+    {
+     "key": "FO",
+     "label": "Fire Officer Car",
+     "n": 1,
+     "type": "FO"
+    }
+   ],
+   "workMin": [
+    45,
+    90
+   ],
+   "service": "fire",
+   "description": "Fire in a high-rise building.",
+   "needs": {
+    "services": [],
+    "buildings": []
+   },
+   "hazards": [
+    [
+     "Smoke in Stairwell",
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "rtc-trapped",
+   "label": "RTC, persons trapped",
+   "grade": "emergency",
+   "weight": 4,
+   "attend": [
+    {
+     "key": "R-PUMP",
+     "label": "Rescue Pump",
+     "n": 1,
+     "type": "R-PUMP",
+     "essential": true
+    },
+    {
+     "key": "pump",
+     "label": "Pump",
+     "n": 1,
+     "cap": "pump"
+    },
+    {
+     "key": "FO",
+     "label": "Fire Officer Car",
+     "n": 1,
+     "type": "FO"
+    }
+   ],
+   "workMin": [
+    20,
+    40
+   ],
+   "service": "fire",
+   "description": "Road traffic collision with people trapped in a vehicle.",
+   "needs": {
+    "services": [
+     "ambulance"
+    ],
+    "buildings": []
+   },
+   "road": "major",
+   "persons": true,
+   "hazards": [
+    [
+     "Fuel Leak",
+     0.3
+    ],
+    [
+     "Electric Vehicle",
+     0.15
+    ]
+   ]
+  },
+  {
+   "id": "water-person",
+   "label": "Person in water",
+   "grade": "emergency",
+   "weight": 1,
+   "attend": [
+    {
+     "key": "pump",
+     "label": "Pump",
+     "n": 1,
+     "cap": "pump"
+    },
+    {
+     "key": "WRU",
+     "label": "Water Rescue Unit",
+     "n": 1,
+     "type": "WRU",
+     "essential": true
+    },
+    {
+     "key": "FO",
+     "label": "Fire Officer Car",
+     "n": 1,
+     "type": "FO"
+    }
+   ],
+   "workMin": [
+    20,
+    40
+   ],
+   "service": "fire",
+   "description": "Person in a river, lake or the sea.",
+   "needs": {
+    "services": [
+     "ambulance"
+    ],
+    "buildings": [
+     "WATER"
+    ]
+   },
+   "persons": true
+  },
+  {
+   "id": "collapse",
+   "label": "Building collapse",
+   "grade": "emergency",
+   "weight": 0.5,
+   "attend": [
+    {
+     "key": "pump",
+     "label": "Pumps",
+     "n": 2,
+     "cap": "pump"
+    },
+    {
+     "key": "HRU",
+     "label": "Heavy Rescue Unit",
+     "n": 1,
+     "type": "HRU",
+     "essential": true
+    },
+    {
+     "key": "FO",
+     "label": "Fire Officer Car",
+     "n": 1,
+     "type": "FO"
+    }
+   ],
+   "workMin": [
+    45,
+    90
+   ],
+   "service": "fire",
+   "description": "Part or all of a building has collapsed.",
+   "needs": {
+    "services": [
+     "ambulance"
+    ],
+    "buildings": [
+     "TECH"
+    ]
+   },
+   "persons": true,
+   "hazards": [
+    [
+     "Gas Leak",
+     0.3
+    ]
+   ]
+  },
+  {
+   "id": "building-fire",
+   "label": "Building fire",
+   "grade": "emergency",
+   "weight": 6,
+   "attend": [
+    {
+     "key": "pump",
+     "label": "Pumps",
+     "n": 2,
+     "cap": "pump"
+    },
+    {
+     "key": "FO",
+     "label": "Fire Officer Car",
+     "n": 1,
+     "type": "FO"
+    }
+   ],
+   "workMin": [
+    20,
+    45
+   ],
+   "service": "fire",
+   "description": "Fire in a building.",
+   "needs": {
+    "services": [],
+    "buildings": []
+   },
+   "hazards": [
+    [
+     "Gas Cylinders",
+     0.12
+    ]
+   ]
+  },
+  {
+   "id": "industrial-fire",
+   "label": "Industrial or fuel fire",
+   "grade": "emergency",
+   "weight": 1,
+   "attend": [
+    {
+     "key": "pump",
+     "label": "Pumps",
+     "n": 4,
+     "cap": "pump"
+    },
+    {
+     "key": "BFU",
+     "label": "Bulk Foam Unit",
+     "n": 1,
+     "type": "BFU"
+    },
+    {
+     "key": "WC",
+     "label": "Water Carrier",
+     "n": 1,
+     "type": "WC"
+    },
+    {
+     "key": "FCU",
+     "label": "Fire Command Unit",
+     "n": 1,
+     "type": "FCU"
+    },
+    {
+     "key": "FO",
+     "label": "Fire Officer Car",
+     "n": 1,
+     "type": "FO"
+    }
+   ],
+   "workMin": [
+    45,
+    90
+   ],
+   "service": "fire",
+   "description": "Fire at an industrial site or involving fuel.",
+   "needs": {
+    "services": [],
+    "buildings": []
+   },
+   "hazards": [
+    [
+     "Chemicals",
+     0.4
+    ],
+    [
+     "Gas Cylinders",
+     0.3
+    ]
+   ]
+  },
+  {
+   "id": "hazmat",
+   "label": "Hazmat",
+   "grade": "emergency",
+   "weight": 1,
+   "attend": [
+    {
+     "key": "pump",
+     "label": "Pumps",
+     "n": 2,
+     "cap": "pump"
+    },
+    {
+     "key": "HAZMAT",
+     "label": "Hazmat Unit",
+     "n": 1,
+     "type": "HAZMAT",
+     "essential": true
+    },
+    {
+     "key": "FO",
+     "label": "Fire Officer Car",
+     "n": 1,
+     "type": "FO"
+    }
+   ],
+   "workMin": [
+    30,
+    60
+   ],
+   "service": "fire",
+   "description": "Spill or leak of a hazardous substance.",
+   "needs": {
+    "services": [],
+    "buildings": [
+     "TECH"
+    ]
+   },
+   "hazards": [
+    [
+     "Chemicals",
+     0.8
+    ]
+   ]
+  },
+  {
+   "id": "height-rescue",
+   "label": "Rescue from height",
+   "grade": "emergency",
+   "weight": 1,
+   "attend": [
+    {
+     "key": "pump",
+     "label": "Pump",
+     "n": 1,
+     "cap": "pump"
+    },
+    {
+     "key": "RRU",
+     "label": "Rope Rescue Unit",
+     "n": 1,
+     "type": "RRU",
+     "essential": true
+    },
+    {
+     "key": "FO",
+     "label": "Fire Officer Car",
+     "n": 1,
+     "type": "FO"
+    }
+   ],
+   "workMin": [
+    20,
+    40
+   ],
+   "service": "fire",
+   "description": "Person stuck at height.",
+   "needs": {
+    "services": [],
+    "buildings": [
+     "TECH"
+    ]
+   },
+   "persons": true
+  },
+  {
+   "id": "vehicle-fire",
+   "label": "Vehicle fire",
+   "grade": "emergency",
+   "weight": 5,
+   "attend": [
+    {
+     "key": "pump",
+     "label": "Pump",
+     "n": 1,
+     "cap": "pump"
+    }
+   ],
+   "workMin": [
+    10,
+    20
+   ],
+   "service": "fire",
+   "description": "Vehicle on fire.",
+   "needs": {
+    "services": [],
+    "buildings": []
+   },
+   "hazards": [
+    [
+     "Electric Vehicle",
+     0.12
+    ],
+    [
+     "Gas Cylinders",
+     0.06
+    ]
+   ]
+  },
+  {
+   "id": "wildfire",
+   "label": "Wildfire",
+   "grade": "prompt",
+   "weight": 2,
+   "attend": [
+    {
+     "key": "pump",
+     "label": "Pump",
+     "n": 1,
+     "cap": "pump"
+    },
+    {
+     "key": "WFU",
+     "label": "Wildfire Unit (4x4)",
+     "n": 1,
+     "type": "WFU"
+    }
+   ],
+   "workMin": [
+    25,
+    60
+   ],
+   "service": "fire",
+   "description": "Grass, crop or woodland fire.",
+   "needs": {
+    "services": [],
+    "buildings": []
+   }
+  },
+  {
+   "id": "fire-alarm",
+   "label": "Fire alarm",
+   "grade": "prompt",
+   "weight": 8,
+   "attend": [
+    {
+     "key": "pump",
+     "label": "Pump",
+     "n": 1,
+     "cap": "pump"
+    }
+   ],
+   "workMin": [
+    5,
+    12
+   ],
+   "service": "fire",
+   "description": "Automatic or reported fire alarm.",
+   "needs": {
+    "services": [],
+    "buildings": []
+   }
+  },
+  {
+   "id": "flooding",
+   "label": "Flooding",
+   "grade": "prompt",
+   "weight": 3,
+   "attend": [
+    {
+     "key": "pump",
+     "label": "Pump",
+     "n": 1,
+     "cap": "pump"
+    }
+   ],
+   "workMin": [
+    15,
+    30
+   ],
+   "service": "fire",
+   "description": "Flooding in or around a property.",
+   "needs": {
+    "services": [],
+    "buildings": []
+   }
+  },
+  {
+   "id": "stuck-lift",
+   "label": "Stuck lift",
+   "grade": "prompt",
+   "weight": 3,
+   "attend": [
+    {
+     "key": "pump",
+     "label": "Pump",
+     "n": 1,
+     "cap": "pump"
+    }
+   ],
+   "workMin": [
+    8,
+    15
+   ],
+   "service": "fire",
+   "description": "People stuck in a lift.",
+   "needs": {
+    "services": [],
+    "buildings": []
+   }
+  },
+  {
+   "id": "bin-fire",
+   "label": "Bin fire",
+   "grade": "non",
+   "weight": 6,
+   "attend": [
+    {
+     "key": "pump",
+     "label": "Pump",
+     "n": 1,
+     "cap": "pump"
+    }
+   ],
+   "workMin": [
+    5,
+    10
+   ],
+   "service": "fire",
+   "description": "Rubbish or bin fire.",
+   "needs": {
+    "services": [],
+    "buildings": []
+   }
+  },
+  {
+   "id": "animal-rescue",
+   "label": "Animal rescue",
+   "grade": "non",
+   "weight": 3,
+   "attend": [
+    {
+     "key": "pump",
+     "label": "Pump",
+     "n": 1,
+     "cap": "pump"
+    }
+   ],
+   "workMin": [
+    10,
+    20
+   ],
+   "service": "fire",
+   "description": "Animal stuck or in distress.",
+   "needs": {
+    "services": [],
+    "buildings": []
+   }
+  }
+ ]
+}

@@ -1,3 +1,4 @@
+import { hasFire } from '../serviceView';
 import { act } from '../store';
 import { Icon, toast } from '../ui';
 
@@ -58,6 +59,7 @@ export function CallVolume({ g }: any) {
       <div className="cv-line"><span>Happens every</span><Num v={S.every[0]} min={5} max={480} on={(n: number) => pair(S, 'surge', 'every', 0, n)} /><span>to</span><Num v={S.every[1]} min={5} max={480} on={(n: number) => pair(S, 'surge', 'every', 1, n)} /><span>minutes</span></div>
     </Row>
 
+    {hasFire(g) && <div className="cv-block"><div className="formrow"><span><b>Fire incident</b><span className="sub" style={{ display: 'block', margin: 0 }}>Fire calls arrive through Auto Call Taking or background calls until fire call taking is built. This makes one straight away.</span></span><button className="btn small" onClick={async () => { const r = await act({ type: 'FIRE_SPAWN' }); toast(r.ok ? 'ok' : 'warn', r.ok ? 'A fire incident has been created.' : r.error || 'No fire incident could be created.'); }}><Icon n="flame" size={13} /> Create a fire incident now</button></div></div>}
     <div className="cv-block"><div className="formrow"><span><b>Start one now</b><span className="sub" style={{ display: 'block', margin: 0 }}>Try a surge or a quiet spell straight away, whatever the switches above say.</span></span></div>
       <div className="cv-presets">
         <button className="btn small" onClick={async () => { await act({ type: 'CALL_EVENT', kind: 'surge' }); toast('ok', 'A surge has started.'); }}><Icon n="flame" size={13} /> Start a surge</button>

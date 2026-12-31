@@ -641,3 +641,13 @@ body.colresizing{cursor:col-resize;user-select:none}
 .upd-bar{height:10px;border-radius:6px;background:var(--line,#2a2f3a);overflow:hidden}
 .upd-bar>span{display:block;height:100%;background:var(--accent,#7c5cff);border-radius:6px;transition:width .3s}
 .mk.bld.stn.fire{background:#dc2626}
+
+/* Fire grades: Emergency red, Prompt orange, Non-Emergency grey */
+:root{--c11:#dc2626;--c12:#ea580c;--c13:#6b7280}
+.cat-11{background:var(--c11)}.cat-12{background:var(--c12)}.cat-13{background:var(--c13)}
+.tag.cat11{background:var(--c11);color:#fff}.tag.cat12{background:var(--c12);color:#fff}.tag.cat13{background:var(--c13);color:#fff}
+.svcsw{margin:0 6px}.svcsw button{padding:5px 12px;font-size:12.5px}.svcsw button.on.fire{background:#dc2626;color:#fff}.svcsw button.on.ambulance{background:#16a34a;color:#fff}
+.flag.fire{background:#7f1d1d;color:#fff}
+.attend{display:flex;flex-direction:column;gap:6px}.attend .arow{display:flex;align-items:center;gap:8px;justify-content:space-between;border:1px solid var(--line);border-radius:calc(var(--r)*.7);padding:6px 10px}
+.attend .arow.ok{border-color:#16a34a}.attend .arow.miss.ess{border-color:#dc2626}.attend .ess-tag{font-size:10.5px;font-weight:800;color:#dc2626;letter-spacing:.04em}
+.fitbadge{font-size:10.5px;font-weight:800;color:#16a34a;margin-left:6px}

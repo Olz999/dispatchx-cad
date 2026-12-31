@@ -47,7 +47,7 @@ const methods = {
   },
   /** Required Services check: does the player have a covering building for every service and building type this group needs? */
   async requiredServicesOk(group, a) {
-    const g = typeof group === 'string' ? require('./triage').group(group) : group;
+    const g = typeof group === 'string' ? this.groupSpec(group) : group;
     if (!g || ambulanceOnly(g)) return true;
     const need = groupNeeds(g);
     for (const sv of need.services) {

@@ -14,7 +14,7 @@ export function TransportPanel({ g, inc }: { g: any; inc: any }) {
   const [pick, setPick] = useState('');
   const [alert, setAlert] = useState(false);
   const [dis, setDis] = useState(false);
-  if (inc.status === 'CLEARED' || inc.category === 6) return null;
+  if (inc.status === 'CLEARED' || inc.category === 6 || inc.service === 'fire') return null;
   const onScene = g.resources.filter((r: any) => r.incidentId === inc.id && r.status === 'AT SCENE');
   const hospitals: any[] = g.hospitals || [];
   const hosp = hospitals.find((h) => h.id === inc.hospitalId);

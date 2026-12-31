@@ -4,6 +4,7 @@ import { simNow, useTicker, STACKS, mmss, hhmmss, fmtClock } from '../store';
 import { ResizeTable, ColumnPicker, useCols } from '../ResizeTable';
 import { act, setOpt, useOpt } from '../store';
 import { requestAllocate, openIncident } from '../ui';
+import { useService, svcOf } from '../serviceView';
 
 const readDrop = (e: React.DragEvent) => { const t = e.dataTransfer.getData('text/plain'); return t.startsWith('dispatchx-res:') ? t.slice(14) : ''; };
 
@@ -39,10 +40,10 @@ function StackTable({ g, stack, rows, now, onSelect, onDropRes }: any) {
                 onDragLeave={() => setOver((o: string) => (o === i.id ? '' : o))}
                 onDrop={(e) => { e.preventDefault(); setOver(''); const cs = readDrop(e); if (cs) onDropRes(cs, i.id); }}>
                 {v('incident') && <td className="mono" title={i.id}>{i.id}</td>}
-                {v('category') && <td title={`${catName(i.category)}`}><span className="tag">{catName(i.category)}</span></td>}
+                {v('category') && <td title={`${catName(i.category)}${i.personsReported ? ', persons reported' : ''}`}><span className="tag">{catName(i.category)}</span>{i.personsReported && <span className="tag" style={{ marginLeft: 4 }} title="Persons reported">PERSONS</span>}</td>}
                 {v('ctype') && <td title={ctype}>{ctype}</td>}
                 {v('location') && <td title={i.location}>{i.location}</td>}
-                {v('services') && <td title="Ambulance"><span className="tag">Ambulance</span></td>}
+                {v('services') && <td title={svcOf(i) === 'fire' ? 'Fire' : 'Ambulance'}><span className="tag">{svcOf(i) === 'fire' ? 'Fire' : 'Ambulance'}</span></td>}
                 {v('status') && <td title={rs.length ? `${status}. Vehicles: ` + rs.map((r: any) => r.callsign).join(', ') : `${status}. No vehicles allocated`}>{status}</td>}
                 {v('callsign') && <td className="mono" title={rs.length ? 'Vehicles allocated: ' + rs.map((r: any) => r.callsign).join(', ') : 'No vehicles allocated'}>{rs.length ? rs.map((r: any) => r.callsign).join(', ') : <span className="muted">None</span>}</td>}
                 {v('time') && <td className="mono" title="Time the call was answered">{fmtClock(i.callAt ?? i.createdAt)}</td>}
@@ -68,28 +69,32 @@ export default function Stacks({ g, route }: { g: any; route: string }) {
   useTicker();
   const [q, setQ] = useState('');
   const only = route.split('/')[2];
+  const [sv] = useService(g);
+  const mine = g.incidents.filter((i: any) => svcOf(i) === sv);
   const now = simNow(g);
   const ord: string[] | null = g.settings?.stackOrder || null;
-  const STK = ord ? [...STACKS].sort((a, b) => (ord.indexOf(a.key) + 99) % 99 - (ord.indexOf(b.key) + 99) % 99) : STACKS;
+  const STK0 = ord ? [...STACKS].sort((a, b) => (ord.indexOf(a.key) + 99) % 99 - (ord.indexOf(b.key) + 99) % 99) : STACKS;
+  const STK = sv === 'fire' ? STK0.filter((x) => x.key !== 'conveying' && x.key !== 'hospital') : STK0;   // fire crews do not convey
   const view: View = useOpt('stacksView', readView(g));
   const patch = (p: Partial<View>) => saveView({ ...view, ...p });
   const shownKeys = STK.filter((s) => view.shown[s.key]).map((s) => s.key);
   const allShown = shownKeys.length === STK.length;
   const toggle = (k: string) => { if (view.shown[k] && shownKeys.length === 1) return; patch({ shown: { ...view.shown, [k]: !view.shown[k] } }); };
   const match = (i: any) => (i.id + i.location + i.complaint + (i.details?.callType || '')).toLowerCase().includes(q.toLowerCase());
-  const rowsFor = (s: any) => g.incidents.filter((i: any) => s.statuses.includes(i.status) && match(i)).sort(sorter(view.sort, now));
+  // Persons Reported moves a fire call to the top of its grade.
+  const rowsFor = (s: any) => mine.filter((i: any) => s.statuses.includes(i.status) && match(i)).sort((a: any, b: any) => view.sort === 'cat' ? a.category - b.category || (b.personsReported ? 1 : 0) - (a.personsReported ? 1 : 0) || a.createdAt - b.createdAt : sorter(view.sort, now)(a, b));
   // A window opened for one stack (#/stacks/unallocated) always shows just that stack.
   const stacks = (only ? STK.filter((s) => s.key === only) : STK.filter((s) => view.shown[s.key])).map((s) => ({ s, rows: rowsFor(s) })).filter(({ rows }) => only || !view.hideEmpty || rows.length > 0);
   return (
     <div className="page stacks">
       <div className="stacks-main">
         <div>
-          <h1>Call Stacks</h1><p className="sub">Monitor incidents and allocate ambulances. Open an incident to manage it, or drag a vehicle onto one. Click the stack buttons to show or hide any combination of stacks. Your choice is saved.</p>
+          <h1>Call Stacks</h1><p className="sub">Monitor incidents and allocate {sv === 'fire' ? 'fire appliances' : 'ambulances'}. Open an incident to manage it, or drag a vehicle onto one. Click the stack buttons to show or hide any combination of stacks. Your choice is saved.</p>
           {only ? <div className="seg wrapseg"><a href="#/stacks">← Back to all stacks</a><a className="on">{STK.find((s) => s.key === only)?.label}</a></div> : (
             <div className="seg wrapseg" role="group" aria-label="Stacks to show">
               <button className={allShown ? 'on' : ''} onClick={() => patch({ shown: allOn() })} title="Show every stack">All</button>
               {STK.map((s) => {
-                const n = g.incidents.filter((i: any) => s.statuses.includes(i.status)).length;
+                const n = mine.filter((i: any) => s.statuses.includes(i.status)).length;
                 return <button key={s.key} className={view.shown[s.key] ? 'on' : ''} aria-pressed={!!view.shown[s.key]} title={view.shown[s.key] ? `Click to hide ${s.label}` : `Click to show ${s.label}`} onClick={() => toggle(s.key)}>{s.label} <span className="count-chip">{n}</span></button>;
               })}
             </div>)}

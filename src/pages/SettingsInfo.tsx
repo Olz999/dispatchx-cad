@@ -7,7 +7,7 @@ import { mergedGroups } from '../catalogue';
 import logoUrl from '../assets/logo.png';
 import { set, Card, Field, Select } from './sx';
 
-export const APP = { name: 'DispatchX CAD', version: '0.8.1', phase: 'Phase 7 in development', build: '2026.12.31.8', released: '31 Dec 2026' };
+export const APP = { name: 'DispatchX CAD', version: '0.8.2', phase: 'Phase 7 in development', build: '2026.12.31.9', released: '31 Dec 2026' };
 
 export function Updates() {
   const [u, setU] = useState<any>(null); const [busy, setBusy] = useState(false);
@@ -57,8 +57,8 @@ const ITEMS: [string, string, St][] = [
   ['Phases 1 to 5', 'Shell, real map, ECAS triage, economy, shop, callers, Auto Call Taking, C1 Auto Allocation, accounts and onboarding', 'Completed'],
   ['Phase 6', 'Automatic backups, personal settings kept apart from saves, Windows installer, automatic updates with an update pop-up, map tile source choice, DispatchX CAD rename', 'Completed'],
   ['Phase 7 · Stage 1', 'Service tags and Required Services checks', 'Completed'],
-  ['Phase 7 · Stage 2', 'Fire buildings and vehicles in the Shop', 'Testing'],
-  ['Phase 7 · Stage 3', 'Fire incidents, stacks and dispatching, with the Ambulance / Fire switcher', 'Planned'],
+  ['Phase 7 · Stage 2', 'Fire buildings and vehicles in the Shop', 'Completed'],
+  ['Phase 7 · Stage 3', 'Fire incidents, stacks and dispatching, with the Ambulance / Fire switcher', 'Testing'],
   ['Phase 7 · Stage 4', 'Linked incidents for joint jobs', 'Planned'],
   ['Phase 7 · Stage 5', 'Fire call taking: the "Which service do you need?" step and the fire question flow', 'Planned'],
   ['Phase 7 · Stage 6', 'Overhaul polish', 'Planned'],
@@ -81,7 +81,7 @@ export function Roadmap({ g }: any) {
     <Card icon="flame" title={title}>{!rows.length && <p className="empty">Nothing here right now.</p>}
       {rows.map(([n, t, s]) => <div className="queue-row" key={n}><Badge tone={TONE[s]}>{s}</Badge><b>{n}</b><span className="muted">{t}</span></div>)}</Card>); };
   return (<>
-    <Card icon="star" title="Current development phase"><div className="row" style={{ gap: 10 }}><Badge tone="blue">Phase 7 · Stage 2</Badge><span>Fire Service Integration is under way. Stages 1 and 2 add service tags, Required Services checks, and fire buildings and vehicles in the Shop. Phase 8 is Police, Phase 9 is online multiplayer and Phase 10 is the Mac version.</span></div>
+    <Card icon="star" title="Current development phase"><div className="row" style={{ gap: 10 }}><Badge tone="blue">Phase 7 · Stage 3</Badge><span>Fire Service Integration is under way. Stages 1 to 3 add service tags, Required Services checks, fire buildings and vehicles in the Shop, and fire incidents with their own stacks and dispatching. Phase 8 is Police, Phase 9 is online multiplayer and Phase 10 is the Mac version.</span></div>
       <div className="legend" style={{ marginTop: 10 }}>{(['Planned', 'In Development', 'Testing', 'Completed', 'On Hold'] as St[]).map((s) => <span key={s}><Badge tone={TONE[s]}>{s}</Badge></span>)}</div></Card>
     {sec('Features in development', ['In Development', 'Testing'])}{sec('Planned features', ['Planned'])}{sec('Completed features', ['Completed'])}{sec('On hold', ['On Hold'])}
     <Card icon="warn" title="Known issues">{ISSUES.map((i) => <div className="queue-row" key={i}><Badge tone="red">Known</Badge><span>{i}</span></div>)}</Card>
@@ -98,6 +98,7 @@ export function Roadmap({ g }: any) {
 
 type Cat = 'New features' | 'Improvements' | 'Bug fixes' | 'Interface changes' | 'Configuration changes';
 const REL: { v: string; date: string; items: [Cat, string][] }[] = [
+  { v: '0.8.2', date: '31 Dec 2026', items: [['New features', 'Phase 7, Stage 3: fire incidents with three grades (Emergency, Prompt, Non-Emergency), their own stacks and dispatching, and an Ambulance / Fire switch in the top bar'], ['New features', 'Full attendance: any suitable appliance can start a job, work is slower until the rest arrive, and full attendance pays a bonus. Essential vehicles such as the Rescue Pump are still required'], ['New features', 'On-call crews take two to three extra minutes to go mobile'], ['New features', 'Persons Reported calls sort to the top of their grade'], ['New features', 'A button in Call Volume creates a fire incident at once'], ['Configuration changes', 'Fire incidents never appear unless a fire station that takes calls is owned']] },
   { v: '0.8.1', date: '31 Dec 2026', items: [['New features', 'Phase 7, Stage 2: seven fire buildings and thirteen fire vehicles in the Shop, with an Ambulance / Fire switch'], ['New features', 'The first fire station that takes calls comes with one pump, free: a Rescue Pump, or a Water Pump for an On-Call Fire Station'], ['New features', 'Fire buildings and vehicles show on the Map, Buildings and Resources pages'], ['Configuration changes', 'Dashboard, Standby Posts and ambulance dispatch only count ambulance vehicles; a fire vehicle cannot be sent to an ambulance incident']] },
   { v: '0.8.0', date: '31 Dec 2026', items: [['New features', 'Phase 7, Stage 1: every building, vehicle and incident now carries a service tag (Ambulance, with Fire to follow)'], ['New features', 'Required Services check: an incident that needs another service only generates when you have a covering building for it'], ['Configuration changes', 'Roadmap rewritten for Phases 7 to 10; Settings, About, System has a Services card'], ['Bug fixes', 'Older saves load as ambulance-only and play exactly as before']] },
   { v: '0.7.7', date: '31 Dec 2026', items: [['Bug fixes', 'Update pop-up: the game now looks for updates every 10 minutes and when you return to the window, instead of every 4 hours'], ['Bug fixes', 'A downloaded update can no longer be forgotten by a later check']] },

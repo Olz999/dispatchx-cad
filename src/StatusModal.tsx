@@ -77,9 +77,9 @@ export function StatusModal({ g, callsign, onClose }: { g: any; callsign: string
   const apply = () => { if (!changed && pick !== 'TO POST') return onClose(); if (needReason && !reason) return; if (pick === 'TO POST') { setPosts(true); return; } send(pick); };
 
   if (posts) {
-    const list = [...g.stations].map((s: any) => ({ ...s, mi: miles(r, s) })).sort((a: any, b: any) => a.mi - b.mi);
+    const list = [...g.stations].filter((x: any) => (x.service || 'ambulance') === (r.service || 'ambulance')).map((s: any) => ({ ...s, mi: miles(r, s) })).sort((a: any, b: any) => a.mi - b.mi);
     return (
-      <Modal title={`Send ${callsign} to Post`} sub="Select a standby destination for this ambulance" icon="pin" wide onClose={onClose}
+      <Modal title={`Send ${callsign} to Post`} sub={`Select a standby destination for this ${(r.service || 'ambulance') === 'fire' ? 'appliance' : 'ambulance'}`} icon="pin" wide onClose={onClose}
         footer={<><button className="btn" onClick={() => setPosts(false)}>Back</button><button className="btn primary" disabled={!post || busy} onClick={() => send('TO POST', post)}>Confirm</button></>}>
         <div className="postlist">
           {list.length === 0 && <p className="empty">There are no posts to send this vehicle to.</p>}

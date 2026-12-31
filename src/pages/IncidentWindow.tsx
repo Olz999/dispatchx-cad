@@ -19,7 +19,7 @@ function splitAddress(loc: string) {
   const postcode = parts.length && pc.test(parts[parts.length - 1]) ? parts.pop() : '';
   return { street: parts[0] || '', town: parts[1] || '', postcode };
 }
-const FLAG_HOT = ['Scene Unsafe', 'Police Assistance Required', 'Fire Service Assistance Required', 'Access Difficult', 'Caller Unable to Access Patient', 'Multiple Casualties'];
+const FLAG_HOT = ['Persons Reported', 'Gas Cylinders', 'Chemicals', 'Electric Vehicle', 'Fuel Leak', 'Gas Leak', 'Smoke in Stairwell', 'Awaiting Essential Vehicle', 'Scene Unsafe', 'Police Assistance Required', 'Fire Service Assistance Required', 'Access Difficult', 'Caller Unable to Access Patient', 'Multiple Casualties'];
 const FLAG_CLIN = ['Unconscious', 'Not Breathing Normally', 'Abnormal Breathing', 'Condition Unknown', 'Clinical Update Received', 'Pregnant', 'Neonatal', 'Infant'];
 function Flags({ list }: { list: string[] }) {
   if (!list || !list.length) return null;
@@ -80,7 +80,7 @@ function Dispatch({ g, inc, now }: any) {
     load(); const t = setInterval(load, 3000); return () => { live = false; clearInterval(t); };
   }, [inc.id, open]);
   const assigned = g.resources.filter((r: any) => r.incidentId === inc.id);
-  const bestFree = etas.find((e) => !e.busy && !e.oos);
+  const bestFree = etas.find((e) => !e.busy && !e.oos && (inc.service !== 'fire' || e.fits));
   // Eligible = free. Busy on a lower-priority job = can be taken. Anything else needs a deliberate dispatcher override.
   const catOf = (id: string) => g.incidents.find((i: any) => i.id === id)?.category as number | undefined;
   const tierOf = (e: any): { id: string; reason?: string } => {
@@ -103,7 +103,7 @@ function Dispatch({ g, inc, now }: any) {
       <div className="iw-col">
         {open && (
           <Card icon="truck" title="Eligible Resources" right={<span className="muted small">{etas.filter((e) => tierOf(e).id === 'free').length} eligible · {etas.length} vehicles</span>}>
-            <div className="grp"><i className="sdot free" /> <b>AMBULANCE</b> <span className={`tag cat${inc.category}`}>{catName(inc.category)}</span></div>
+            <div className="grp"><i className="sdot free" /> <b>{inc.service === 'fire' ? 'FIRE' : 'AMBULANCE'}</b> <span className={`tag cat${inc.category}`}>{catName(inc.category)}</span></div>
             {etas.length === 0 && <p className="sub">No vehicles are available.</p>}
             {TIERS.map((t) => {
               const dd: any = { showReallocatable: true, showOverride: true, ...((getState() as any)?.settings?.dispatch || {}) };
@@ -116,7 +116,7 @@ function Dispatch({ g, inc, now }: any) {
                   {list.map((e) => { const ti = tierOf(e); return (
                     <div key={e.callsign} className={`resrow ${e.busy ? 'busy' : ''} ${ti.id} ${bestFree && bestFree.callsign === e.callsign ? 'rec' : ''}`} draggable={canDrag(e.status)} onDragStart={(ev) => drag(ev, e.callsign)} onClick={() => requestAllocate(e.callsign, inc.id)}>
                       <span className="resico"><Icon n={ti.id === 'override' ? 'lock' : 'truck'} size={18} /></span>
-                      <div className="resmain"><div><b className="mono">{e.callsign}</b>{bestFree && bestFree.callsign === e.callsign && <span className="recbadge">★ RECOMMENDED</span>}</div>
+                      <div className="resmain"><div><b className="mono">{e.callsign}</b>{bestFree && bestFree.callsign === e.callsign && <span className="recbadge">★ RECOMMENDED</span>}{inc.service === 'fire' && e.fits && <span className="fitbadge">NEEDED</span>}</div>
                         <div className="muted small">{TYPE_NAME[e.type]}{e.busy && e.incidentId ? ` · on ${e.incidentId}` : ''}</div>
                         {ti.reason && <div className="whynot">{ti.reason}</div>}</div>
                       <div className="resright"><span className={`stag ${e.busy || e.oos ? 'busy' : 'free'}`}>{statusLabel(e.status)}</span><span className="mono small">{mmss(e.etaSec)} ~ {((e.roadM ?? e.distM) / 1609.34).toFixed(1)} mi</span></div>
@@ -151,20 +151,31 @@ function Manage({ g, inc }: any) {
   const open = inc.status !== 'CLEARED';
   const assigned = g.resources.filter((r: any) => r.incidentId === inc.id).length;
   const need = inc.required ?? REQUIRED[inc.category];
-  const cat = async (delta: number) => { const r = await act({ type: 'INCIDENT_CATEGORY', incidentId: inc.id, delta }); toast(r.ok ? 'ok' : 'warn', r.ok ? `Category ${delta < 0 ? 'upgraded' : 'downgraded'} to ${r.category}.` : r.error || ''); };
+  const fire = inc.service === 'fire';
+  const cat = async (delta: number) => { const r = await act({ type: 'INCIDENT_CATEGORY', incidentId: inc.id, delta }); toast(r.ok ? 'ok' : 'warn', r.ok ? `${fire ? 'Grade' : 'Category'} ${delta < 0 ? 'upgraded' : 'downgraded'} to ${r.category}.` : r.error || ''); };
   return (
     <div className="iw-grid3">
       <Card icon="up" title="Call Priority">
-        <div className="kv"><span>Current Category</span><b>Ambulance {catName(inc.category)}</b></div>
-        <div className="btnpair"><button className="btn" disabled={!open || inc.category === 1} onClick={() => cat(-1)}><Icon n="up" size={14} /> UPGRADE</button><button className="btn" disabled={!open || inc.category >= 4} onClick={() => cat(1)}><Icon n="down" size={14} /> DOWNGRADE</button></div>
+        <div className="kv"><span>{fire ? 'Current Grade' : 'Current Category'}</span><b>{fire ? 'Fire' : 'Ambulance'} {catName(inc.category)}</b></div>
+        <div className="btnpair"><button className="btn" disabled={!open || inc.category === (fire ? 11 : 1)} onClick={() => cat(-1)}><Icon n="up" size={14} /> UPGRADE</button><button className="btn" disabled={!open || inc.category >= (fire ? 13 : 4)} onClick={() => cat(1)}><Icon n="down" size={14} /> DOWNGRADE</button></div>
       </Card>
       <Card icon="lock" title="Close Call">
         <div className="kv"><span>Status</span><b>{inc.status}</b></div>
         <textarea className="reason" placeholder="Reason for closing…" value={reason} disabled={!open} onChange={(e) => setReason(e.target.value)} />
         <button className="btn danger wide" disabled={!open || !reason.trim()} onClick={() => setConfirm(true)}><Icon n="lock" size={14} /> CLOSE CALL</button>
       </Card>
-      <Card icon="list" title="Required Resources">
-        <div className="reqrow" style={{ borderLeftColor: CATC[inc.category] }}><div><b>AMBULANCE</b><div className="muted small">{catName(inc.category)}</div></div><div className="reqn"><b>{need}</b> <span className="muted small">REQ</span> · <b className={assigned >= need ? 'okc' : ''}>{assigned}</b> <span className="muted small">ALLOCATED</span></div></div>
+      <Card icon="list" title={fire ? 'Full Attendance' : 'Required Resources'}>
+        {fire ? <div className="attend">
+          {(inc.attendNow || (inc.attend || []).map((a: any) => ({ ...a, sent: 0, here: 0 }))).map((a: any) => (
+            <div key={a.key} className={'arow ' + (a.here >= a.n ? 'ok' : 'miss') + (a.essential ? ' ess' : '')}>
+              <span><b>{a.n} × {a.label}</b>{a.essential && <> <span className="ess-tag">ESSENTIAL</span></>}</span>
+              <span className="muted small">{a.here} on scene · {a.sent} sent</span>
+            </div>))}
+          {inc.attendFull && <div className="muted small">Full attendance is on scene.</div>}
+          {!!(inc.missingEssential || []).length && inc.workDone >= inc.workMin && <div className="warnbox">The incident cannot close until it has: {inc.missingEssential.join(', ')}.</div>}
+          <div className="muted small">Any suitable vehicle can start the job. Work is slower until the full attendance arrives, and full attendance pays a credit bonus.</div>
+        </div> : <div className="reqrow" style={{ borderLeftColor: CATC[inc.category] }}><div><b>AMBULANCE</b><div className="muted small">{catName(inc.category)}</div></div><div className="reqn"><b>{need}</b> <span className="muted small">REQ</span> · <b className={assigned >= need ? 'okc' : ''}>{assigned}</b> <span className="muted small">ALLOCATED</span></div></div>
+      }
       </Card>
       {confirm && (
         <Modal title="Close this call?" icon="lock" tone="warn" onClose={() => setConfirm(false)} sub={`${inc.id} will be closed${assigned ? ` and ${assigned} allocated vehicle${assigned > 1 ? 's' : ''} released` : ''}.`}
@@ -197,8 +208,8 @@ export default function IncidentWindow({ g, id }: { g: any; id: string }) {
           <div><small>CALL TAKER NAME</small><b>{inc.callTaker || 'Automatic Call Generator'}</b></div>
           <div><small>CALL TYPE</small><b>{inc.complaint || '—'}</b></div>
           <div className="iw-addr"><small>INCIDENT ADDRESS</small><b>{[hAd.street, hAd.town, hAd.postcode].filter(Boolean).join(', ') || '—'}</b></div>
-          <div><small>REQUIRED RESOURCES</small><b>{hNeed} ambulance{hNeed === 1 ? '' : 's'} <span className={'iw-alloc' + (hAssigned >= hNeed ? ' ok' : '')}>· {hAssigned} allocated</span></b></div>
-          <div className="chips"><span className="chip">STATUS <b>{inc.status}</b></span><span className="chip cat" style={{ background: CATC[inc.category] }}>CATEGORY <b>{catShort(inc.category).replace('CAT ', '')}</b></span><span className="chip">SERVICE <b>AMBULANCE</b></span></div>
+          <div><small>REQUIRED RESOURCES</small><b>{hNeed} {inc.service === 'fire' ? 'appliance' : 'ambulance'}{hNeed === 1 ? '' : 's'} <span className={'iw-alloc' + (hAssigned >= hNeed ? ' ok' : '')}>· {hAssigned} allocated</span></b></div>
+          <div className="chips"><span className="chip">STATUS <b>{inc.status}</b></span><span className="chip cat" style={{ background: CATC[inc.category] }}>{inc.service === 'fire' ? 'GRADE' : 'CATEGORY'} <b>{catShort(inc.category).replace('CAT ', '')}</b></span><span className="chip">SERVICE <b>{inc.service === 'fire' ? 'FIRE' : 'AMBULANCE'}</b></span></div>
         </div>
         <div className="iw-actions">
           <button className="mapbtn" onClick={viewOnMap}><Icon n="pin" size={18} />VIEW ON MAP</button>
