@@ -1,0 +1,29 @@
+{
+ "services": {
+  "ambulance": {
+   "name": "Ambulance",
+   "short": "AMB",
+   "colour": "#16a34a",
+   "enabled": true
+  },
+  "fire": {
+   "name": "Fire",
+   "short": "FIRE",
+   "colour": "#dc2626",
+   "enabled": true
+  }
+ },
+ "order": [
+  "ambulance",
+  "fire"
+ ],
+ "callBuildings": {
+  "ambulance": null,
+  "fire": [
+   "ON-CALL FS",
+   "FIRE",
+   "COMMAND"
+  ]
+ },
+ "note": "callBuildings lists the building codes that generate calls for a service. null means every building of that service (the ambulance rule as it has always been)."
+}

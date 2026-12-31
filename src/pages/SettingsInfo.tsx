@@ -7,7 +7,7 @@ import { mergedGroups } from '../catalogue';
 import logoUrl from '../assets/logo.png';
 import { set, Card, Field, Select } from './sx';
 
-export const APP = { name: 'DispatchX CAD', version: '0.7.7', phase: 'Phase 6 complete', build: '2026.12.31.6', released: '31 Dec 2026' };
+export const APP = { name: 'DispatchX CAD', version: '0.8.0', phase: 'Phase 7 in development', build: '2026.12.31.7', released: '31 Dec 2026' };
 
 export function Updates() {
   const [u, setU] = useState<any>(null); const [busy, setBusy] = useState(false);
@@ -42,6 +42,10 @@ export function SysInfo({ g }: any) {
       {kv('Current game state', `${g.clock.paused ? 'Paused' : 'Running'} · ${g.incidents.filter((i: any) => i.status !== 'CLEARED').length} open incidents · ${g.resources.length} vehicles · ${g.stations.length} buildings`)}
       {kv('Screen set-up', g.settings.screenSetup === 'multi' ? 'Multiple screens' : 'Single screen')}
     </Card>
+    <Card icon="shield" title="Services" sub="Everything in the game carries a service tag. Fire arrives in Phase 7.">
+      {([['ambulance', 'Ambulance'], ['fire', 'Fire']] as const).map(([sv, nm]) => { const b = g.stations.filter((x: any) => (x.service || 'ambulance') === sv).length, v = g.resources.filter((x: any) => (x.service || 'ambulance') === sv).length, n = g.incidents.filter((x: any) => x.status !== 'CLEARED' && (x.service || 'ambulance') === sv).length;
+        return kv(nm, b || sv === 'ambulance' ? `${b} buildings · ${v} vehicles · ${n} open incidents` : 'No buildings yet. Fire calls only appear once you build a fire station.'); })}
+    </Card>
     <Card icon="box" title="Enabled CAD modules"><div className="legend">{mods.map(([n, on]) => <span key={n}><Badge tone={on ? 'green' : 'slate'}>{on ? 'On' : 'Not yet'}</Badge> {n}</span>)}</div></Card>
     <Card icon="map" title="Maps"><p className="sub" style={{ margin: 0 }}>Map tiles and data are cached on disk and requested through a rate-limited queue, so repeated views never hit OpenStreetMap twice.</p></Card>
   </>);
@@ -50,19 +54,24 @@ export function SysInfo({ g }: any) {
 type St = 'Planned' | 'In Development' | 'Testing' | 'Completed' | 'On Hold';
 const TONE: Record<St, string> = { Planned: 'slate', 'In Development': 'blue', Testing: 'amber', Completed: 'green', 'On Hold': 'red' };
 const ITEMS: [string, string, St][] = [
-  ['Phase 1', 'Shell, shared state, multi-window, cached map tiles', 'Completed'], ['Phase 2', 'Real map data, road routing, allocation, vehicle simulation', 'Completed'],
-  ['Phase 3', 'ECAS call taking, triage, notifications, themes, transport and conveyance', 'Completed'], ['Phase 4', 'Economy, shop, shifts, hospitals, System Status Plan, settings overhaul', 'Completed'],
-  ['Phase 5', 'Caller Library, Auto Call Taking, C1 Auto Allocation, Register/Login Pages, Shift Sign On and Onboarding', 'Completed'],
+  ['Phases 1 to 5', 'Shell, real map, ECAS triage, economy, shop, callers, Auto Call Taking, C1 Auto Allocation, accounts and onboarding', 'Completed'],
   ['Phase 6', 'Automatic backups, personal settings kept apart from saves, Windows installer, automatic updates with an update pop-up, map tile source choice, DispatchX CAD rename', 'Completed'],
-  ['Phase 7', 'Online Multiplayer: sessions of up to 25 players, host roles and permissions, shared team incidents. Then Overhaul Polish', 'Planned'],
+  ['Phase 7 · Stage 1', 'Service tags and Required Services checks', 'Testing'],
+  ['Phase 7 · Stage 2', 'Fire buildings and vehicles in the Shop', 'Planned'],
+  ['Phase 7 · Stage 3', 'Fire incidents, stacks and dispatching, with the Ambulance / Fire switcher', 'Planned'],
+  ['Phase 7 · Stage 4', 'Linked incidents for joint jobs', 'Planned'],
+  ['Phase 7 · Stage 5', 'Fire call taking: the "Which service do you need?" step and the fire question flow', 'Planned'],
+  ['Phase 7 · Stage 6', 'Overhaul polish', 'Planned'],
+  ['Phase 8', 'Police Service Integration', 'Planned'],
+  ['Phase 9', 'Online Multiplayer Development: sessions of up to 25 players, host roles and permissions, shared team incidents', 'Planned'],
+  ['Phase 10', 'Apple (Mac) Development. Mac only for now, no mobile', 'Planned'],
   ['Specialist incidents', 'Special jobs for IRU, ATV, MCU, ACU and WV vehicles', 'Planned'],
   ['HEMS', 'Air ambulance vehicles for the HEMS base', 'On Hold'], ['Triage scoring', 'Feedback on how well each call was triaged', 'Planned'],
-  ['Police and Fire', 'Other emergency services, sharing one credit balance. Incidents needing several services only appear when you have a station for each', 'Planned'],
   ['Hosting and website', 'Game server for online sessions, plus a website for the launch, gameplay preview and downloads', 'Planned'],
 ];
 const ISSUES = ['The free OpenStreetMap tile server is fine for one player. Before the game is shared widely, choose a hosted source in Settings, Map & Region, with a key.', 'Windows Smart App Control can block an unsigned installer. A code-signing certificate is needed before a public release.', 'The Urgent (URG) response target is a placeholder of 4 hours.', 'Specialist vehicles can be bought and sent to any job, but have no jobs of their own yet.', 'The HEMS base can be built, but no vehicles use it yet.', 'Credit earnings against shop prices have not been balanced.'];
-const UPCOMING = ['Plan and build online multiplayer sessions (Phase 7).', 'Add Urgent and Category 5 to quick incident creation.', 'Tune spacing in the ECAS and incident windows.', 'Pace credit earning against prices.', 'More callers and addresses to reduce repeats.'];
-const MILESTONES: [string, string, boolean][] = [['Playable single-player CAD', 'Phases 1 to 3', true], ['Economy and shop', 'Phase 4', true], ['Accounts and onboarding', 'Phase 5', true], ['Installer and automatic updates', 'Phase 6', true], ['Online multiplayer', 'Phase 7', false], ['Police and Fire', 'After Phase 7', false], ['Public release', 'Website, hosting and a signed installer', false]];
+const UPCOMING = ['Phase 7, Stage 2: fire buildings and vehicles in the Shop.', 'Add Urgent and Category 5 to quick incident creation.', 'Tune spacing in the ECAS and incident windows.', 'Pace credit earning against prices.', 'More callers and addresses to reduce repeats.'];
+const MILESTONES: [string, string, boolean][] = [['Playable single-player CAD', 'Phases 1 to 3', true], ['Economy and shop', 'Phase 4', true], ['Accounts and onboarding', 'Phase 5', true], ['Installer and automatic updates', 'Phase 6', true], ['Fire Service', 'Phase 7', false], ['Police Service', 'Phase 8', false], ['Online multiplayer', 'Phase 9', false], ['Mac version', 'Phase 10', false], ['Public release', 'Website, hosting and a signed installer', false]];
 
 export function Roadmap({ g }: any) {
   const sug: { id: string; text: string; at: number }[] = g.settings.suggestions || [];
@@ -72,7 +81,7 @@ export function Roadmap({ g }: any) {
     <Card icon="flame" title={title}>{!rows.length && <p className="empty">Nothing here right now.</p>}
       {rows.map(([n, t, s]) => <div className="queue-row" key={n}><Badge tone={TONE[s]}>{s}</Badge><b>{n}</b><span className="muted">{t}</span></div>)}</Card>); };
   return (<>
-    <Card icon="star" title="Current development phase"><div className="row" style={{ gap: 10 }}><Badge tone="green">Phase 6 · Complete</Badge><span>Backups, separate personal settings, the installer, automatic updates and the map source choice are done. Next is Phase 7: online multiplayer.</span></div>
+    <Card icon="star" title="Current development phase"><div className="row" style={{ gap: 10 }}><Badge tone="blue">Phase 7 · Stage 1</Badge><span>Fire Service Integration is under way. Stage 1 adds service tags and Required Services checks. Phase 8 is Police, Phase 9 is online multiplayer and Phase 10 is the Mac version.</span></div>
       <div className="legend" style={{ marginTop: 10 }}>{(['Planned', 'In Development', 'Testing', 'Completed', 'On Hold'] as St[]).map((s) => <span key={s}><Badge tone={TONE[s]}>{s}</Badge></span>)}</div></Card>
     {sec('Features in development', ['In Development', 'Testing'])}{sec('Planned features', ['Planned'])}{sec('Completed features', ['Completed'])}{sec('On hold', ['On Hold'])}
     <Card icon="warn" title="Known issues">{ISSUES.map((i) => <div className="queue-row" key={i}><Badge tone="red">Known</Badge><span>{i}</span></div>)}</Card>
@@ -89,6 +98,7 @@ export function Roadmap({ g }: any) {
 
 type Cat = 'New features' | 'Improvements' | 'Bug fixes' | 'Interface changes' | 'Configuration changes';
 const REL: { v: string; date: string; items: [Cat, string][] }[] = [
+  { v: '0.8.0', date: '31 Dec 2026', items: [['New features', 'Phase 7, Stage 1: every building, vehicle and incident now carries a service tag (Ambulance, with Fire to follow)'], ['New features', 'Required Services check: an incident that needs another service only generates when you have a covering building for it'], ['Configuration changes', 'Roadmap rewritten for Phases 7 to 10; Settings, About, System has a Services card'], ['Bug fixes', 'Older saves load as ambulance-only and play exactly as before']] },
   { v: '0.7.7', date: '31 Dec 2026', items: [['Bug fixes', 'Update pop-up: the game now looks for updates every 10 minutes and when you return to the window, instead of every 4 hours'], ['Bug fixes', 'A downloaded update can no longer be forgotten by a later check']] },
   { v: '0.7.6', date: '31 Dec 2026', items: [['Configuration changes', 'Roadmap and build phases updated: Phase 6 details, Phase 7 online multiplayer plan, Police and Fire, hosting and website, and new milestones'], ['Configuration changes', 'Interim release to test the update pop-up']] },
   { v: '0.7.5', date: '31 Dec 2026', items: [['New features', 'When a new version is found while the game is open, a pop-up appears on the main screen: first showing the download, then offering Install and restart or Later'], ['Bug fixes', 'Installing an update no longer shows the installer window, and the game reopens by itself']] },

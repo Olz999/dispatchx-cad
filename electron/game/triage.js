@@ -26,8 +26,8 @@ function applyCatalogue(cat) {
   BANK.groups = out;
 }
 const group = (id) => BANK.groups.find((g) => g.id === id) || BASE.find((g) => g.id === id) || (() => { const c = BANK.groups.find((g) => g.baseId === id); return c; })();
-function weighted() {
-  const gs = BANK.groups.filter((g) => g.weight > 0); const tot = gs.reduce((a, g) => a + g.weight, 0);
+function weighted(allow) {
+  const gs = BANK.groups.filter((g) => g.weight > 0 && (!allow || allow(g))); const tot = gs.reduce((a, g) => a + g.weight, 0);
   let r = Math.random() * tot; for (const g of gs) { r -= g.weight; if (r <= 0) return g; } return gs[0];
 }
 const fmtDob = (d) => `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
@@ -35,8 +35,8 @@ const fmtDob = (d) => `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}
 const BREATH = { n: 'normal', d: 'difficult', i: 'ineffective' };
 const CONSC = { a: 'awake', z: 'drowsy', u: 'unconscious' };
 
-function newTruth(simMs) {
-  const g = weighted();
+function newTruth(simMs, allow) {
+  const g = weighted(allow);
   const sex = g.sex || (Math.random() < 0.5 ? 'm' : 'f');
   const sim = new Date(simMs);
   let age, dob, ageText;

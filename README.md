@@ -4,7 +4,7 @@ A realistic UK emergency dispatch simulation, starting with the ambulance servic
 
 Police and Fire are planned for later, so DispatchX is the name for the whole game.
 
-**Current version:** 0.7.6 (Phase 6 complete). Windows is the main target.
+**Current version:** 0.8.0 (Phase 7, Fire Service Integration, in development). Windows is the main target.
 
 ## Features
 
@@ -57,10 +57,12 @@ All outside requests go through `electron/net/limiter.js`: a limit per host, de-
 
 | Phase | Focus | Status |
 |---|---|---|
-| 1 to 5 | Shell, real map, ECAS triage, economy, callers, accounts, onboarding | Complete |
-| 6 | Backups, installer, automatic updates, tile source choice | Complete |
-| 7 | Online multiplayer (up to 25 players, host roles), then Overhaul Polish | Planned, next |
-| Later | Specialist incidents, Triage scoring, Police and Fire, hosting and website | Planned |
+| 1 to 6 | Shell, real map, ECAS triage, economy, callers, accounts, backups, installer, automatic updates | Complete |
+| 7 | Fire Service Integration, built in six stages | In development (Stage 1) |
+| 8 | Police Service Integration | Planned |
+| 9 | Online Multiplayer Development | Planned |
+| 10 | Apple (Mac) Development | Planned |
+| Later | Specialist incidents, Triage scoring, hosting and website | Planned |
 | On hold | HEMS (air ambulance) | On hold |
 
 The same roadmap and a changelog are in the game under Settings, About.

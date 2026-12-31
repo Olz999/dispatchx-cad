@@ -58,7 +58,7 @@ const methods = {
     if ((this._autoPending || 0) >= 3) return null;
     this._autoPending = (this._autoPending || 0) + 1;
     try {
-      const pretruth = TRI.newTruth(s.clock.sim);
+      const pretruth = this.newTruth();
       const addr = await this.addressNow(pretruth);
       const d = new Date(s.clock.sim), code = `${String(d.getDate()).padStart(2, '0')}${String(d.getMonth() + 1).padStart(2, '0')}${d.getFullYear()}`;
       const c = { id: `CALL/${code}/${String(cg.seq++).padStart(4, '0')}`, number: '07' + String(Math.floor(Math.random() * 1e9)).padStart(9, '0'), createdAt: Date.now(), answeredAt: Date.now(), answeredSim: s.clock.sim, pre: addr, state: 'auto' };

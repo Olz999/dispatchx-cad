@@ -64,6 +64,7 @@ const pathLen = (pts) => { let d = 0; for (let i = 1; i < pts.length; i++) d += 
 
 const { trustOf } = require('./trusts');
 const { migrate } = require('./saves');
+const SVCS = require('./services');
 const TRI = require('./triage');
 const HOSP = require('./hospitals');
 const ECON = require('./economy');
@@ -101,6 +102,8 @@ class Engine {
     const l = this.live && this.live.take(); if (l) return l;
     return this.fallbackAddress();
   }
+  /** A new hidden truth for a call. Only groups the player's buildings could actually attend are drawn. */
+  newTruth() { return TRI.newTruth(this.s.clock.sim, (g) => this.groupAllowed(g)); }
   fallbackAddress() {
     const rg = this.s.region;
     if (!rg || rg.id === 'dartford') { const f = pick(D.FALLBACK_ADDRESSES); return { text: f[0], lat: f[1], lng: f[2] }; }
@@ -124,7 +127,7 @@ class Engine {
     const rg = this.s.region; const id = rg.id;
     try { const t = trustOf(await this.live.areaAt(rg.center[0], rg.center[1])); if (this.s.region.id === id) this.s.region.trust = t || this.s.region.trust || null; } catch {}
   }
-  async coverageOk(a) {
+  async coverageOk(a, group = null) {
     const c = this.s.rules.coverage; if (!c || !c.enabled) return true;
     const allowed = this.allowedTrusts();
     if (allowed.size) {
@@ -132,14 +135,10 @@ class Engine {
       if (!t && this.live) { try { t = trustOf(await this.live.areaAt(a.lat, a.lng)); } catch {} }
       if (t && !allowed.has(t)) return false;
     }
-    const sts = this.s.stations; if (!sts.length) return true;
-    const near = Math.min(...sts.map((st) => hav(st.lat, st.lng, a.lat, a.lng)));
-    if (near > c.maxKm * 1000) return false;
-    try {
-      const full = await this.router.etaFull(sts.map((st) => [st.lat, st.lng]), [a.lat, a.lng]);
-      if (Math.min(...full.map((f) => f.sec)) > c.maxMinutes * 60) return false;
-    } catch {}
-    return true;
+    // A call that involves another service must be covered by that service's buildings (Required Services check).
+    if (group && !SVCS.ambulanceOnly(TRI.group(group))) return this.requiredServicesOk(group, a);
+    const sts = this.stationsOfService('ambulance'); if (!sts.length) return true;
+    return this.coveredBy(sts, a);
   }
   async candidateAddress(first) {
     // Only the live collection is used. Downloaded map data is patchy (it was the cause of calls bunching in one town).
@@ -158,12 +157,12 @@ class Engine {
   async addressNow(truth) {
     const kind = truth && this.roadKind(truth.group);
     if (kind && this.live && this.live.takeRoad) {
-      for (let i = 0; i < 6; i++) { const cand = this.live.takeRoad(kind); if (!cand) break; if (await this.coverageOk(cand)) return cand; }
+      for (let i = 0; i < 6; i++) { const cand = this.live.takeRoad(kind); if (!cand) break; if (await this.coverageOk(cand, truth && truth.group)) return cand; }
     }
     for (let i = 0; i < 12; i++) {
       const cand = await this.candidateAddress(i === 0);
       if (!cand) break;
-      if (await this.coverageOk(cand)) return cand;
+      if (await this.coverageOk(cand, truth && truth.group)) return cand;
     }
     return this.fallbackNear();
   }
@@ -391,7 +390,7 @@ class Engine {
     };
     cg.queue.push(call);
     // Work out where this call is from now, in the background, so it is ready when the call is answered.
-    call.pretruth = TRI.newTruth(this.s.clock.sim);   // decided now, so the caller's location can suit what is wrong (collisions happen on main roads)
+    call.pretruth = this.newTruth();   // decided now, so the caller's location can suit what is wrong (collisions happen on main roads)
     const open = this.s.incidents.filter((i) => i.status !== 'CLEARED');
     if (open.length && Math.random() < 0.05 && !this.roadKind(call.pretruth.group)) { const o = pick(open); call.pre = { text: o.location, lat: o.lat, lng: o.lng }; }
     else this.addressNow(call.pretruth).then((a) => { call.pre = a; }).catch(() => {});
@@ -464,12 +463,12 @@ class Engine {
     return inc;
   }
 
-  createIncident({ category, addr, complaint, patient, callerNumber, details = null }) {
+  createIncident({ category, addr, complaint, patient, callerNumber, details = null, service = 'ambulance' }) {
     const s = this.s, d = new Date(s.clock.sim);
     const code = `${String(d.getDate()).padStart(2, '0')}${String(d.getMonth() + 1).padStart(2, '0')}${d.getFullYear()}`;
     const inc = {
       id: `${code}(${String(s.seq.incident++).padStart(4, '0')})`, category, location: addr.text, lat: addr.lat, lng: addr.lng,
-      services: ['AMBULANCE'], status: 'UNALLOCATED', createdAt: s.clock.sim, complaint, patient, callerNumber,
+      service, services: [service.toUpperCase()], status: 'UNALLOCATED', createdAt: s.clock.sim, complaint, patient, callerNumber,
       firstArrivalAt: 0, responseSec: 0, targetMet: null, outcome: null, conveyingBy: null, hospital: null, closedAt: 0,
       callTaker: s.operator?.id ? `Operator ${s.operator.id}` : 'Operator', timeline: [], details, callAt: s.clock.sim,
       detAt: category > 1 && category < 5 && Math.random() < 0.07 ? s.clock.sim + s.rules.targets[category] * 1000 * rnd(0.3, 0.9) : 0,
@@ -991,7 +990,7 @@ class Engine {
         if (c.callback && c.state !== 'active') { c.state = 'active'; c.answeredAt = Date.now(); return { ok: true }; }
         if (c.state !== 'active') {
           c.state = 'active'; c.answeredAt = Date.now(); c.answeredSim = s.clock.sim;
-          c.truth = c.pretruth || TRI.newTruth(s.clock.sim); delete c.pretruth;
+          c.truth = c.pretruth || this.newTruth(); delete c.pretruth;
           c.transcript = [{ who: 'caller', text: TRI.openingLine(c.truth) }];
           c.t = { rec: {}, asked: {}, said: {}, bridged: false, advised: false };
           await this.askQ(c, 'breathing');       // the standard greeting is the first question
@@ -1154,5 +1153,6 @@ class Engine {
 ECON.install(Engine);
 require('./autocall').install(Engine);
 require('./autoalloc').install(Engine);
+require('./services').install(Engine);
 require('./ssp').install(Engine); require('./catalogue').install(Engine);
 module.exports = { Engine };

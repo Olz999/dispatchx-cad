@@ -65,7 +65,7 @@ const methods = {
     const v = V(code), s = this.s;
     const idx = (s.seq.vehicle = (s.seq.vehicle || 0) + 1);
     const res = {
-      callsign: this.nextCallsign(v), type: code, stationId: st.id, station: st.name, status: 'AT POST', crew: v.crew,
+      service: v.service || 'ambulance', callsign: this.nextCallsign(v), type: code, stationId: st.id, station: st.name, status: 'AT POST', crew: v.crew,
       incidentId: null, lat: st.lat + (Math.random() - 0.5) * 0.0006, lng: st.lng + (Math.random() - 0.5) * 0.0006, dest: null, dwellUntil: 0,
       routeLine: null, etaAt: 0, locationText: st.name, routing: 0, mealTaken: false, breakUntil: 0, preBreak: null, mobileAt: 0, clearSince: 0,
       staffing: 'both', shiftOffset: ((s.seq.shift = (s.seq.shift || 0) + 1) - 1) % 8 * 15, fuel: 100, clean: 100, health: 100,
@@ -98,7 +98,7 @@ const methods = {
     const nm = this.cleanName(name) || `${b.name} ${this.s.stations.filter((x) => x.code === code).length + 1}`;
     if (!this.spend(b.cost)) return { ok: false, error: `You need ${b.cost.toLocaleString('en-GB')} credits.` };
     const id = 'b' + (this.s.seq.building = (this.s.seq.building || 0) + 1);
-    this.s.stations.push({ id, code, name: nm, lat, lng, type: 'ambulance', spaces: b.spaces, upgrades: { parking: 0, wash: 0, fuel: 0, workshop: 0 } });
+    this.s.stations.push({ id, code, name: nm, lat, lng, type: b.service || 'ambulance', service: b.service || 'ambulance', spaces: b.spaces, upgrades: { parking: 0, wash: 0, fuel: 0, workshop: 0 } });
     this.log('good', `Built ${nm} (${b.name}) for ${b.cost.toLocaleString('en-GB')} credits.`);
     return { ok: true, id, name: nm };
   },
@@ -151,7 +151,7 @@ const methods = {
     if (typeof lat !== 'number' || typeof lng !== 'number') return { ok: false, error: 'Choose a place on the map.' };
     if (rg && rg.center && hav(lat, lng, rg.center[0], rg.center[1]) > rg.radiusKm * 1250) return { ok: false, error: 'That is outside your play area.' };
     const b = B(CAT.start.building), id = 'b' + (this.s.seq.building = (this.s.seq.building || 0) + 1);
-    const st = { id, code: b.code, name: this.cleanName(name) || `${rg.name} Ambulance Station`, lat, lng, type: 'ambulance', spaces: b.spaces, upgrades: { parking: 0, wash: 0, fuel: 0, workshop: 0 } };
+    const st = { id, code: b.code, name: this.cleanName(name) || `${rg.name} Ambulance Station`, lat, lng, type: 'ambulance', service: 'ambulance', spaces: b.spaces, upgrades: { parking: 0, wash: 0, fuel: 0, workshop: 0 } };
     this.s.stations = [st]; this.s.resources = []; this.s.seq.vehicle = 0; this.s.seq.shift = 0;
     this.buildStartingFleet(st);
     this.s.setup = this.s.hospitalMode === 'player' && !(this.s.playerHospitals || []).length ? { stage: 'hospital' } : null;

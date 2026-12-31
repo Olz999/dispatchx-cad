@@ -67,6 +67,8 @@ function migrate(saved, { pause = false, keepSettings = null } = {}) {
   // Phase 4: buildings and vehicles gained types, parking, rosters and condition.
   s.hospitalMode = s.hospitalMode || 'nhs';
   s.seq = { incident: 1, ...(s.seq || {}) }; s.playerHospitals = s.playerHospitals || [];
+  // Phase 7: everything carries a service tag. Saves from before are all ambulance.
+  { const SV = require('./services'); for (const st of s.stations || []) st.service = SV.stationService(st); for (const r of s.resources || []) r.service = SV.clean(r.service || SV.vehicleService(r.type)); for (const i of s.incidents || []) { i.service = SV.clean(i.service); if (!i.services) i.services = [i.service.toUpperCase()]; } }
   for (const st of s.stations || []) { st.code = st.code || 'STANDARD'; st.spaces = st.spaces ?? 10; st.upgrades = { parking: 0, wash: 0, fuel: 0, workshop: 0, ...(st.upgrades || {}) }; }
   (s.resources || []).forEach((r, i) => { if (r.shiftOffset == null) { r.shiftOffset = (i % 8) * 15; r.staffing = r.staffing || 'both'; r.shiftEnd = 0; } if (r.fuel == null) { r.fuel = 100; r.clean = 100; r.health = 100; } r.serviceUntil = 0; });
   s.operator = { id: '7142', name: 'Operator 7142', username: 'operator' + ((s.operator && s.operator.id) || '7142'), avatar: '', created: Date.now(), role: 'Call Taker and Dispatcher', ...(s.operator || {}) };

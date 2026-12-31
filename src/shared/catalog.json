@@ -26,7 +26,8 @@
    "cost": 3000,
    "upgrades": [
     "parking"
-   ]
+   ],
+   "service": "ambulance"
   },
   {
    "code": "STANDARD",
@@ -36,7 +37,8 @@
    "upgrades": [
     "parking",
     "wash"
-   ]
+   ],
+   "service": "ambulance"
   },
   {
    "code": "MRC",
@@ -48,7 +50,8 @@
     "wash",
     "fuel",
     "workshop"
-   ]
+   ],
+   "service": "ambulance"
   },
   {
    "code": "HART",
@@ -60,7 +63,8 @@
     "wash",
     "fuel",
     "workshop"
-   ]
+   ],
+   "service": "ambulance"
   },
   {
    "code": "LOGISTICS",
@@ -72,7 +76,8 @@
     "wash",
     "fuel",
     "workshop"
-   ]
+   ],
+   "service": "ambulance"
   },
   {
    "code": "EOC",
@@ -80,7 +85,8 @@
    "spaces": 0,
    "cost": 0,
    "upgrades": [],
-   "limit": 1
+   "limit": 1,
+   "service": "ambulance"
   },
   {
    "code": "HEMS",
@@ -92,7 +98,8 @@
     "wash",
     "fuel",
     "workshop"
-   ]
+   ],
+   "service": "ambulance"
   }
  ],
  "buildingUpgrades": {
@@ -131,7 +138,8 @@
    "at": [
     "ACRP",
     "STANDARD"
-   ]
+   ],
+   "service": "ambulance"
   },
   {
    "code": "ECFR",
@@ -142,7 +150,8 @@
    "at": [
     "ACRP",
     "STANDARD"
-   ]
+   ],
+   "service": "ambulance"
   },
   {
    "code": "SRV",
@@ -154,7 +163,8 @@
     "ACRP",
     "STANDARD",
     "MRC"
-   ]
+   ],
+   "service": "ambulance"
   },
   {
    "code": "DCA",
@@ -166,7 +176,8 @@
     "ACRP",
     "STANDARD",
     "MRC"
-   ]
+   ],
+   "service": "ambulance"
   },
   {
    "code": "OTL",
@@ -177,7 +188,8 @@
    "at": [
     "STANDARD",
     "MRC"
-   ]
+   ],
+   "service": "ambulance"
   },
   {
    "code": "PPSRV",
@@ -188,7 +200,8 @@
    "at": [
     "STANDARD",
     "MRC"
-   ]
+   ],
+   "service": "ambulance"
   },
   {
    "code": "CCSRV",
@@ -199,7 +212,8 @@
    "at": [
     "STANDARD",
     "MRC"
-   ]
+   ],
+   "service": "ambulance"
   },
   {
    "code": "IRU",
@@ -209,7 +223,8 @@
    "prefix": "IRU",
    "at": [
     "HART"
-   ]
+   ],
+   "service": "ambulance"
   },
   {
    "code": "ATV",
@@ -219,7 +234,8 @@
    "prefix": "ATV",
    "at": [
     "HART"
-   ]
+   ],
+   "service": "ambulance"
   },
   {
    "code": "MCU",
@@ -229,7 +245,8 @@
    "prefix": "MCU",
    "at": [
     "LOGISTICS"
-   ]
+   ],
+   "service": "ambulance"
   },
   {
    "code": "ACU",
@@ -240,7 +257,8 @@
    "at": [
     "HART",
     "LOGISTICS"
-   ]
+   ],
+   "service": "ambulance"
   },
   {
    "code": "WV",
@@ -251,7 +269,8 @@
    "at": [
     "HART",
     "LOGISTICS"
-   ]
+   ],
+   "service": "ambulance"
   }
  ],
  "hospitalTypes": [
