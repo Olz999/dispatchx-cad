@@ -7,7 +7,7 @@ import { mergedGroups } from '../catalogue';
 import logoUrl from '../assets/logo.png';
 import { set, Card, Field, Select } from './sx';
 
-export const APP = { name: 'DispatchX CAD', version: '0.13.0', phase: 'Phase 8 in development', build: '2026.12.31.23', released: '31 Dec 2026' };
+export const APP = { name: 'DispatchX CAD', version: '0.14.0', phase: 'Phase 8 in development', build: '2026.12.31.24', released: '31 Dec 2026' };
 
 export function Updates() {
   const [u, setU] = useState<any>(null); const [busy, setBusy] = useState(false);
@@ -65,8 +65,8 @@ const ITEMS: [string, string, St][] = [
   ['Phase 8 · Stage 1', 'Police buildings and vehicles in the Shop', 'Completed'],
   ['Phase 8 · Stage 2', 'Police incidents, stacks and dispatching, with the five grades', 'Completed'],
   ['Phase 8 · Stage 3', 'Custody', 'Completed'],
-  ['Phase 8 · Stage 4', 'Timed calls: Response24 and Scheduled Appointments', 'Testing'],
-  ['Phase 8 · Stage 5', 'Linked incidents across all three services', 'Planned'],
+  ['Phase 8 · Stage 4', 'Timed calls: Response24 and Scheduled Appointments', 'Completed'],
+  ['Phase 8 · Stage 5', 'Linked incidents across all three services', 'Testing'],
   ['Phase 8 · Stage 6', 'Police call taking', 'Planned'],
   ['Phase 8 · Stage 7', 'Overhaul polish', 'Planned'],
   ['Phase 9', 'Online Multiplayer Development: sessions of up to 25 players, host roles and permissions, shared team incidents', 'Planned'],
@@ -87,7 +87,7 @@ export function Roadmap({ g }: any) {
     <Card icon="flame" title={title}>{!rows.length && <p className="empty">Nothing here right now.</p>}
       {rows.map(([n, t, s]) => <div className="queue-row" key={n}><Badge tone={TONE[s]}>{s}</Badge><b>{n}</b><span className="muted">{t}</span></div>)}</Card>); };
   return (<>
-    <Card icon="star" title="Current development phase"><div className="row" style={{ gap: 10 }}><Badge tone="blue">Phase 8 · Stage 4</Badge><span>Police Service Integration is in progress, in seven stages. Stage 1 added police buildings and vehicles to the Shop. Stage 2 added police incidents with five grades, their own stacks and dispatching. Stage 3 added Custody: arrests, Custody Suites, cells and Police Vans. Stage 4 adds timed calls. Fire Service Integration (Phase 7) is complete. Phase 9 is online multiplayer and Phase 10 is the Mac version.</span></div>
+    <Card icon="star" title="Current development phase"><div className="row" style={{ gap: 10 }}><Badge tone="blue">Phase 8 · Stage 5</Badge><span>Police Service Integration is in progress, in seven stages. Stage 1 added police buildings and vehicles to the Shop. Stage 2 added police incidents with five grades, their own stacks and dispatching. Stage 3 added Custody: arrests, Custody Suites, cells and Police Vans. Stage 4 added timed calls. Stage 5 links incidents across Ambulance, Fire and Police. Fire Service Integration (Phase 7) is complete. Phase 9 is online multiplayer and Phase 10 is the Mac version.</span></div>
       <div className="legend" style={{ marginTop: 10 }}>{(['Planned', 'In Development', 'Testing', 'Completed', 'On Hold'] as St[]).map((s) => <span key={s}><Badge tone={TONE[s]}>{s}</Badge></span>)}</div></Card>
     {sec('Features in development', ['In Development', 'Testing'])}{sec('Planned features', ['Planned'])}{sec('Completed features', ['Completed'])}{sec('On hold', ['On Hold'])}
     <Card icon="warn" title="Known issues">{ISSUES.map((i) => <div className="queue-row" key={i}><Badge tone="red">Known</Badge><span>{i}</span></div>)}</Card>
@@ -104,6 +104,7 @@ export function Roadmap({ g }: any) {
 
 type Cat = 'New features' | 'Improvements' | 'Bug fixes' | 'Interface changes' | 'Configuration changes';
 const REL: { v: string; date: string; items: [Cat, string][] }[] = [
+  { v: '0.14.0', date: '31 Dec 2026', items: [['New features', 'Phase 8, Stage 5: linked incidents across all three services. A Police Stabbing or Serious RTC creates a linked ambulance incident, a Large public disorder can create a linked fire incident, and a Fire "RTC, persons trapped" now also brings a linked police incident'], ['New features', 'Fire and police links are only made if you own that service, so a player without police or fire gets exactly the same calls as before'], ['Improvements', 'An incident can now be linked to more than one other, and the incident window shows a button for each (with its service). Each half has its own stack, target and credits, and the call credit is paid once']] },
   { v: '0.13.0', date: '31 Dec 2026', items: [['New features', 'Phase 8, Stage 4: timed police calls. Response24 jobs count as unallocated only from 2 hours before their deadline, and Scheduled Appointments from 30 minutes before the booked slot'], ['New features', 'Waiting jobs sit at the bottom of the Unallocated stack showing "Due in" and are left out of the Unallocated count and the Demand level. A new-call alert fires when one becomes due'], ['Improvements', 'You can still send a vehicle to a waiting job early. Timers follow the game clock, so they pause while the game is closed']] },
   { v: '0.12.0', date: '31 Dec 2026', items: [['New features', 'Phase 8, Stage 3: Custody. Some police jobs end in an arrest. The player chooses a Custody Suite (or releases on scene), a suitable vehicle takes the prisoner, and the crew go through Transporting, At Custody, Booking In and Clear'], ['New features', 'Cells fill and empty over time. A car takes one calm person; violent people or groups need a Police Van. The first Custody Suite is free'], ['New features', 'New At custody stack for police, and cells in use shown on the Buildings page and the map'], ['Bug fixes', 'A Custody Suite or Police Control Room can now be built next to another police building (25 m instead of 120 m)'], ['Improvements', 'Arrests only happen if you own a Custody Suite, so without one the game plays as in v0.11.0']] },
   { v: '0.11.0', date: '31 Dec 2026', items: [['New features', 'Phase 8, Stage 2: police incidents with five grades: Emergency (15 min), Priority (60 min), Response24 (24 hours), Scheduled Appointment (the booked slot) and Contact Resolution (no vehicle)'], ['New features', 'Twenty police incident types with a full attendance, as in the spec. Specialist jobs only appear once you own the base they need (Roads, Armed Response or Operational Support), and Stabbing and Serious RTC need an ambulance station'], ['New features', 'Police has its own Call Stacks, Dashboard figures and targets. Police vehicles only go to police incidents'], ['New features', 'An Armed Traffic Car counts as a Traffic Car or an ARV, but never both at once. A Person with a firearm needs an ARV or Armed Traffic Car to be on scene before it can close'], ['New features', 'Full attendance pays a 250 credit bonus on jobs that need more than one vehicle. Call Volume has a button to create a police incident now'], ['Configuration changes', 'Police calls only appear with Auto Call Taking for now. Police call taking, custody and timed visibility come in later stages. Until you build a police station that takes calls, nothing changes']] },

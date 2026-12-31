@@ -120,9 +120,11 @@ const methods = {
     for (const f of d.flags) this.addFlag(inc, f);
     inc.details.hazards = (inc.details.flags || []).filter((f) => f !== 'Persons Reported').join(', ');
     if (d.personsReported && !inc.personsReported) { inc.personsReported = true; this.tl(inc, 'Persons reported'); }
-    if (d.link && !inc.linkedId) {
+    if (d.link && !inc.linksMade) {
       const T = BYID[inc.typeId];
+      inc.linksMade = true;
       this.createLinkedAmbulance(inc, T, T.link || DEFAULT_LINK);
+      if (T.policeLink) this.createLinkedPolice(inc);   // an RTC with a trapped person also brings the police, if the player has them
     }
     return inc;
   },

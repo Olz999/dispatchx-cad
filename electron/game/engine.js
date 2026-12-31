@@ -1214,6 +1214,7 @@ require('./services').install(Engine);
 require('./fire').install(Engine);
 require('./firecall').install(Engine);
 require('./police').install(Engine);
+require('./links').install(Engine);
 require('./custody').install(Engine);
 require('./ssp').install(Engine); require('./catalogue').install(Engine);
 module.exports = { Engine };

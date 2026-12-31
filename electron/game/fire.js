@@ -82,40 +82,15 @@ const methods = {
       personsReported: !!t.persons, attend, required: attend.reduce((a, x) => a + x.n, 0), workMin: Math.round(rnd(t.workMin[0], t.workMin[1])), workDone: 0,
       details: { callType: t.label, description: t.description, callerName: caller, callerType: 'Member of the public', flags, hazards: flags.filter((f) => f !== 'Persons Reported').join(', '), when: 'Just now', autoTaken: !opts.fromCall },
     };
-    const dup = s.incidents.find((o) => o.status !== 'CLEARED' && o.service === 'fire' && hav(o.lat, o.lng, inc.lat, inc.lng) < 120 && s.clock.sim - o.createdAt < 60 * MIN);
+    const dup = opts.linkedTo ? null : s.incidents.find((o) => o.status !== 'CLEARED' && o.service === 'fire' && hav(o.lat, o.lng, inc.lat, inc.lng) < 120 && s.clock.sim - o.createdAt < 60 * MIN);
     this.tl(inc, `Incident ${inc.id} created as ${g.name} (${t.label})`);
     s.incidents.push(inc);
     if (dup) { this.tl(inc, `Possible duplicate of ${dup.id}`); this.tl(dup, `Possible duplicate: ${inc.id}`); inc.details.duplicateOf = dup.id; }
-    this.earn(s.rules.creditsPerCall); s.stats.callsHandled++;
+    if (!opts.linkedTo) { this.earn(s.rules.creditsPerCall); s.stats.callsHandled++; }   // a linked incident came in on the same call
     this.log('info', `Incident ${inc.id} created: Fire, ${g.name}, ${t.label}, ${addr.text}.`);
     this.alert('call', { title: 'NEW FIRE CALL', incidentId: inc.id });
-    if (t.link && !opts.noLink) this.createLinkedAmbulance(inc, t);
+    if (!opts.noLink) this.makeLinks(inc, t);
     return inc;
-  },
-  /** A fire job with people hurt or trapped also creates an ambulance incident at the same address. Each has its own stack,
-   *  target and credits. The two are marked as linked. Needs an ambulance station that covers the area. */
-  createLinkedAmbulance(fireInc, t, link = null) {
-    const L = link || t.link, hasAmb = this.s.stations.some((x) => (x.service || 'ambulance') === 'ambulance');
-    if (!hasAmb) { this.tl(fireInc, 'No ambulance cover, so no linked ambulance incident was created'); return null; }
-    const amb = this.createIncident({
-      category: L.category, addr: { lat: fireInc.lat, lng: fireInc.lng, text: fireInc.location }, complaint: L.complaint,
-      patient: { name: 'Unknown', age: 0 }, callerNumber: fireInc.callerNumber, linkedTo: fireInc.id,
-      details: { callType: L.complaint, nocCode: '', nocDesc: '', flags: ['Linked to Fire'], callerName: fireInc.details.callerName, callerType: 'Passed on by the Fire Service',
-        dob: '', patients: L.people, people: L.people, ageGroup: 'Adult', hazards: fireInc.details.hazards || '', when: 'Just now', description: `Linked to fire incident ${fireInc.id}.`, autoTaken: true },
-    });
-    amb.required = L.required; amb.need = amb.need || null; amb.callAt = fireInc.callAt;
-    fireInc.linkedId = amb.id;
-    this.tl(amb, `Linked to fire incident ${fireInc.id}`); this.tl(fireInc, `Linked ambulance incident ${amb.id} created`);
-    this.log('info', `Incident ${amb.id} is linked to fire incident ${fireInc.id}.`);
-    return amb;
-  },
-  /** Tell the partner when one half of a linked pair closes. */
-  noteLinkedClosures() {
-    for (const i of this.s.incidents) {
-      if (!i.linkedId || i.status !== 'CLEARED' || i.linkNoted) continue;
-      i.linkNoted = true; const o = this.s.incidents.find((x) => x.id === i.linkedId);
-      if (o && o.status !== 'CLEARED') this.tl(o, `Linked incident ${i.id} has closed`);
-    }
   },
   /** Extra fire calls alongside the ambulance ones, only once the player owns a fire station that takes calls. */
   generateFireCalls(dtSimSec) {

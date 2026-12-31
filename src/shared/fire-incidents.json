@@ -193,7 +193,8 @@
     "complaint": "Road traffic collision: person trapped",
     "required": 2,
     "people": 2
-   }
+   },
+   "policeLink": true
   },
   {
    "id": "water-person",

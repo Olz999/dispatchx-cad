@@ -37,7 +37,9 @@
   }
  },
  "economy": {
-  "r24DueHours": 2, "apptDueMin": 30, "fullAttendanceBonus": 250,
+  "r24DueHours": 2,
+  "apptDueMin": 30,
+  "fullAttendanceBonus": 250,
   "creditsPerTarget": {
    "21": 500,
    "22": 300,
@@ -62,7 +64,8 @@
     15
    ],
    "bookingCredits": 100
-  }
+  },
+  "linkedFireChanceNote": "public disorder: chance of a linked fire is on the type (fireLink)"
  },
  "types": [
   {
@@ -147,6 +150,12 @@
      1,
      2
     ]
+   },
+   "link": {
+    "category": 1,
+    "complaint": "Stabbing: serious injury",
+    "required": 1,
+    "people": 1
    }
   },
   {
@@ -264,7 +273,13 @@
      "ROADS"
     ]
    },
-   "road": "major"
+   "road": "major",
+   "link": {
+    "category": 2,
+    "complaint": "Road traffic collision: injuries",
+    "required": 2,
+    "people": 2
+   }
   },
   {
    "id": "failing-stop",
@@ -416,6 +431,10 @@
      3,
      6
     ]
+   },
+   "fireLink": {
+    "chance": 0.3,
+    "type": "building-fire"
    }
   },
   {
@@ -751,6 +770,32 @@
     "Fraud report",
     "Request for advice"
    ]
+  },
+  {
+   "id": "rtc-linked",
+   "label": "RTC, persons trapped",
+   "grade": "emergency",
+   "weight": 0,
+   "linkOnly": true,
+   "description": "Passed on by the Fire and Rescue Service. A road traffic collision with a person trapped. Police are needed for scene safety and to close the road.",
+   "attend": [
+    {
+     "key": "response",
+     "label": "Response vehicle (IRV or Traffic Car)",
+     "n": 2,
+     "cap": "response"
+    }
+   ],
+   "workMin": [
+    30,
+    60
+   ],
+   "service": "police",
+   "needs": {
+    "services": [],
+    "buildings": []
+   },
+   "road": "major"
   }
  ]
 }

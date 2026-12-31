@@ -22,7 +22,7 @@ const methods = {
 
   policeAllowedTypes() { return TYPES.filter((t) => this.groupAllowed(t)); },
   pickPoliceType() {
-    const list = this.policeAllowedTypes(); if (!list.length) return null;
+    const list = this.policeAllowedTypes().filter((t) => !t.linkOnly); if (!list.length) return null;
     let r = Math.random() * list.reduce((a, t) => a + t.weight, 0);
     for (const t of list) { r -= t.weight; if (r <= 0) return t; }
     return list[0];
@@ -61,11 +61,11 @@ const methods = {
     if (gk === 'appt') inc.dueAt = inc.slotStart - POL.economy.apptDueMin * MIN;
     else if (g.cat === 23) inc.dueAt = inc.createdAt + this.incTarget(inc) * 1000 - POL.economy.r24DueHours * 60 * MIN;
     if (inc.dueAt && s.clock.sim < inc.dueAt) inc.pending = true; else delete inc.dueAt;
-    const dup = s.incidents.find((o) => o.status !== 'CLEARED' && o.service === 'police' && hav(o.lat, o.lng, inc.lat, inc.lng) < 120 && s.clock.sim - o.createdAt < 60 * MIN);
+    const dup = opts.linkedTo ? null : s.incidents.find((o) => o.status !== 'CLEARED' && o.service === 'police' && hav(o.lat, o.lng, inc.lat, inc.lng) < 120 && s.clock.sim - o.createdAt < 60 * MIN);
     this.tl(inc, `Incident ${inc.id} created as ${g.name} (${label})`);
     s.incidents.push(inc);
     if (dup) { this.tl(inc, `Possible duplicate of ${dup.id}`); this.tl(dup, `Possible duplicate: ${inc.id}`); inc.details.duplicateOf = dup.id; }
-    this.earn(s.rules.creditsPerCall); s.stats.callsHandled++;
+    if (!opts.linkedTo) { this.earn(s.rules.creditsPerCall); s.stats.callsHandled++; }   // a linked incident came in on the same call
     this.log('info', `Incident ${inc.id} created: Police, ${g.name}, ${label}, ${addr.text}.`);
     if (gk === 'cr') {   // the call taker resolves it. No vehicle is sent, so it closes straight away.
       inc.required = 0; inc.status = 'CLEARED'; inc.closedAt = s.clock.sim; inc.outcome = 'resolved'; inc.targetMet = null;
@@ -73,6 +73,7 @@ const methods = {
       return inc;
     }
     if (!inc.pending) this.alert('call', { title: 'NEW POLICE CALL', incidentId: inc.id });
+    if (!opts.linkedTo && !opts.noLink) this.makeLinks(inc, t);
     return inc;
   },
   /** Extra police calls alongside the others, only once the player owns a police station that takes calls. (Auto Call Taking only for now.) */
