@@ -504,6 +504,7 @@ class Engine {
     for (const cs of callsigns) {
       const r = this.s.resources.find((x) => x.callsign === cs);
       if (!r || !(AVAILABLE.has(r.status) || r.status === 'OOS AVAILABLE')) continue;
+      if ((r.service || 'ambulance') !== (inc.service || 'ambulance')) continue;   // a fire vehicle cannot be sent to an ambulance incident, or the other way round
       inc.keepOpen = false; this.tl(inc, `Resource ${r.callsign} allocated`);
       // The crew takes a few seconds to acknowledge and turn out before the vehicle goes mobile.
       const [lo, hi] = this.s.rules.mobileDelaySec || [5, 25];
@@ -933,7 +934,7 @@ class Engine {
   // ---------- queries ----------
   async etaList(incidentId) {
     const inc = this.s.incidents.find((i) => i.id === incidentId); if (!inc) return [];
-    const cands = this.s.resources.filter((r) => !NO_ALLOC.has(r.status) && r.incidentId !== incidentId);
+    const cands = this.s.resources.filter((r) => !NO_ALLOC.has(r.status) && r.incidentId !== incidentId && (r.service || 'ambulance') === (inc.service || 'ambulance'));
     if (!cands.length) return [];
     const full = this.router.etaFull ? await this.router.etaFull(cands.map((r) => [r.lat, r.lng]), [inc.lat, inc.lng]) : (await this.router.eta(cands.map((r) => [r.lat, r.lng]), [inc.lat, inc.lng])).map((sec) => ({ sec, dist: null }));
     const etas = full.map((f) => f.sec);

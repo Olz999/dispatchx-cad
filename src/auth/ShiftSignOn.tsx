@@ -48,7 +48,7 @@ export default function ShiftSignOn({ g, expectedId, name, reduceMotion, onDone 
   }, [radio]);
 
   const idOk = id.trim() === expectedId, idErr = idTouched && id.trim() && !idOk ? 'That is not your Operator ID.' : '';
-  const open = g.incidents.filter((i: any) => i.status !== 'CLEARED').length, free = g.resources.filter((r: any) => ['AVAILABLE', 'AT POST', 'TO POST', 'CLEAR'].includes(r.status)).length;
+  const open = g.incidents.filter((i: any) => i.status !== 'CLEARED').length, free = g.resources.filter((r: any) => (r.service || 'ambulance') === 'ambulance' && ['AVAILABLE', 'AT POST', 'TO POST', 'CLEAR'].includes(r.status)).length;
   const calls = arr(g.calls?.queue).filter((c: any) => c.state === 'ringing' || c.state === 'active').length;
   const ready = idOk && !!desk && checks.every(Boolean);
   const missing = !idOk ? 'Enter your Operator ID' : !desk ? 'Choose a desk' : !checks.every(Boolean) ? 'Complete the checklist' : '';
@@ -105,7 +105,7 @@ export default function ShiftSignOn({ g, expectedId, name, reduceMotion, onDone 
             <aside className="so-side">
               <div className="so-brief">
                 <div className="so-bh">SHIFT BRIEFING</div>
-                <div className="so-stats"><div><b>{free}</b><span>vehicles available</span></div><div><b>{g.resources.length}</b><span>on shift</span></div><div><b>{open}</b><span>open incidents</span></div><div><b>{calls}</b><span>calls waiting</span></div></div>
+                <div className="so-stats"><div><b>{free}</b><span>vehicles available</span></div><div><b>{g.resources.filter((r: any) => (r.service || 'ambulance') === 'ambulance').length}</b><span>on shift</span></div><div><b>{open}</b><span>open incidents</span></div><div><b>{calls}</b><span>calls waiting</span></div></div>
                 <ul>
                   <li>{g.calls?.autoTaking ? 'Auto Call Taking is on. Calls arrive already triaged.' : g.calls?.mode === 'auto' ? 'Calls arrive automatically.' : 'Calls arrive manually. Press Generate or wait for them to ring.'}</li>
                   <li>Category 1 target: first arrival within {Math.round((g.rules?.targets?.[1] || 420) / 60)} minutes.</li>

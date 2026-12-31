@@ -114,7 +114,7 @@ export function ResourcePrefs({ g }: any) {
   return (<>
     <Card icon="car" title="Resource types and vehicle types" sub="Only the vehicle types this game supports.">
       <table className="tbl" style={{ width: '100%' }}><thead><tr><th>Type</th><th>Code</th><th>Crew</th><th>Callsign format</th><th>Can be based at</th><th>You have</th></tr></thead><tbody>
-        {CAT.vehicles.map((v: any) => <tr key={v.code}><td><span className="row" style={{ gap: 8 }}><Tile meta={VEH[v.code]} size={26} /><b>{v.name}</b></span></td><td className="mono">{v.code}</td><td>{v.crew}</td>
+        {CAT.vehicles.filter((v: any) => (v.service || 'ambulance') === 'ambulance' || g.stations.some((x: any) => x.service === v.service)).map((v: any) => <tr key={v.code}><td><span className="row" style={{ gap: 8 }}><Tile meta={VEH[v.code]} size={26} /><b>{v.name}</b></span></td><td className="mono">{v.code}</td><td>{v.crew}</td>
           <td className="mono">{v.prefix ? v.prefix + '###' : '###'}</td><td>{v.at.map((a: string) => bname(a)).join(', ')}</td><td>{owned(v.code)}</td></tr>)}</tbody></table>
     </Card>
     <Card icon="doc" title="Resource identifiers and callsign formats" sub="Each vehicle gets a three-digit number. Some types add a letter prefix so you can tell them apart in a list.">
@@ -122,7 +122,7 @@ export function ResourcePrefs({ g }: any) {
       <p className="sub">You can rename any vehicle in the Shop. Renaming asks you to confirm.</p>
     </Card>
     <Card icon="shield" title="Resource capabilities" sub="What each type can do in this game.">
-      {CAT.vehicles.map((v: any) => <div className="formrow" key={v.code}><span><b>{v.code}</b> <span className="muted">{v.name}</span></span><span className="row" style={{ gap: 6 }}>
+      {CAT.vehicles.filter((v: any) => (v.service || 'ambulance') === 'ambulance').map((v: any) => <div className="formrow" key={v.code}><span><b>{v.code}</b> <span className="muted">{v.name}</span></span><span className="row" style={{ gap: 6 }}>
         <Badge tone={v.code === 'DCA' ? 'green' : 'slate'}>{v.code === 'DCA' ? 'Conveys patients' : 'Does not convey'}</Badge><Badge tone="blue">{v.crew === 2 ? 'Double crewed' : 'Single crewed'}</Badge></span></div>)}
     </Card>
     <Card icon="ok" title="Availability definitions" sub="These statuses count as available for tasking and for the Eligible Now list.">
@@ -150,7 +150,7 @@ export function BuildingsMgmt({ g }: any) {
       <div className="kpi"><Tile meta={{ icon: 'truck', tone: 'green' }} /><div><b>{g.resources.length}</b><small>Vehicles</small></div></div>
     </div>
     <Card icon="star" title="Icon library" sub="Choose the icon used for each type of building. It shows on the map and on the Buildings, Hospitals and Shop pages. A building can still have its own icon below, which wins over its type.">
-      {BUILDING_TYPES.map(([code, name]) => { const std = code === 'HOSPITAL' ? 'hospital' : BLD[code]?.icon; const cur = typeIcons[code] || '';
+      {BUILDING_TYPES.filter(([code]) => { const b: any = CAT.buildings.find((x: any) => x.code === code); return !b || (b.service || 'ambulance') === 'ambulance' || g.stations.some((x: any) => x.service === b.service); }).map(([code, name]) => { const std = code === 'HOSPITAL' ? 'hospital' : BLD[code]?.icon; const cur = typeIcons[code] || '';
         return <div className="formrow" key={code} style={{ alignItems: 'center' }}>
           <span style={{ display: 'flex', gap: 10, alignItems: 'center', minWidth: 260 }}><Tile meta={{ icon: cur || std, tone: BLD[code]?.tone || 'red' }} size={30} /><b>{name}</b></span>
           <div className="iconpick">{ICONS.map((i) => <button key={i} className={cur === i ? 'on' : ''} aria-label={i} title={i} onClick={() => set({ buildingTypeIcons: { ...typeIcons, [code]: i } })}><Icon n={i} size={15} /></button>)}

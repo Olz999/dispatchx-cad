@@ -100,6 +100,95 @@
     "workshop"
    ],
    "service": "ambulance"
+  },
+  {
+   "code": "ON-CALL FS",
+   "name": "On-Call Fire Station",
+   "spaces": 3,
+   "cost": 5000,
+   "upgrades": [
+    "parking",
+    "wash"
+   ],
+   "service": "fire",
+   "role": "calls"
+  },
+  {
+   "code": "FIRE",
+   "name": "Fire Station",
+   "spaces": 6,
+   "cost": 10000,
+   "upgrades": [
+    "parking",
+    "wash",
+    "fuel"
+   ],
+   "service": "fire",
+   "role": "calls"
+  },
+  {
+   "code": "COMMAND",
+   "name": "Command Fire Station",
+   "spaces": 12,
+   "cost": 30000,
+   "upgrades": [
+    "parking",
+    "wash",
+    "fuel",
+    "workshop"
+   ],
+   "service": "fire",
+   "role": "calls"
+  },
+  {
+   "code": "WATER",
+   "name": "Water Rescue Station",
+   "spaces": 3,
+   "cost": 35000,
+   "upgrades": [
+    "parking",
+    "wash",
+    "fuel"
+   ],
+   "service": "fire",
+   "role": "specialist"
+  },
+  {
+   "code": "TECH",
+   "name": "Technical Rescue Station",
+   "spaces": 6,
+   "cost": 35000,
+   "upgrades": [
+    "parking",
+    "wash",
+    "fuel"
+   ],
+   "service": "fire",
+   "role": "specialist"
+  },
+  {
+   "code": "FLG",
+   "name": "Fire Logistics Hub",
+   "spaces": 5,
+   "cost": 25000,
+   "upgrades": [
+    "parking",
+    "wash",
+    "fuel",
+    "workshop"
+   ],
+   "service": "fire",
+   "role": "support"
+  },
+  {
+   "code": "FCR",
+   "name": "Fire Control Room",
+   "spaces": 0,
+   "cost": 0,
+   "upgrades": [],
+   "service": "fire",
+   "role": "support",
+   "limit": 1
   }
  ],
  "buildingUpgrades": {
@@ -271,6 +360,216 @@
     "LOGISTICS"
    ],
    "service": "ambulance"
+  },
+  {
+   "code": "W-PUMP",
+   "name": "Water Pump",
+   "cost": 1000,
+   "crew": 4,
+   "prefix": "WP",
+   "at": [
+    "ON-CALL FS",
+    "FIRE",
+    "COMMAND",
+    "WATER",
+    "TECH"
+   ],
+   "service": "fire",
+   "caps": [
+    "pump"
+   ]
+  },
+  {
+   "code": "R-PUMP",
+   "name": "Rescue Pump",
+   "cost": 2000,
+   "crew": 5,
+   "prefix": "RP",
+   "at": [
+    "ON-CALL FS",
+    "FIRE",
+    "COMMAND",
+    "WATER",
+    "TECH"
+   ],
+   "service": "fire",
+   "caps": [
+    "pump",
+    "cutting"
+   ]
+  },
+  {
+   "code": "WFU",
+   "name": "Wildfire Unit (4x4)",
+   "cost": 3000,
+   "crew": 2,
+   "prefix": "WF",
+   "at": [
+    "FIRE",
+    "COMMAND",
+    "TECH"
+   ],
+   "service": "fire",
+   "caps": [
+    "wildfire"
+   ]
+  },
+  {
+   "code": "FO",
+   "name": "Fire Officer Car",
+   "cost": 2000,
+   "crew": 1,
+   "prefix": "FO",
+   "at": [
+    "ON-CALL FS",
+    "FIRE",
+    "COMMAND",
+    "WATER",
+    "TECH"
+   ],
+   "service": "fire",
+   "caps": [
+    "officer"
+   ]
+  },
+  {
+   "code": "ALP",
+   "name": "Aerial Ladder Platform",
+   "cost": 3000,
+   "crew": 2,
+   "prefix": "AL",
+   "at": [
+    "FIRE",
+    "COMMAND",
+    "TECH"
+   ],
+   "service": "fire",
+   "caps": [
+    "aerial"
+   ]
+  },
+  {
+   "code": "FCU",
+   "name": "Fire Command Unit",
+   "cost": 5000,
+   "crew": 2,
+   "prefix": "FC",
+   "at": [
+    "COMMAND"
+   ],
+   "service": "fire",
+   "caps": [
+    "command"
+   ]
+  },
+  {
+   "code": "WRU",
+   "name": "Water Rescue Unit",
+   "cost": 7000,
+   "crew": 4,
+   "prefix": "WR",
+   "at": [
+    "WATER",
+    "COMMAND"
+   ],
+   "service": "fire",
+   "caps": [
+    "water-rescue"
+   ]
+  },
+  {
+   "code": "HRU",
+   "name": "Heavy Rescue Unit",
+   "cost": 7000,
+   "crew": 4,
+   "prefix": "HR",
+   "at": [
+    "TECH",
+    "COMMAND"
+   ],
+   "service": "fire",
+   "caps": [
+    "heavy-rescue"
+   ]
+  },
+  {
+   "code": "RRU",
+   "name": "Rope Rescue Unit",
+   "cost": 7000,
+   "crew": 4,
+   "prefix": "RR",
+   "at": [
+    "TECH",
+    "COMMAND"
+   ],
+   "service": "fire",
+   "caps": [
+    "rope-rescue"
+   ]
+  },
+  {
+   "code": "HAZMAT",
+   "name": "Hazmat Unit",
+   "cost": 10000,
+   "crew": 2,
+   "prefix": "HZ",
+   "at": [
+    "TECH",
+    "COMMAND"
+   ],
+   "service": "fire",
+   "caps": [
+    "hazmat"
+   ]
+  },
+  {
+   "code": "WC",
+   "name": "Water Carrier",
+   "cost": 6000,
+   "crew": 2,
+   "prefix": "WC",
+   "at": [
+    "FIRE",
+    "COMMAND",
+    "TECH",
+    "FLG"
+   ],
+   "service": "fire",
+   "caps": [
+    "carrier"
+   ]
+  },
+  {
+   "code": "WU",
+   "name": "Welfare Unit",
+   "cost": 7500,
+   "crew": 2,
+   "prefix": "WU",
+   "at": [
+    "COMMAND",
+    "FLG"
+   ],
+   "service": "fire",
+   "caps": [
+    "welfare"
+   ]
+  },
+  {
+   "code": "BFU",
+   "name": "Bulk Foam Unit",
+   "cost": 6000,
+   "crew": 2,
+   "prefix": "BF",
+   "at": [
+    "FIRE",
+    "COMMAND",
+    "TECH",
+    "FLG"
+   ],
+   "service": "fire",
+   "caps": [
+    "foam"
+   ]
   }
  ],
  "hospitalTypes": [
@@ -460,6 +759,17 @@
     3,
     3
    ]
+  }
+ },
+ "fire": {
+  "starter": {
+   "calls": [
+    "ON-CALL FS",
+    "FIRE",
+    "COMMAND"
+   ],
+   "vehicle": "R-PUMP",
+   "onCallVehicle": "W-PUMP"
   }
  }
 }

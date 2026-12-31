@@ -100,7 +100,15 @@ const methods = {
     const id = 'b' + (this.s.seq.building = (this.s.seq.building || 0) + 1);
     this.s.stations.push({ id, code, name: nm, lat, lng, type: b.service || 'ambulance', service: b.service || 'ambulance', spaces: b.spaces, upgrades: { parking: 0, wash: 0, fuel: 0, workshop: 0 } });
     this.log('good', `Built ${nm} (${b.name}) for ${b.cost.toLocaleString('en-GB')} credits.`);
-    return { ok: true, id, name: nm };
+    // The first fire station that takes calls comes with one pump (a Water Pump if it is an On-Call Fire Station), free of charge.
+    let starter = null;
+    if (b.service === 'fire' && CAT.fire.starter.calls.includes(code) && !this.s.fireStarter) {
+      this.s.fireStarter = true;
+      const vc = code === 'ON-CALL FS' ? CAT.fire.starter.onCallVehicle : CAT.fire.starter.vehicle;
+      const r = this.makeVehicle(vc, this.s.stations.find((x) => x.id === id)); this.s.resources.push(r); starter = r.callsign;
+      this.log('good', `${nm} opens with a ${V(vc).name}, ${r.callsign}. It comes with the station at no charge.`);
+    }
+    return { ok: true, id, name: nm, starter };
   },
   shopBuyVehicle({ code, stationId }) {
     const v = V(code); if (!v) return { ok: false, error: 'Unknown vehicle.' };

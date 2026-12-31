@@ -3,8 +3,10 @@ import CAT from '../shared/catalog.json';
 import { act, simNow, TZ } from '../store';
 import { Icon, Modal, toast, statusLabel, statusText } from '../ui';
 import { PlaceMap } from '../PlaceMap';
-import { VEH, BLD, bldMeta, UPG, HTYPE, DEPT, Tile, Badge, Meter, statusTone } from '../meta';
+import { VEH, BLD, bldMeta, UPG, HTYPE, DEPT, Tile, Badge, Meter, statusTone, svcOf } from '../meta';
+import SVC from '../shared/services.json';
 
+const ROLE_NOTE: Record<string, string> = { calls: 'Fire calls are generated in the area this building covers.', specialist: 'Unlocks its own specialist calls. It does not take everyday calls.', support: 'Holds support vehicles or services. It does not generate calls.' };
 export const n = (x: number) => x.toLocaleString('en-GB');
 const hhmm = (ms: number) => new Date(ms).toLocaleTimeString('en-GB', { timeZone: TZ(), hour: '2-digit', minute: '2-digit' });
 export const bname = (code: string) => CAT.buildings.find((b) => b.code === code)?.name || code;
@@ -75,7 +77,7 @@ function BuyVehicle({ g, v, onClose }: any) {
       ) : (
         <div className="hp-confirm">
           <div className="hp-big"><Tile meta={VEH[v.code]} size={36} /> <b>{v.name}</b></div>
-          <div className="kv"><span>Based at</span><b>{st?.name}</b></div><div className="kv"><span>Crew</span><b>{v.crew === 2 ? 'Two crew' : 'One crew member'} (included)</b></div>
+          <div className="kv"><span>Based at</span><b>{st?.name}</b></div><div className="kv"><span>Crew</span><b>{v.crew === 1 ? 'One crew member' : `${v.crew} crew`} (included)</b></div>
           <Cost cost={v.cost} /><After g={g} cost={v.cost} />
         </div>
       )}
@@ -83,20 +85,21 @@ function BuyVehicle({ g, v, onClose }: any) {
   );
 }
 
-function Vehicles({ g }: any) {
+function Vehicles({ g, sv }: any) {
   const [buy, setBuy] = useState<any>(null);
   const [role, setRole] = useState('All');
-  const roles = ['All', ...Array.from(new Set(CAT.vehicles.map((v: any) => VEH[v.code].role as string)))];
+  const list = CAT.vehicles.filter((v: any) => svcOf(v) === sv);
+  const roles = ['All', ...Array.from(new Set(list.map((v: any) => VEH[v.code].role as string)))];
   return (<>
     <div className="tools">{roles.map((r) => <button key={r} className={'chipf ' + (role === r ? 'on' : '')} onClick={() => setRole(r)}>{r}</button>)}</div>
     <div className="shop-grid">
-      {CAT.vehicles.filter((v: any) => role === 'All' || VEH[v.code].role === role).map((v: any) => {
+      {list.filter((v: any) => role === 'All' || VEH[v.code].role === role).map((v: any) => {
         const m = VEH[v.code], can = g.credits >= v.cost, base = g.stations.some((s: any) => v.at.includes(s.code));
         const owned = g.resources.filter((r: any) => r.type === v.code).length;
         return (
           <div className={`card2 t-${m.tone}`} key={v.code}>
             <div className="hd"><Tile meta={m} size={46} /><div style={{ flex: 1 }}><div className="code">{v.code}</div><h3>{v.name}</h3></div></div>
-            <div className="row2"><Badge tone={m.tone}>{m.role}</Badge><Badge tone={v.crew === 2 ? 'indigo' : 'slate'} icon="users">{v.crew === 2 ? 'Double crewed' : 'Single crewed'}</Badge>{owned > 0 && <Badge tone="green" icon="ok">{owned} owned</Badge>}</div>
+            <div className="row2"><Badge tone={m.tone}>{m.role}</Badge><Badge tone={v.crew === 2 ? 'indigo' : 'slate'} icon="users">{sv === 'fire' ? `Crew of ${v.crew}` : v.crew === 2 ? 'Double crewed' : 'Single crewed'}</Badge>{v.code === 'R-PUMP' && <Badge tone="orange" icon="wrench">Cutting gear</Badge>}{owned > 0 && <Badge tone="green" icon="ok">{owned} owned</Badge>}</div>
             <div className="need">Based at</div>
             <div className="row2">{v.at.map((a: string) => <Badge key={a} tone={BLD[a].tone} icon={BLD[a].icon}>{bname(a)}</Badge>)}</div>
             <div className="foot"><span className="price"><Icon n="coins" size={16} />{n(v.cost)}</span>
@@ -108,17 +111,17 @@ function Vehicles({ g }: any) {
   </>);
 }
 
-function Buildings({ g }: any) {
+function Buildings({ g, sv }: any) {
   const [b, setB] = useState<any>(null);
   return (<>
     <div className="shop-grid">
-      {CAT.buildings.map((x: any) => {
+      {CAT.buildings.filter((x: any) => svcOf(x) === sv).map((x: any) => {
         const m = BLD[x.code], have = g.stations.filter((s: any) => s.code === x.code).length, maxed = x.limit && have >= x.limit;
         const vehs = CAT.vehicles.filter((v: any) => v.at.includes(x.code));
         return (
           <div className={`card2 t-${m.tone}`} key={x.code}>
             <div className="hd"><Tile meta={m} size={46} /><div style={{ flex: 1 }}><div className="code">{x.code}</div><h3>{x.name}</h3></div></div>
-            <div className="row2"><Badge tone={x.spaces ? m.tone : 'slate'} icon="parking">{x.spaces ? `${x.spaces} parking spaces` : 'No parking'}</Badge>{have > 0 && <Badge tone="green" icon="ok">{have} built</Badge>}</div>
+            <div className="row2"><Badge tone={x.spaces ? m.tone : 'slate'} icon="parking">{x.spaces ? `${x.spaces} parking spaces` : 'No parking'}</Badge>{x.role && <Badge tone={x.role === 'calls' ? 'red' : x.role === 'specialist' ? 'indigo' : 'slate'} title={ROLE_NOTE[x.role]}>{x.role === 'calls' ? 'Takes calls' : x.role === 'specialist' ? 'Specialist calls' : 'Support only'}</Badge>}{have > 0 && <Badge tone="green" icon="ok">{have} built</Badge>}</div>
             {x.upgrades.length > 0 && <><div className="need">Upgrades available</div><div className="row2">{x.upgrades.map((u: string) => <Badge key={u} tone={UPG[u].tone} icon={UPG[u].icon}>{(CAT.buildingUpgrades as any)[u].name}</Badge>)}</div></>}
             {vehs.length > 0 && <div className="need"><Icon n="truck" size={12} /> Holds {vehs.length} vehicle type{vehs.length > 1 ? 's' : ''}: {vehs.map((v: any) => v.code).join(', ')}</div>}
             <div className="foot"><span className="price"><Icon n="coins" size={16} />{x.cost ? n(x.cost) : 'Free'}</span>
@@ -128,8 +131,8 @@ function Buildings({ g }: any) {
     </div>
     {b && <PlaceMap g={g} title={`Build ${b.name}`} sub="Click the map where you want it. Choose a name, then review." defaultName={`${b.name} ${g.stations.filter((s: any) => s.code === b.code).length + 1}`}
       confirmLabel={`Confirm and build${b.cost ? ` for ${n(b.cost)} credits` : ''}`} onClose={() => setB(null)}
-      summary={<><div className="kv"><span>Type</span><b>{b.name}</b></div><div className="kv"><span>Parking</span><b>{b.spaces} spaces</b></div><Cost cost={b.cost} /><After g={g} cost={b.cost} /></>}
-      onConfirm={async (lat: number, lng: number, name: string) => { const r = await act({ type: 'SHOP_BUY_BUILDING', code: b.code, lat, lng, name }); if (r?.ok) { toast('ok', `${r.name} built.`); setB(null); } return r; }} />}
+      summary={<><div className="kv"><span>Type</span><b>{b.name}</b></div><div className="kv"><span>Parking</span><b>{b.spaces} spaces</b></div>{b.service === 'fire' && CAT.fire.starter.calls.includes(b.code) && !g.fireStarter && <div className="kv"><span>Starter vehicle</span><b>{b.code === 'ON-CALL FS' ? 'One Water Pump, free' : 'One Rescue Pump, free'}</b></div>}<Cost cost={b.cost} /><After g={g} cost={b.cost} /></>}
+      onConfirm={async (lat: number, lng: number, name: string) => { const r = await act({ type: 'SHOP_BUY_BUILDING', code: b.code, lat, lng, name }); if (r?.ok) { toast('ok', r.starter ? `${r.name} built, with ${r.starter}.` : `${r.name} built.`); setB(null); } return r; }} />}
   </>);
 }
 
@@ -239,12 +242,14 @@ function Manage({ g }: any) {
 
 export default function Shop({ g, route }: { g: any; route: string }) {
   const tab = route.split('/')[2] || 'vehicles';
+  const [sv, setSv] = useState<string>('ambulance');
   const tabs: [string, string, string][] = [['vehicles', 'Vehicles', 'truck'], ['buildings', 'Buildings', 'building'], ['hospitals', 'Hospitals', 'hospital'], ['manage', 'Manage', 'settings']];
   return (
     <div className="page wide">
       <div className="row between"><div><h1>Shop</h1><p className="sub">Spend credits on vehicles, buildings and hospitals. Every purchase is checked with you first.</p></div><div className="pill credits"><Icon n="coins" size={15} /> {n(g.credits)}</div></div>
       <div className="tabs2">{tabs.map(([k, l, i]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => { window.location.hash = '#/shop/' + k; }}><Icon n={i} size={14} /> {l}</button>)}</div>
-      {tab === 'vehicles' ? <Vehicles g={g} /> : tab === 'buildings' ? <Buildings g={g} /> : tab === 'hospitals' ? <Hospitals g={g} /> : <Manage g={g} />}
+      {(tab === 'vehicles' || tab === 'buildings') && <div className="seg" role="tablist" aria-label="Service" style={{ marginBottom: 12 }}>{SVC.order.map((k) => <button key={k} role="tab" aria-selected={sv === k} className={sv === k ? 'on' : ''} onClick={() => setSv(k)}>{(SVC.services as any)[k].name}</button>)}</div>}
+      {tab === 'vehicles' ? <Vehicles key={sv} g={g} sv={sv} /> : tab === 'buildings' ? <Buildings g={g} sv={sv} /> : tab === 'hospitals' ? <Hospitals g={g} /> : <Manage g={g} />}
     </div>
   );
 }

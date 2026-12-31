@@ -3,6 +3,8 @@ import { act, simNow, useTicker, mmss } from '../store';
 import { ResizeTable, ColumnPicker, useCols } from '../ResizeTable';
 import { canDrag, statusClass, statusText, statusLabel, openIncident } from '../ui';
 import { StatusModal } from '../StatusModal';
+import CAT from '../shared/catalog.json';
+import SVC from '../shared/services.json';
 
 const COLS = [
   { key: 'callsign', label: 'Callsign', width: 90 }, { key: 'type', label: 'Type', width: 230, min: 90 }, { key: 'station', label: 'Station', width: 220 },
@@ -15,6 +17,7 @@ const RANK: Record<string, number> = {
   'TO POST': 8, 'AT POST': 9, 'MEAL BREAK': 9.5, 'END OF SHIFT': 10, 'OOS AVAILABLE': 11, 'OOS UNAVAILABLE': 12,
 };
 const TYPE = { DCA: 'Double crewed ambulance (DCA)', SRV: 'Single response vehicle (SRV)', OTL: 'Operational team leader (OTL)' } as any;
+(CAT.vehicles as any[]).filter((x) => x.service === 'fire').forEach((x) => { TYPE[x.code] = `${x.name} (${x.code})`; });
 const STATUSES = ['AVAILABLE', 'TO POST', 'AT POST', 'ALLOCATED', 'MOBILE', 'AT SCENE', 'TRANSPORTING', 'AT HOSPITAL', 'HANDOVER', 'CLEAR', 'MEAL BREAK', 'OOS AVAILABLE', 'OOS UNAVAILABLE', 'END OF SHIFT', 'CREW EMERGENCY'];
 
 const etaText = (r: any, now: number) => r.status === 'ALLOCATED' ? 'Turning out…' : ['AT SCENE', 'AT HOSPITAL', 'HANDOVER'].includes(r.status) && r.dwellUntil > now ? `Time remaining ${mmss((r.dwellUntil - now) / 1000)}` : r.etaAt > 0 && ['MOBILE', 'TRANSPORTING', 'TO POST'].includes(r.status) ? `ETA ${mmss((r.etaAt - now) / 1000)}` : '';
@@ -42,15 +45,16 @@ export default function Resources({ g }: { g: any }) {
         </select>
         <ColumnPicker id="resources" cols={COLS} />
       </div>
-      <div className="group">
-        <h3><span><i className="sd resource" /> Ambulance</span><span className="count">{rows.length}</span></h3>
+      {SVC.order.map((sv) => { const svRows = rows.filter((r: any) => (r.service || 'ambulance') === sv); if (sv !== 'ambulance' && !svRows.length) return null; return (
+      <div className="group" key={sv}>
+        <h3><span><i className="sd resource" /> {(SVC.services as any)[sv].name}</span><span className="count">{svRows.length}</span></h3>
         <ResizeTable id="resources" cols={COLS}>
           <tbody>
-            {rows.map((r: any, i: number) => {
-              const header = rv.group !== 'none' && (i === 0 || gk(rows[i - 1]) !== gk(r));
+            {svRows.map((r: any, i: number) => {
+              const header = rv.group !== 'none' && (i === 0 || gk(svRows[i - 1]) !== gk(r));
               const inc = g.incidents.find((i: any) => i.id === r.incidentId);
               return (<>
-                {header && <tr key={'g' + gk(r)} className="grp-row"><td colSpan={visible.length || 1}><b>{gk(r)}</b> <span className="muted small">{rows.filter((x: any) => gk(x) === gk(r)).length}</span></td></tr>}
+                {header && <tr key={'g' + gk(r)} className="grp-row"><td colSpan={visible.length || 1}><b>{gk(r)}</b> <span className="muted small">{svRows.filter((x: any) => gk(x) === gk(r)).length}</span></td></tr>}
                 <tr key={r.callsign} className={statusClass(r, inc) + (canDrag(r.status) ? ' dragrow' : '')} style={inc && r.status === 'ALLOCATED' ? ({ '--pc': `var(--c${inc.category})` } as any) : undefined} onDoubleClick={() => { if (r.incidentId) openIncident(r.incidentId); }} draggable={canDrag(r.status)} title={canDrag(r.status) ? 'Drag onto an incident to allocate · right-click to change status' : 'Right-click to change status'} onContextMenu={(e) => { e.preventDefault(); setMenu(r.callsign); }}
                     onDragStart={(e) => { e.dataTransfer.setData('text/plain', 'dispatchx-res:' + r.callsign); e.dataTransfer.effectAllowed = 'move'; }}>
                   {v('callsign') && <td className="mono" title={r.callsign}>{r.callsign}</td>}
@@ -66,6 +70,7 @@ export default function Resources({ g }: { g: any }) {
           </tbody>
         </ResizeTable>
       </div>
+      ); })}
       {menu && <StatusModal g={g} callsign={menu} onClose={() => setMenu(null)} />}
     </div>
   );

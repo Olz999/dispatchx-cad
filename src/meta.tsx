@@ -8,11 +8,21 @@ export const VEH: Record<string, Meta> = {
   CCSRV: { icon: 'pulse', tone: 'red', role: 'Critical care' }, IRU: { icon: 'flame', tone: 'orange', role: 'Specialist' },
   ATV: { icon: 'mountain', tone: 'orange', role: 'Specialist' }, MCU: { icon: 'users', tone: 'purple', role: 'Major incident' },
   ACU: { icon: 'radio', tone: 'purple', role: 'Major incident' }, WV: { icon: 'heart', tone: 'pink', role: 'Welfare' },
+  // Fire
+  'W-PUMP': { icon: 'truck', tone: 'red', role: 'Pump' }, 'R-PUMP': { icon: 'truck', tone: 'orange', role: 'Pump' },
+  FO: { icon: 'car', tone: 'red', role: 'Officer' }, FCU: { icon: 'radio', tone: 'purple', role: 'Officer' },
+  WFU: { icon: 'flame', tone: 'green', role: 'Specialist' }, ALP: { icon: 'up', tone: 'sky', role: 'Specialist' }, WRU: { icon: 'droplet', tone: 'sky', role: 'Specialist' },
+  HRU: { icon: 'wrench', tone: 'slate', role: 'Specialist' }, RRU: { icon: 'mountain', tone: 'indigo', role: 'Specialist' }, HAZMAT: { icon: 'warn', tone: 'amber', role: 'Specialist' },
+  WC: { icon: 'droplet', tone: 'teal', role: 'Support' }, WU: { icon: 'heart', tone: 'pink', role: 'Support' }, BFU: { icon: 'flame', tone: 'amber', role: 'Support' },
 };
 export const BLD: Record<string, Meta> = {
   ACRP: { icon: 'cross', tone: 'teal' }, STANDARD: { icon: 'cross', tone: 'blue' }, MRC: { icon: 'cross', tone: 'indigo' },
   HART: { icon: 'flame', tone: 'orange' }, LOGISTICS: { icon: 'box', tone: 'purple' }, EOC: { icon: 'radio', tone: 'red' }, HEMS: { icon: 'plane', tone: 'sky' },
+  'ON-CALL FS': { icon: 'flame', tone: 'orange' }, FIRE: { icon: 'flame', tone: 'red' }, COMMAND: { icon: 'star', tone: 'red' }, WATER: { icon: 'droplet', tone: 'sky' },
+  TECH: { icon: 'wrench', tone: 'indigo' }, FLG: { icon: 'box', tone: 'purple' }, FCR: { icon: 'radio', tone: 'red' },
 };
+/** Which service something belongs to. Anything saved before Phase 7 is ambulance. */
+export const svcOf = (x: any): string => x?.service || 'ambulance';
 export const UPG: Record<string, Meta> = {
   parking: { icon: 'parking', tone: 'slate' }, wash: { icon: 'droplet', tone: 'sky' }, fuel: { icon: 'fuel', tone: 'amber' }, workshop: { icon: 'wrench', tone: 'slate' },
 };
@@ -46,7 +56,7 @@ export const goMap = (act: any, id: string, lat: number, lng: number) => { act({
 /** The icons a player can choose from for buildings. */
 export const ICON_LIBRARY = ['cross', 'building', 'warehouse', 'truck', 'car', 'siren', 'hospital', 'pulse', 'heart', 'shield', 'star', 'flame', 'plane', 'box', 'radio', 'users', 'wrench', 'mountain', 'pin', 'parking', 'fuel', 'droplet', 'brain', 'baby'];
 /** Building types a default icon can be set for. 'HOSPITAL' covers every hospital. */
-export const BUILDING_TYPES: [string, string][] = [['STANDARD', 'Ambulance Station'], ['ACRP', 'Ambulance Community Response Post'], ['MRC', 'Make Ready Centre'], ['HART', 'HART Base'], ['LOGISTICS', 'Logistics Hub'], ['EOC', 'Emergency Operations Centre'], ['HEMS', 'HEMS Base'], ['HOSPITAL', 'Hospital']];
+export const BUILDING_TYPES: [string, string][] = [['STANDARD', 'Ambulance Station'], ['ON-CALL FS', 'On-Call Fire Station'], ['FIRE', 'Fire Station'], ['COMMAND', 'Command Fire Station'], ['WATER', 'Water Rescue Station'], ['TECH', 'Technical Rescue Station'], ['FLG', 'Fire Logistics Hub'], ['FCR', 'Fire Control Room'], ['ACRP', 'Ambulance Community Response Post'], ['MRC', 'Make Ready Centre'], ['HART', 'HART Base'], ['LOGISTICS', 'Logistics Hub'], ['EOC', 'Emergency Operations Centre'], ['HEMS', 'HEMS Base'], ['HOSPITAL', 'Hospital']];
 /** The icon the player chose for one building: its own choice first, then the choice for its type. Empty means the standard icon. */
 export const chosenIcon = (g: any, b: any, hospital = false): string =>
   g?.settings?.buildingIcons?.[hospital ? 'h:' + (b.id ?? b.name) : b.id] || g?.settings?.buildingTypeIcons?.[hospital ? 'HOSPITAL' : b.code || 'STANDARD'] || '';

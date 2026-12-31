@@ -9,8 +9,8 @@ const MAX = 200;                // about 10 minutes at one sample every 3 second
 export function sample() {
   const g: any = getState(); if (!g || !g.resources) return;
   const open = g.incidents.filter((i: any) => i.status !== 'CLEARED');
-  const free = g.resources.filter((r: any) => ['AVAILABLE', 'CLEAR', 'AT POST', 'TO POST'].includes(r.status)).length;
-  const busy = g.resources.filter((r: any) => ['ALLOCATED', 'MOBILE', 'AT SCENE', 'TRANSPORTING', 'AT HOSPITAL', 'HANDOVER'].includes(r.status)).length;
+  const free = g.resources.filter((r: any) => (r.service || 'ambulance') === 'ambulance').filter((r: any) => ['AVAILABLE', 'CLEAR', 'AT POST', 'TO POST'].includes(r.status)).length;
+  const busy = g.resources.filter((r: any) => (r.service || 'ambulance') === 'ambulance').filter((r: any) => ['ALLOCATED', 'MOBILE', 'AT SCENE', 'TRANSPORTING', 'AT HOSPITAL', 'HANDOVER'].includes(r.status)).length;
   buf.push({ t: simNow(g), open: open.length, waiting: open.filter((i: any) => i.status === 'UNALLOCATED').length, avail: free, busy, ringing: g.calls.queue.filter((c: any) => c.state === 'ringing').length });
   if (buf.length > MAX) buf.shift();
 }

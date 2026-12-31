@@ -90,17 +90,18 @@ export default function Dashboard({ g }: { g: any }) {
 
   // ---- the numbers ----
   const now = simNow(g), hist = history();
-  const count = (s: string) => g.resources.filter((r: any) => r.status === s).length;
+  const amb = g.resources.filter((r: any) => (r.service || 'ambulance') === 'ambulance');   // fire has its own numbers from Stage 3
+  const count = (s: string) => amb.filter((r: any) => r.status === s).length;
   const open = g.incidents.filter((i: any) => i.status !== 'CLEARED');
   const waiting = open.filter((i: any) => i.status === 'UNALLOCATED');
   const free = ['AT POST', 'TO POST', 'CLEAR', 'AVAILABLE'].reduce((n, x) => n + count(x), 0);
   const busyN = ['ALLOCATED', 'MOBILE', 'AT SCENE', 'TRANSPORTING', 'AT HOSPITAL', 'HANDOVER'].reduce((n, x) => n + count(x), 0);
-  const out = g.resources.length - free - busyN;
+  const out = amb.length - free - busyN;
   const ringing = g.calls.queue.filter((c: any) => c.state === 'ringing').length, active = g.calls.queue.filter((c: any) => c.state === 'active');
   const lastHour = g.incidents.filter((i: any) => now - i.createdAt < 3600000).length;
   const st = g.stats, judged = st.targetsMet + st.targetsMissed, pct = judged ? Math.round((st.targetsMet / judged) * 100) : 0;
   const avgResp = st.respCount ? Math.round(st.respTotal / st.respCount) : 0;
-  const fleet = FLEET.map(([label, colour, sts]) => ({ label, colour, n: g.resources.filter((r: any) => sts.includes(r.status)).length })).filter((x) => x.n);
+  const fleet = FLEET.map(([label, colour, sts]) => ({ label, colour, n: amb.filter((r: any) => sts.includes(r.status)).length })).filter((x) => x.n);
   const hr = Number(new Date(now).toLocaleString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', hour12: false })) % 24;
   const hello = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
   const phase = g.calls.mods?.phase || 'Normal';
@@ -111,16 +112,16 @@ export default function Dashboard({ g }: { g: any }) {
     switch (id) {
       case 'kpis': return <div className="kp">
         {[['Open incidents', open.length, series('open'), '#8b5cf6', false], ['Waiting for a vehicle', waiting.length, series('waiting'), '#ef4444', waiting.length > 0],
-          ['Vehicles available', `${free}/${g.resources.length}`, series('avail'), '#22c55e', false], ['On jobs', busyN, series('busy'), '#f59e0b', false],
+          ['Vehicles available', `${free}/${amb.length}`, series('avail'), '#22c55e', false], ['On jobs', busyN, series('busy'), '#f59e0b', false],
           ['Calls ringing', ringing, series('ringing'), '#38bdf8', false], ['Incidents, last hour', lastHour, [], '#14b8a6', false],
           ['Average response', avgResp ? mmss(avgResp) : 'n/a', [], '#a78bfa', false]].map(([l, v, d, c, w]: any) => <div key={l} className={w ? 'warn' : ''}><span>{l}</span><b>{v}</b><Spark data={d} colour={c} /></div>)}</div>;
       case 'waiting': return waiting.length === 0 ? <div className="dempty"><b>All clear</b>No incident is waiting for a vehicle.</div> : <div className="dlist">
         {[...waiting].sort((a: any, b: any) => a.category - b.category || a.createdAt - b.createdAt).map((i: any) => { const tgt = g.rules?.targets?.[i.category] || 0, el = Math.max(0, (now - i.createdAt) / 1000), p = tgt ? Math.min(1, el / tgt) : 0;
           return <div key={i.id} className="row2" onClick={() => openIncident(i.id)}><span className={'tag cat' + i.category}>{catShort(i.category)}</span><div className="grow"><div className="grow">{i.location}</div>{tgt > 0 && <div className="pbar"><i style={{ width: `${p * 100}%`, background: p > 0.85 ? 'var(--danger)' : p > 0.6 ? '#f59e0b' : 'var(--ok)' }} /></div>}</div><span className="t" style={p >= 1 ? { color: 'var(--danger)' } : undefined}>{mmss(el)}</span></div>; })}</div>;
-      case 'fleet': { const tot = g.resources.length || 1; let off = 0; const R = 15.9;
-        return g.resources.length === 0 ? <p className="dempty">No vehicles.</p> : <div className="donutw"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r={R} fill="none" stroke="var(--line)" strokeWidth="5" />
+      case 'fleet': { const tot = amb.length || 1; let off = 0; const R = 15.9;
+        return amb.length === 0 ? <p className="dempty">No vehicles.</p> : <div className="donutw"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r={R} fill="none" stroke="var(--line)" strokeWidth="5" />
           {fleet.map((x) => { const len = (x.n / tot) * 100; const el = <circle key={x.label} cx="20" cy="20" r={R} fill="none" stroke={x.colour} strokeWidth="5" strokeDasharray={`${Math.max(0, len - 0.6)} ${100 - len + 0.6}`} strokeDashoffset={-off} transform="rotate(-90 20 20)" style={{ transition: 'all .8s' }} />; off += len; return el; })}
-          <text x="20" y="21" textAnchor="middle" fontSize="8" fontWeight="800" fill="currentColor">{g.resources.length}</text><text x="20" y="26.5" textAnchor="middle" fontSize="2.8" fill="var(--muted)">VEHICLES</text></svg>
+          <text x="20" y="21" textAnchor="middle" fontSize="8" fontWeight="800" fill="currentColor">{amb.length}</text><text x="20" y="26.5" textAnchor="middle" fontSize="2.8" fill="var(--muted)">VEHICLES</text></svg>
           <div className="legend">{fleet.map((x) => <span key={x.label}><em style={{ background: x.colour }} />{x.label}<b>{x.n}</b></span>)}</div></div>; }
       case 'categories': { const C = [1, 2, 3, 4, 5].map((c) => ({ c, n: open.filter((i: any) => i.category === c).length })), m = Math.max(1, ...C.map((x) => x.n));
         return <div className="dbars">{C.map(({ c, n }) => <div className="catrow" key={c}><b style={{ width: 54 }}>{catShort(c)}</b><div className="bar"><i style={{ width: `${(n / m) * 100}%`, background: `var(--c${c})` }} /></div><span className="mono">{n}</span></div>)}</div>; }

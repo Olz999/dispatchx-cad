@@ -44,6 +44,7 @@ const methods = {
   sspAssign(callsign, postId) {
     const s = this.s, r = s.resources.find((x) => x.callsign === callsign), post = s.stations.find((x) => x.id === postId);
     if (!r) return { ok: false, error: 'Unknown resource.' };
+    if ((r.service || 'ambulance') !== 'ambulance') return { ok: false, error: 'Standby posts are for ambulance resources.' };
     if (!post || !POSTS.has(post.code) || (s.ssp.disabled || []).includes(postId)) return { ok: false, error: 'That is not a standby post. Only Community Response Posts, Ambulance Stations and Make Ready Centres can be used.' };
     if (!ELIGIBLE.has(r.status)) return { ok: false, error: `${callsign} is ${r.status.toLowerCase()} and cannot be given a standby assignment.` };
     if (r.status === 'AT POST' && (r.postId || r.stationId) === postId) return { ok: false, error: `${callsign} is already at ${post.name}.` };

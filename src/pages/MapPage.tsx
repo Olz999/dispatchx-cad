@@ -8,7 +8,7 @@ import { act, TZ } from '../store';
 import { spacesOf } from './Shop';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Icon } from '../ui';
-import { chosenIcon } from '../meta';
+import { chosenIcon, bldMeta } from '../meta';
 import { TYPE_NAME } from '../ui';
 import { StatusModal } from '../StatusModal';
 import { requestAllocate, openIncident, canDrag, BUSY, markerColours, statusText } from '../ui';
@@ -127,7 +127,8 @@ export default function MapPage({ g }: { g: any }) {
     const wantL = new Map<string, { pts: [number, number][]; color: string; dashed: boolean; weight: number; faded: boolean }>();
 
     const AMB = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#fff" d="M1.5 5.5h12.2V16H1.5z"/><path fill="#fff" d="M13.7 8.2h4.3l3.5 3.6V16h-7.8z"/><path fill="#15803d" d="M15.4 9.5h2.2l2 2.2h-4.2z"/><path fill="#15803d" d="M6.2 7h1.9v2h2v1.9h-2v2H6.2v-2h-2V9h2z"/><circle cx="6" cy="17" r="2.5" fill="#fff" stroke="#15803d" stroke-width="1.4"/><circle cx="17.6" cy="17" r="2.5" fill="#fff" stroke="#15803d" stroke-width="1.4"/></svg>';
-    if (on.ambulance) g.stations.forEach((s: any) => wantM.set('st:' + s.id, { lat: s.lat, lng: s.lng, html: `<div class="mk bld stn">${chosenIcon(g, s) ? renderToStaticMarkup(<Icon n={chosenIcon(g, s)} size={20} />) : AMB}</div>`, size: [34, 34], anchor: [17, 17], z: 700 }));
+    if (on.fire) g.stations.filter((s: any) => s.service === 'fire').forEach((s: any) => wantM.set('st:' + s.id, { lat: s.lat, lng: s.lng, html: `<div class="mk bld stn fire">${renderToStaticMarkup(<Icon n={bldMeta(g, s).icon} size={20} />)}</div>`, size: [34, 34], anchor: [17, 17], z: 400 }));
+    if (on.ambulance) g.stations.filter((s: any) => s.service !== 'fire').forEach((s: any) => wantM.set('st:' + s.id, { lat: s.lat, lng: s.lng, html: `<div class="mk bld stn">${chosenIcon(g, s) ? renderToStaticMarkup(<Icon n={chosenIcon(g, s)} size={20} />) : AMB}</div>`, size: [34, 34], anchor: [17, 17], z: 700 }));
     if (on.hospitals) g.hospitals.forEach((h: any, i: number) => wantM.set('h:' + i, { lat: h.lat, lng: h.lng, html: `<div class="mk bld hosp">${chosenIcon(g, h, true) ? renderToStaticMarkup(<Icon n={chosenIcon(g, h, true)} size={20} />) : 'H'}</div>`, size: [34, 34], anchor: [17, 17], z: 700 }));
     if (on.incidents) g.incidents.filter((i: any) => i.status !== 'CLEARED' && i.status !== 'CONVEYING' && i.status !== 'AT HOSPITAL').forEach((i: any) => wantM.set('inc:' + i.id, { lat: i.lat, lng: i.lng, cls: 'pinicon', html: `<div class="pinwrap" data-inc="${i.id}"><div class="mk inc sq" style="background:${CAT[i.category]}"><span class="cb">${catMark(i.category)}</span><span class="ad">${prettyAddr(i.location)}</span></div><i class="pinstem" style="background:${CAT[i.category]}"></i><i class="pindot" style="background:${CAT[i.category]}"></i></div>`, size: [290, 170], anchor: [145, 165], tip: `${i.id} · ${i.status}`, z: 400 }));
     g.resources.forEach((r: any) => {

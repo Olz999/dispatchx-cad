@@ -22,7 +22,7 @@ const methods = {
   },
 
   async c1Allocate(inc, cfg) {
-    const eligible = () => this.s.resources.filter((r) => STATUSES.has(r.status) && cfg.types.includes(r.type) && !r.incidentId && !r.serviceUntil);
+    const eligible = () => this.s.resources.filter((r) => (r.service || 'ambulance') === 'ambulance' && STATUSES.has(r.status) && cfg.types.includes(r.type) && !r.incidentId && !r.serviceUntil);
     for (const miles of cfg.radii) {
       const cands = eligible().filter((r) => hav(r.lat, r.lng, inc.lat, inc.lng) <= miles * MILE);
       if (!cands.length) continue;
