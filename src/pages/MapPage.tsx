@@ -8,7 +8,7 @@ import { act, TZ } from '../store';
 import { spacesOf } from './Shop';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Icon } from '../ui';
-import { chosenIcon, bldMeta } from '../meta';
+import { chosenIcon, bldMeta, BUILDING_TYPES } from '../meta';
 import { TYPE_NAME } from '../ui';
 import { StatusModal } from '../StatusModal';
 import { requestAllocate, openIncident, canDrag, BUSY, markerColours, statusText } from '../ui';
@@ -32,8 +32,9 @@ function describe(g: any, k: string): { tip: string; pop: string; off: number } 
     const s = g.stations.find((x: any) => x.id === k.slice(3)); if (!s) return { tip: '', pop: '', off: 18 };
     const n = g.resources.filter((r: any) => r.stationId === s.id).length, cap = spacesOf(s), up = s.upgrades || {};
     const chips = [up.wash && 'Wash Bay', up.fuel && 'Fuel Bunker', up.workshop && 'Workshop', up.parking && `Additional Vehicle Parking ×${up.parking}`].filter(Boolean) as string[];
-    return { off: 20, tip: T(s.name, `Ambulance Station · ${n}/${cap} vehicles`),
-      pop: `<div class="ph"><span class="pi green"></span><h4>${esc(s.name)}</h4></div>${row('Type', 'Ambulance Station')}${row('Service', 'Ambulance')}${row('Address', esc(s.address || 'Not available yet'))}${row('Vehicles', `<em class="cap${n >= cap ? ' full' : ''}">${n}/${cap}</em>`)}${chips.length ? `<div class="pu"><small>Upgrades</small><div>${chips.map((c) => `<i>${esc(c)}</i>`).join('')}</div></div>` : ''}<button class="pbtn" data-pa="${k}">Manage Building</button>` };
+    const fireSt = s.service === 'fire', bName = (BUILDING_TYPES.find((x) => x[0] === (s.code || 'STANDARD')) || [0, fireSt ? 'Fire Station' : 'Ambulance Station'])[1];
+    return { off: 20, tip: T(s.name, `${bName} · ${n}/${cap} vehicles`),
+      pop: `<div class="ph"><span class="pi ${fireSt ? 'red' : 'green'}"></span><h4>${esc(s.name)}</h4></div>${row('Type', bName)}${row('Service', fireSt ? 'Fire' : 'Ambulance')}${row('Address', esc(s.address || 'Not available yet'))}${row('Vehicles', `<em class="cap${n >= cap ? ' full' : ''}">${n}/${cap}</em>`)}${chips.length ? `<div class="pu"><small>Upgrades</small><div>${chips.map((c) => `<i>${esc(c)}</i>`).join('')}</div></div>` : ''}<button class="pbtn" data-pa="${k}">Manage Building</button>` };
   }
   if (k.startsWith('h:')) {
     const h = g.hospitals[+k.slice(2)]; if (!h) return { tip: '', pop: '', off: 18 };
@@ -137,7 +138,7 @@ export default function MapPage({ g }: { g: any }) {
       const cls = `mk res sq${r.status === 'CLEAR' || r.status === 'AVAILABLE' ? ' clearpulse' : ''}${r.status === 'ALLOCATED' ? ' allocring' : ''}${r.status === 'CREW EMERGENCY' ? ' crewpulse' : ''}${canDrag(r.status) ? ' grab' : ''}`;
       if (on.resources) wantM.set('res:' + r.callsign, { lat: r.lat, lng: r.lng, html: `<div class="${cls}" data-cs="${r.callsign}" data-drag="${canDrag(r.status) ? 1 : 0}" style="background:${bg};color:${fg};--pc:${bg}">${r.callsign} (${r.type})</div>`, size: [Math.max(70, 18 + 7 * (`${r.callsign} (${r.type})`.length)), 24], anchor: [Math.max(70, 18 + 7 * (`${r.callsign} (${r.type})`.length)) / 2, 12], tip: `${r.callsign} · ${statusText(r, g.clock.sim)}` + (r.roadM && ['MOBILE', 'TRANSPORTING', 'TO POST'].includes(r.status) ? ` · ${mi(r.roadM)} mi by road, ${mi(r.crowM)} mi direct` : ''), z: 600 });
       if (on.routes && r.routeLine && r.routeLine.length > 1 && (r.status === 'MOBILE' || r.status === 'TRANSPORTING' || r.status === 'TO POST'))
-        wantL.set('rt:' + r.callsign, { pts: r.routeLine, color: '#16a34a', dashed: false, weight: 4, faded: r.status === 'TO POST' });
+        wantL.set('rt:' + r.callsign, { pts: r.routeLine, color: r.service === 'fire' ? '#dc2626' : '#16a34a', dashed: false, weight: 4, faded: r.status === 'TO POST' });
       if (on.crow && r.dest && (r.status === 'MOBILE' || r.status === 'TRANSPORTING' || r.status === 'TO POST'))
         wantL.set('cr:' + r.callsign, { pts: [[r.lat, r.lng], [r.dest.lat, r.dest.lng]], color: '#334155', dashed: true, weight: 4, faded: false });
     });

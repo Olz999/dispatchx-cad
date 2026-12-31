@@ -101,7 +101,8 @@ export default function Dashboard({ g }: { g: any }) {
   const out = amb.length - free - busyN;
   const ringing = g.calls.queue.filter((c: any) => c.state === 'ringing').length, active = g.calls.queue.filter((c: any) => c.state === 'active');
   const lastHour = g.incidents.filter((i: any) => now - i.createdAt < 3600000).length;
-  const st = g.stats, judged = st.targetsMet + st.targetsMissed, pct = judged ? Math.round((st.targetsMet / judged) * 100) : 0;
+  const fs = g.stats.fire || { targetsMet: 0, targetsMissed: 0, respTotal: 0, respCount: 0 };
+  const st = sv === 'fire' ? { ...g.stats, ...fs } : g.stats, judged = st.targetsMet + st.targetsMissed, pct = judged ? Math.round((st.targetsMet / judged) * 100) : 0;
   const avgResp = st.respCount ? Math.round(st.respTotal / st.respCount) : 0;
   const fleet = FLEET.map(([label, colour, sts]) => ({ label, colour, n: amb.filter((r: any) => sts.includes(r.status)).length })).filter((x) => x.n);
   const hr = Number(new Date(now).toLocaleString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', hour12: false })) % 24;

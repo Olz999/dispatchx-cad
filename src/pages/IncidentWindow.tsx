@@ -33,13 +33,13 @@ const ageGroup = (a?: number) => a == null ? '' : a < 1 ? 'Infant' : a < 16 ? 'C
 
 function Details({ inc }: any) {
   const ad = splitAddress(inc.location);
-  const d = inc.details || {};
+  const d = inc.details || {}, fire = inc.service === 'fire';
   const [tr, setTr] = useState(false);
   return (
     <div className="iw-grid3">
       <Card icon="info2" title="Incident">
         <Row k="Status" v={inc.status} /><Row k="Created" v={new Date(inc.createdAt).toLocaleString('en-GB', { timeZone: TZ(), weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' })} />
-        <Row k="When It Happened" v={d.when || "Just now"} /><Row k="People Involved" v={d.people ?? (inc.patient ? 1 : '')} /><Row k="Patients" v={d.patients ?? (inc.patient ? 1 : '')} /><Row k="Age Group" v={d.ageGroup || ageGroup(inc.patient?.age)} />
+        <Row k="When It Happened" v={d.when || "Just now"} />{fire ? <><Row k="Persons Reported" v={inc.personsReported ? 'Yes' : 'No'} /><Row k="Linked Incident" v={inc.linkedId || ''} /></> : <><Row k="People Involved" v={d.people ?? (inc.patient ? 1 : '')} /><Row k="Patients" v={d.patients ?? (inc.patient ? 1 : '')} /><Row k="Age Group" v={d.ageGroup || ageGroup(inc.patient?.age)} /></>}
       </Card>
       <Card icon="pin" title="Location">
         <Row k="Building" v="" /><Row k="Street" v={ad.street} /><Row k="Town/City" v={ad.town} /><Row k="Postcode" v={ad.postcode} /><Row k="Landmark" v="" /><Row k="Access Info" v="" />
@@ -48,7 +48,7 @@ function Details({ inc }: any) {
         <Row k="Name" v={d.callerName || ""} /><Row k="Telephone" v={inc.callerNumber} /><Row k="Caller Type" v={d.callerType || ""} />
       </Card>
       <Card icon="doc" title="Incident Information" className="span1">
-        <Row k="Call Type" v={d.callType || inc.complaint} /><Row k="Description" v={d.description || inc.complaint} /><Row k="Patient" v={inc.patient ? `${inc.patient.name}, ${inc.patient.age}` : ''} /><Row k="Hazards/Risks" v={d.hazards || ""} /><Row k="Triage" v={d.disposition ? `${d.disposition.code} · ${d.disposition.label}` : ""} /><Row k="Modifiers" v={(d.flags || []).join(', ')} />
+        <Row k="Call Type" v={d.callType || inc.complaint} /><Row k="Description" v={d.description || inc.complaint} />{!fire && <Row k="Patient" v={inc.patient ? `${inc.patient.name}, ${inc.patient.age}` : ''} />}<Row k="Hazards/Risks" v={d.hazards || ""} /><Row k="Triage" v={d.disposition ? `${d.disposition.code} · ${d.disposition.label}` : ""} /><Row k="Modifiers" v={(d.flags || []).join(', ')} />
         <div className="kv"><span>Call Transcript</span><button className="btn small" disabled={!d.transcript} onClick={() => setTr(true)}>View Transcript</button></div>
         {tr && d.transcript && <Modal title="Call Transcript" icon="phone" wide onClose={() => setTr(false)} footer={<button className="btn" onClick={() => setTr(false)}>Close</button>}><div className="ecas-msgs" style={{ maxHeight: 420, overflow: "auto" }}>{d.transcript.map((m: any, i: number) => <div key={i} className={`msg ${m.who}`}><span>{m.text}</span></div>)}</div></Modal>}
       </Card>

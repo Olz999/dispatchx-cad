@@ -18,6 +18,7 @@ const methods = {
   fireType(id) { return BYID[id] || null; },
   /** A triage group or a fire incident type, by id. */
   groupSpec(id) { return require('./triage').group(id) || BYID[id] || null; },
+  fireStats() { return (this.s.stats.fire ||= { targetsMet: 0, targetsMissed: 0, respTotal: 0, respCount: 0 }); },
   fireOwned() { return this.stationsOfService('fire', { callers: true }).length > 0; },
 
   /** Which vehicles fill which parts of the full attendance. `pool` is the list of vehicles to count. Specific types first, then pumps. */
@@ -128,11 +129,11 @@ const methods = {
     this.tl(inc, `Resource ${res.callsign} arrived at scene`);
     if (!inc.firstArrivalAt) {
       inc.firstArrivalAt = sim; inc.responseSec = Math.round((sim - inc.createdAt) / 1000); inc.lastWork = sim;
-      this.s.stats.respTotal = (this.s.stats.respTotal || 0) + inc.responseSec; this.s.stats.respCount = (this.s.stats.respCount || 0) + 1;
+      const fs = this.fireStats(); fs.respTotal += inc.responseSec; fs.respCount++;   // fire keeps its own response figures, so the ambulance ones stay as they were
       inc.targetMet = inc.responseSec <= R.targets[inc.category];
       const mm = Math.floor(inc.responseSec / 60), ss = String(inc.responseSec % 60).padStart(2, '0');
-      if (inc.targetMet) { const b = R.creditsPerTarget[inc.category] || 0; this.earn(b); this.s.stats.targetsMet++; const t = `${res.callsign} on scene at ${inc.id} in ${mm}:${ss}. Target met, +${b} credits.`; this.log('good', t); this.alert('targetMet', { text: t, incidentId: inc.id }); }
-      else { this.s.stats.targetsMissed++; const t = `${res.callsign} on scene at ${inc.id} in ${mm}:${ss}. Target missed.`; this.log('bad', t); this.alert('onScene', { text: t, incidentId: inc.id }); }
+      if (inc.targetMet) { const b = R.creditsPerTarget[inc.category] || 0; this.earn(b); this.fireStats().targetsMet++; const t = `${res.callsign} on scene at ${inc.id} in ${mm}:${ss}. Target met, +${b} credits.`; this.log('good', t); this.alert('targetMet', { text: t, incidentId: inc.id }); }
+      else { this.fireStats().targetsMissed++; const t = `${res.callsign} on scene at ${inc.id} in ${mm}:${ss}. Target missed.`; this.log('bad', t); this.alert('onScene', { text: t, incidentId: inc.id }); }
     }
   },
   /** Each second: work on scene goes faster the nearer the attendance is to full, and finishes only once essential vehicles have arrived. */

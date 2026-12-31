@@ -1050,7 +1050,9 @@ class Engine {
         const c = s.calls.queue.find((x) => x.id === a.id); if (!c || !c.truth || c.busy) return { ok: false, error: 'This call cannot be completed.' };
         if (c.truth.service === 'fire') {
           if (!c.incidentId) return { ok: false, error: 'Ask for the address and what has happened first.' };
-          await this.fireSync(c); this.callEnded(c, 'Incident created', c.incidentId);
+          await this.fireSync(c);
+          const fi = s.incidents.find((i) => i.id === c.incidentId); if (fi && fi.details) { fi.details.transcript = c.transcript; fi.details.handledSec = Math.round((Date.now() - (c.answeredAt || Date.now())) / 1000); }
+          this.callEnded(c, 'Incident created', c.incidentId);
           s.calls.queue = s.calls.queue.filter((x) => x.id !== a.id);
           return { ok: true, incidentId: c.incidentId };
         }
