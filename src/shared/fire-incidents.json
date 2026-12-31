@@ -82,7 +82,13 @@
      "Smoke in Stairwell",
      0.2
     ]
-   ]
+   ],
+   "link": {
+    "category": 2,
+    "complaint": "Fire: persons reported, possible smoke inhalation or burns",
+    "required": 2,
+    "people": 2
+   }
   },
   {
    "id": "high-rise",
@@ -181,7 +187,13 @@
      "Electric Vehicle",
      0.15
     ]
-   ]
+   ],
+   "link": {
+    "category": 2,
+    "complaint": "Road traffic collision: person trapped",
+    "required": 2,
+    "people": 2
+   }
   },
   {
    "id": "water-person",
@@ -223,7 +235,13 @@
      "WATER"
     ]
    },
-   "persons": true
+   "persons": true,
+   "link": {
+    "category": 1,
+    "complaint": "Person in water",
+    "required": 1,
+    "people": 1
+   }
   },
   {
    "id": "collapse",
@@ -271,7 +289,13 @@
      "Gas Leak",
      0.3
     ]
-   ]
+   ],
+   "link": {
+    "category": 1,
+    "complaint": "Building collapse: people possibly trapped",
+    "required": 2,
+    "people": 3
+   }
   },
   {
    "id": "building-fire",

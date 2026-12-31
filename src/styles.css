@@ -657,3 +657,6 @@ body.colresizing{cursor:col-resize;user-select:none}
 @media (max-width:1560px){.topbar .svcsw button{padding:0 10px}}
 .row .search.rs{width:auto;flex:1 1 160px;min-width:120px}
 .row .svcsw button{padding:9px 14px;font-size:13px}
+
+.tag.linked{margin-left:4px;background:#7c3aed;color:#fff}
+.chip.linkchip{background:#7c3aed;color:#fff;border:0;cursor:pointer;font-family:inherit;font-size:11px;letter-spacing:.04em}.chip.linkchip b{font-size:12px}.chip.linkchip:hover{filter:brightness(1.1)}

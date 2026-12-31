@@ -467,24 +467,25 @@ class Engine {
     return inc;
   }
 
-  createIncident({ category, addr, complaint, patient, callerNumber, details = null, service = 'ambulance' }) {
+  createIncident({ category, addr, complaint, patient, callerNumber, details = null, service = 'ambulance', linkedTo = null }) {
     const s = this.s, d = new Date(s.clock.sim);
     const code = `${String(d.getDate()).padStart(2, '0')}${String(d.getMonth() + 1).padStart(2, '0')}${d.getFullYear()}`;
     const inc = {
       id: `${code}(${String(s.seq.incident++).padStart(4, '0')})`, category, location: addr.text, lat: addr.lat, lng: addr.lng,
       service, services: [service.toUpperCase()], status: 'UNALLOCATED', createdAt: s.clock.sim, complaint, patient, callerNumber,
       firstArrivalAt: 0, responseSec: 0, targetMet: null, outcome: null, conveyingBy: null, hospital: null, closedAt: 0,
-      callTaker: s.operator?.id ? `Operator ${s.operator.id}` : 'Operator', timeline: [], details, callAt: s.clock.sim,
+      callTaker: s.operator?.id ? `Operator ${s.operator.id}` : 'Operator', timeline: [], details, callAt: s.clock.sim, linkedId: linkedTo,
       detAt: category > 1 && category < 5 && Math.random() < 0.07 ? s.clock.sim + s.rules.targets[category] * 1000 * rnd(0.3, 0.9) : 0,
       cbAt: category < 6 && Math.random() < 0.4 ? s.clock.sim + s.rules.targets[category] * 1000 * rnd(0.5, 1.1) : 0,
     };
     inc.required = this.requiredResources(inc);
     inc.need = HOSP.needOf(inc);
     this.tl(inc, `Incident ${inc.id} created as ${TRI.CAT_NAME[category]}`);
-    const dup = s.incidents.find((o) => o.status !== 'CLEARED' && hav(o.lat, o.lng, inc.lat, inc.lng) < 120 && s.clock.sim - o.createdAt < 60 * MIN);
+    // A duplicate means the same service was called twice. A fire and an ambulance at one address are different jobs.
+    const dup = linkedTo ? null : s.incidents.find((o) => o.status !== 'CLEARED' && (o.service || 'ambulance') === service && hav(o.lat, o.lng, inc.lat, inc.lng) < 120 && s.clock.sim - o.createdAt < 60 * MIN);
     s.incidents.push(inc);
     if (dup) { this.tl(inc, `Possible duplicate of ${dup.id}`); this.tl(dup, `Possible duplicate: ${inc.id}`); inc.details = inc.details || {}; inc.details.duplicateOf = dup.id; this.alert('duplicate', { text: `Possible duplicate: ${inc.id} and ${dup.id}.`, incidentId: inc.id, incidentIds: [inc.id, dup.id] }); }
-    this.earn(s.rules.creditsPerCall); s.stats.callsHandled++;
+    if (!linkedTo) { this.earn(s.rules.creditsPerCall); s.stats.callsHandled++; }   // a linked incident came in on the same call
     if (category === 6) {
       // Category 5: an alternative community pathway. No ambulance is sent, so the incident is recorded and closed straight away.
       const path = details?.disposition?.pathway || 'Referred to an alternative community pathway.';

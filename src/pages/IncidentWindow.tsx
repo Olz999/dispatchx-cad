@@ -2,7 +2,7 @@ import { CAT_COLOURS, catName, catShort } from '../themes';
 import { useEffect, useState } from 'react';
 import { act, simNow, useTicker, mmss, hhmmss, fmtClock, TZ, getState } from '../store';
 import { TransportPanel } from '../TransportFlow';
-import { Icon, requestAllocate, requestStandDown, statusLabel, statusText, TYPE_NAME, canDrag, Modal, toast } from '../ui';
+import { Icon, openIncident, requestAllocate, requestStandDown, statusLabel, statusText, TYPE_NAME, canDrag, Modal, toast } from '../ui';
 
 const CATC = CAT_COLOURS;
 const REQUIRED: any = { 1: 2, 2: 1, 3: 1, 4: 1, 5: 1, 6: 0 };
@@ -209,7 +209,7 @@ export default function IncidentWindow({ g, id }: { g: any; id: string }) {
           <div><small>CALL TYPE</small><b>{inc.complaint || '—'}</b></div>
           <div className="iw-addr"><small>INCIDENT ADDRESS</small><b>{[hAd.street, hAd.town, hAd.postcode].filter(Boolean).join(', ') || '—'}</b></div>
           <div><small>REQUIRED RESOURCES</small><b>{hNeed} {inc.service === 'fire' ? 'appliance' : 'ambulance'}{hNeed === 1 ? '' : 's'} <span className={'iw-alloc' + (hAssigned >= hNeed ? ' ok' : '')}>· {hAssigned} allocated</span></b></div>
-          <div className="chips"><span className="chip">STATUS <b>{inc.status}</b></span><span className="chip cat" style={{ background: CATC[inc.category] }}>{inc.service === 'fire' ? 'GRADE' : 'CATEGORY'} <b>{catShort(inc.category).replace('CAT ', '')}</b></span><span className="chip">SERVICE <b>{inc.service === 'fire' ? 'FIRE' : 'AMBULANCE'}</b></span></div>
+          <div className="chips"><span className="chip">STATUS <b>{inc.status}</b></span><span className="chip cat" style={{ background: CATC[inc.category] }}>{inc.service === 'fire' ? 'GRADE' : 'CATEGORY'} <b>{catShort(inc.category).replace('CAT ', '')}</b></span>{inc.linkedId && <button className="chip linkchip" title={`Open the linked incident ${inc.linkedId}`} onClick={() => openIncident(inc.linkedId)}>LINKED <b>{inc.linkedId}</b></button>}<span className="chip">SERVICE <b>{inc.service === 'fire' ? 'FIRE' : 'AMBULANCE'}</b></span></div>
         </div>
         <div className="iw-actions">
           <button className="mapbtn" onClick={viewOnMap}><Icon n="pin" size={18} />VIEW ON MAP</button>

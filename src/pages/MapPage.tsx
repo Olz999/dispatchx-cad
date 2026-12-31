@@ -42,7 +42,7 @@ function describe(g: any, k: string): { tip: string; pop: string; off: number } 
   if (k.startsWith('inc:')) {
     const i = g.incidents.find((x: any) => x.id === k.slice(4)); if (!i) return { tip: '', pop: '', off: 14 };
     return { off: 10, tip: T(i.id, `${i.complaint || 'Incident'} · ${i.status}`),
-      pop: `<div class="ph"><h4 class="mono">${esc(i.id)}</h4><span class="pstat">${esc(i.status)}</span></div><div class="pt">${esc(i.complaint || 'Incident')}</div><div class="pa">${esc(prettyAddr(i.location))}</div><div class="pc"><i style="background:${CAT[i.category]}"></i>${i.service === 'fire' ? 'Fire' : 'Ambulance'} — ${esc(catName(i.category))}</div><div class="pm">Created: ${when(i.createdAt)}</div><button class="pbtn blue" data-pa="${k}">VIEW FULL DETAILS</button>` };
+      pop: `<div class="ph"><h4 class="mono">${esc(i.id)}</h4><span class="pstat">${esc(i.status)}</span></div><div class="pt">${esc(i.complaint || 'Incident')}</div><div class="pa">${esc(prettyAddr(i.location))}</div><div class="pc"><i style="background:${CAT[i.category]}"></i>${i.service === 'fire' ? 'Fire' : 'Ambulance'} — ${esc(catName(i.category))}</div>${i.linkedId ? `<div class="pm">Linked to ${esc(i.linkedId)}</div>` : ''}<div class="pm">Created: ${when(i.createdAt)}</div><button class="pbtn blue" data-pa="${k}">VIEW FULL DETAILS</button>` };
   }
   if (k.startsWith('res:')) {
     const r = g.resources.find((x: any) => x.callsign === k.slice(4)); if (!r) return { tip: '', pop: '', off: 14 };

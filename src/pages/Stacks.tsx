@@ -39,7 +39,7 @@ function StackTable({ g, stack, rows, now, onSelect, onDropRes }: any) {
                 onDragOver={(e) => { if (i.status !== 'CLEARED' && e.dataTransfer.types.includes('text/plain')) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; setOver(i.id); } }}
                 onDragLeave={() => setOver((o: string) => (o === i.id ? '' : o))}
                 onDrop={(e) => { e.preventDefault(); setOver(''); const cs = readDrop(e); if (cs) onDropRes(cs, i.id); }}>
-                {v('incident') && <td className="mono" title={i.id}>{i.id}</td>}
+                {v('incident') && <td className="mono" title={i.id}>{i.id}{i.linkedId && <div><span className="tag linked" style={{ marginLeft: 0 }} title={`Linked to ${i.linkedId}`}>Linked</span></div>}</td>}
                 {v('category') && <td title={`${catName(i.category)}${i.personsReported ? ', persons reported' : ''}`}><span className="tag">{catName(i.category)}</span>{i.personsReported && <span className="tag" style={{ marginLeft: 4 }} title="Persons reported">PERSONS</span>}</td>}
                 {v('ctype') && <td title={ctype}>{ctype}</td>}
                 {v('location') && <td title={i.location}>{i.location}</td>}

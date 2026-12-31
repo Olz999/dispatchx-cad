@@ -80,7 +80,33 @@ const methods = {
     this.earn(s.rules.creditsPerCall); s.stats.callsHandled++;
     this.log('info', `Incident ${inc.id} created: Fire, ${g.name}, ${t.label}, ${addr.text}.`);
     this.alert('call', { title: 'NEW FIRE CALL', incidentId: inc.id });
+    if (t.link) this.createLinkedAmbulance(inc, t);
     return inc;
+  },
+  /** A fire job with people hurt or trapped also creates an ambulance incident at the same address. Each has its own stack,
+   *  target and credits. The two are marked as linked. Needs an ambulance station that covers the area. */
+  createLinkedAmbulance(fireInc, t) {
+    const L = t.link, hasAmb = this.s.stations.some((x) => (x.service || 'ambulance') === 'ambulance');
+    if (!hasAmb) { this.tl(fireInc, 'No ambulance cover, so no linked ambulance incident was created'); return null; }
+    const amb = this.createIncident({
+      category: L.category, addr: { lat: fireInc.lat, lng: fireInc.lng, text: fireInc.location }, complaint: L.complaint,
+      patient: { name: 'Unknown', age: 0 }, callerNumber: fireInc.callerNumber, linkedTo: fireInc.id,
+      details: { callType: L.complaint, nocCode: '', nocDesc: '', flags: ['Linked to Fire'], callerName: fireInc.details.callerName, callerType: 'Passed on by the Fire Service',
+        dob: '', patients: L.people, people: L.people, ageGroup: 'Adult', hazards: fireInc.details.hazards || '', when: 'Just now', description: `Linked to fire incident ${fireInc.id}.`, autoTaken: true },
+    });
+    amb.required = L.required; amb.need = amb.need || null; amb.callAt = fireInc.callAt;
+    fireInc.linkedId = amb.id;
+    this.tl(amb, `Linked to fire incident ${fireInc.id}`); this.tl(fireInc, `Linked ambulance incident ${amb.id} created`);
+    this.log('info', `Incident ${amb.id} is linked to fire incident ${fireInc.id}.`);
+    return amb;
+  },
+  /** Tell the partner when one half of a linked pair closes. */
+  noteLinkedClosures() {
+    for (const i of this.s.incidents) {
+      if (!i.linkedId || i.status !== 'CLEARED' || i.linkNoted) continue;
+      i.linkNoted = true; const o = this.s.incidents.find((x) => x.id === i.linkedId);
+      if (o && o.status !== 'CLEARED') this.tl(o, `Linked incident ${i.id} has closed`);
+    }
   },
   /** Extra fire calls alongside the ambulance ones, only once the player owns a fire station that takes calls. */
   generateFireCalls(dtSimSec) {
@@ -111,6 +137,7 @@ const methods = {
   },
   /** Each second: work on scene goes faster the nearer the attendance is to full, and finishes only once essential vehicles have arrived. */
   tickFire(sim) {
+    this.noteLinkedClosures();
     const ts = this.s.rules.timeScale || 1;
     for (const inc of this.s.incidents) {
       if (inc.service !== 'fire' || inc.status === 'CLEARED') continue;

@@ -7,7 +7,7 @@ import { mergedGroups } from '../catalogue';
 import logoUrl from '../assets/logo.png';
 import { set, Card, Field, Select } from './sx';
 
-export const APP = { name: 'DispatchX CAD', version: '0.8.5', phase: 'Phase 7 in development', build: '2026.12.31.12', released: '31 Dec 2026' };
+export const APP = { name: 'DispatchX CAD', version: '0.9.0', phase: 'Phase 7 in development', build: '2026.12.31.13', released: '31 Dec 2026' };
 
 export function Updates() {
   const [u, setU] = useState<any>(null); const [busy, setBusy] = useState(false);
@@ -58,8 +58,8 @@ const ITEMS: [string, string, St][] = [
   ['Phase 6', 'Automatic backups, personal settings kept apart from saves, Windows installer, automatic updates with an update pop-up, map tile source choice, DispatchX CAD rename', 'Completed'],
   ['Phase 7 · Stage 1', 'Service tags and Required Services checks', 'Completed'],
   ['Phase 7 · Stage 2', 'Fire buildings and vehicles in the Shop', 'Completed'],
-  ['Phase 7 · Stage 3', 'Fire incidents, stacks and dispatching, with the Ambulance / Fire switcher', 'Testing'],
-  ['Phase 7 · Stage 4', 'Linked incidents for joint jobs', 'Planned'],
+  ['Phase 7 · Stage 3', 'Fire incidents, stacks and dispatching, with the Ambulance / Fire switcher', 'Completed'],
+  ['Phase 7 · Stage 4', 'Linked incidents for joint jobs', 'Testing'],
   ['Phase 7 · Stage 5', 'Fire call taking: the "Which service do you need?" step and the fire question flow', 'Planned'],
   ['Phase 7 · Stage 6', 'Overhaul polish', 'Planned'],
   ['Phase 8', 'Police Service Integration', 'Planned'],
@@ -81,7 +81,7 @@ export function Roadmap({ g }: any) {
     <Card icon="flame" title={title}>{!rows.length && <p className="empty">Nothing here right now.</p>}
       {rows.map(([n, t, s]) => <div className="queue-row" key={n}><Badge tone={TONE[s]}>{s}</Badge><b>{n}</b><span className="muted">{t}</span></div>)}</Card>); };
   return (<>
-    <Card icon="star" title="Current development phase"><div className="row" style={{ gap: 10 }}><Badge tone="blue">Phase 7 · Stage 3</Badge><span>Fire Service Integration is under way. Stages 1 to 3 add service tags, Required Services checks, fire buildings and vehicles in the Shop, and fire incidents with their own stacks and dispatching. Phase 8 is Police, Phase 9 is online multiplayer and Phase 10 is the Mac version.</span></div>
+    <Card icon="star" title="Current development phase"><div className="row" style={{ gap: 10 }}><Badge tone="blue">Phase 7 · Stage 4</Badge><span>Fire Service Integration is under way. Stages 1 to 4 add service tags, Required Services checks, fire buildings and vehicles in the Shop, fire incidents with their own stacks and dispatching, and linked incidents for joint jobs. Phase 8 is Police, Phase 9 is online multiplayer and Phase 10 is the Mac version.</span></div>
       <div className="legend" style={{ marginTop: 10 }}>{(['Planned', 'In Development', 'Testing', 'Completed', 'On Hold'] as St[]).map((s) => <span key={s}><Badge tone={TONE[s]}>{s}</Badge></span>)}</div></Card>
     {sec('Features in development', ['In Development', 'Testing'])}{sec('Planned features', ['Planned'])}{sec('Completed features', ['Completed'])}{sec('On hold', ['On Hold'])}
     <Card icon="warn" title="Known issues">{ISSUES.map((i) => <div className="queue-row" key={i}><Badge tone="red">Known</Badge><span>{i}</span></div>)}</Card>
@@ -98,6 +98,7 @@ export function Roadmap({ g }: any) {
 
 type Cat = 'New features' | 'Improvements' | 'Bug fixes' | 'Interface changes' | 'Configuration changes';
 const REL: { v: string; date: string; items: [Cat, string][] }[] = [
+  { v: '0.9.0', date: '31 Dec 2026', items: [['New features', 'Phase 7, Stage 4: a fire job with people hurt or trapped (persons reported, trapped in a vehicle, person in water, building collapse) now also creates a linked ambulance incident at the same address'], ['New features', 'Linked incidents show a Linked badge in the stacks, a Linked chip in the incident window that opens the other incident, and a note on the Map'], ['New features', 'Each half has its own stack, target and credits. The call credit is paid once. When one half closes, the other one gets a note in its timeline'], ['Configuration changes', 'No linked ambulance incident is made if you have no ambulance station']] },
   { v: '0.8.5', date: '31 Dec 2026', items: [['Bug fixes', 'The top-bar service switch is now the same height as the other top-bar buttons'], ['Bug fixes', 'On the Resources page the search bar shrinks to leave room, so the service buttons show in full']] },
   { v: '0.8.4', date: '31 Dec 2026', items: [['Configuration changes', 'The Ambulance / Fire switch now sits between the screens button and the notifications button in the top bar'], ['New features', 'The Resources page has its own Ambulance / Fire buttons, so you can show both resource stacks at once. Each window remembers its choice, and one service always stays on show']] },
   { v: '0.8.3', date: '31 Dec 2026', items: [['Bug fixes', 'A fire station can now be built close to an ambulance station or hospital. The 120 m gap only applies between buildings of the same service, and different services need just 25 m'], ['Bug fixes', 'The "Too close" message now says how far away the nearest building is']] },
