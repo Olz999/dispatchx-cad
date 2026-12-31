@@ -1,6 +1,7 @@
 import { CAT_COLOURS, catName } from '../themes';
 const catMark = (n: number) => (n === 5 ? 'URG' : n === 6 ? 'CATEGORY 5' : `CATEGORY ${n}`);
 import { useEffect, useRef, useState } from 'react';
+import { tileSig, tileCredit } from '../tiles';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { act, TZ } from '../store';
@@ -57,6 +58,7 @@ function describe(g: any, k: string): { tip: string; pop: string; off: number } 
 export default function MapPage({ g }: { g: any }) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
+  const tileLayer = useRef<L.TileLayer | null>(null);
   const markers = useRef(new Map<string, L.Marker>());
   const lines = useRef(new Map<string, L.Polyline>());
   const [q, setQ] = useState('');
@@ -67,10 +69,13 @@ export default function MapPage({ g }: { g: any }) {
     const md = g.settings.mapDefault || {};
     const m = L.map(el.current, { center: md.lat != null ? [md.lat, md.lng] : g.region.center, zoom: md.zoom || (g.region.radiusKm > 8 ? 12 : 13), zoomControl: true });
     // Tiles are served by the Electron main process: cached on disk, de-duplicated and rate limited.
-    L.tileLayer('osmtile://t/{z}/{x}/{y}', { maxZoom: 19, keepBuffer: 4, updateWhenZooming: false, updateWhenIdle: false, attribution: '© OpenStreetMap contributors' }).addTo(m);
+    tileLayer.current = L.tileLayer('osmtile://t/{z}/{x}/{y}?s=' + tileSig(g.settings), { maxZoom: 19, keepBuffer: 4, updateWhenZooming: false, updateWhenIdle: false, attribution: tileCredit(g.settings) }).addTo(m);
     map.current = m;
     return () => { m.remove(); map.current = null; markers.current.clear(); lines.current.clear(); };
   }, []);
+
+  // A different tile server was chosen in Settings: reload the map pictures.
+  useEffect(() => { tileLayer.current?.setUrl('osmtile://t/{z}/{x}/{y}?s=' + tileSig(g.settings)); }, [tileSig(g.settings)]);
 
   // Drag a free vehicle across the map and drop it on an incident. The vehicle stays where it is; it is just allocated.
   useEffect(() => {

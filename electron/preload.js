@@ -44,6 +44,7 @@ contextBridge.exposeInMainWorld('api', {
     remove: (f) => ipcRenderer.invoke('account:delete', f),
     onChange: (cb) => { const h = (_e, a) => cb(a); ipcRenderer.on('account:update', h); return () => ipcRenderer.removeListener('account:update', h); },
   },
+  tilesTest: (t) => ipcRenderer.invoke('tiles:test', t),
   updateState: () => ipcRenderer.invoke('update:state'),
   updateCheck: () => ipcRenderer.invoke('update:check'),
   updateInstall: () => ipcRenderer.invoke('update:install'),

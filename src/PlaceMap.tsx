@@ -1,3 +1,4 @@
+import { tileSig, tileCredit } from './tiles';
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -18,7 +19,7 @@ export function PlaceMap({ g, title, sub, summary, defaultName, confirmLabel, on
     if (!el.current) return;
     const c = g.stations.length ? [g.stations[0].lat, g.stations[0].lng] : g.region.center;
     const m = L.map(el.current, { center: c as any, zoom: 13, zoomControl: true });
-    L.tileLayer('osmtile://t/{z}/{x}/{y}', { maxZoom: 19, attribution: '© OpenStreetMap contributors' }).addTo(m);
+    L.tileLayer('osmtile://t/{z}/{x}/{y}?s=' + tileSig(g.settings), { maxZoom: 19, attribution: tileCredit(g.settings) }).addTo(m);
     L.circle(g.region.center, { radius: g.region.radiusKm * 1250, color: '#64748b', weight: 1, dashArray: '6 6', fill: false, interactive: false }).addTo(m);
     for (const s of g.stations) L.circleMarker([s.lat, s.lng], { radius: 6, color: '#2563eb', fillColor: '#2563eb', fillOpacity: .9 }).bindTooltip(s.name).addTo(m);
     for (const h of g.hospitals) L.circleMarker([h.lat, h.lng], { radius: 6, color: '#dc2626', fillColor: '#dc2626', fillOpacity: .9 }).bindTooltip(h.name).addTo(m);

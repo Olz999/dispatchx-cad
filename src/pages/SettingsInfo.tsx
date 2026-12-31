@@ -7,7 +7,7 @@ import { mergedGroups } from '../catalogue';
 import logoUrl from '../assets/logo.png';
 import { set, Card, Field, Select } from './sx';
 
-export const APP = { name: 'DispatchX CAD', version: '0.7.2', phase: 'Phase 6 started', build: '2026.12.31.1', released: '31 Dec 2026' };
+export const APP = { name: 'DispatchX CAD', version: '0.7.3', phase: 'Phase 6 complete', build: '2026.12.31.2', released: '31 Dec 2026' };
 
 export function Updates() {
   const [u, setU] = useState<any>(null); const [busy, setBusy] = useState(false);
@@ -53,14 +53,14 @@ const ITEMS: [string, string, St][] = [
   ['Phase 1', 'Shell, shared state, multi-window, cached map tiles', 'Completed'], ['Phase 2', 'Real map data, road routing, allocation, vehicle simulation', 'Completed'],
   ['Phase 3', 'ECAS call taking, triage, notifications, themes, transport and conveyance', 'Completed'], ['Phase 4', 'Economy, shop, shifts, hospitals, System Status Plan, settings overhaul', 'Completed'],
   ['Phase 5', 'Caller Library, Auto Call Taking, C1 Auto Allocation, Register/Login Pages, Shift Sign On and Onboarding built. Phase 5 is complete.', 'Completed'],
-  ['Phase 6', 'Save Polish, Windows Installer, hosted map tile source', 'Planned'], ['Phase 7', 'Online Multiplayer, Overhaul Polish', 'Planned'],
+  ['Phase 6', 'Save Polish, Windows Installer, automatic updates, map tile source choice', 'Completed'], ['Phase 7', 'Online Multiplayer, Overhaul Polish', 'Planned'],
   ['Specialist incidents', 'Special jobs for IRU, ATV, MCU, ACU and WV vehicles', 'Planned'],
   ['HEMS', 'Air ambulance vehicles for the HEMS base', 'On Hold'], ['Triage scoring', 'Feedback on how well each call was triaged', 'Planned'],
   ['Police and Fire', 'Other emergency services', 'Planned'],
 ];
-const ISSUES = ['Map tiles come from the public OpenStreetMap server, which is fine for one player. A hosted OpenStreetMap tile provider is needed before any public release (Phase 6).', 'Windows Smart App Control can block an unsigned installer.', 'The Urgent (URG) response target is a placeholder of 4 hours.', 'Specialist vehicles can be bought and sent to any job, but have no jobs of their own yet.', 'The HEMS base can be built, but no vehicles use it yet.', 'Credit earnings against shop prices have not been balanced.'];
+const ISSUES = ['The free OpenStreetMap tile server is fine for one player. Before the game is shared widely, choose a hosted source in Settings, Map & Region, with a key (Phase 7 onwards).', 'Windows Smart App Control can block an unsigned installer.', 'The Urgent (URG) response target is a placeholder of 4 hours.', 'Specialist vehicles can be bought and sent to any job, but have no jobs of their own yet.', 'The HEMS base can be built, but no vehicles use it yet.', 'Credit earnings against shop prices have not been balanced.'];
 const UPCOMING = ['Add Urgent and Category 5 to quick incident creation.', 'Tune spacing in the ECAS and incident windows.', 'Pace credit earning against prices.', 'More callers and addresses to reduce repeats.'];
-const MILESTONES: [string, string, boolean][] = [['Playable single-player CAD', 'Phases 1 to 3', true], ['Economy and shop', 'Phase 4', true], ['Accounts and onboarding', 'Phase 5', true], ['Release candidate', 'Phase 6', false], ['Online multiplayer', 'Phase 7', false]];
+const MILESTONES: [string, string, boolean][] = [['Playable single-player CAD', 'Phases 1 to 3', true], ['Economy and shop', 'Phase 4', true], ['Accounts and onboarding', 'Phase 5', true], ['Release candidate', 'Phase 6', true], ['Online multiplayer', 'Phase 7', false]];
 
 export function Roadmap({ g }: any) {
   const sug: { id: string; text: string; at: number }[] = g.settings.suggestions || [];
@@ -70,7 +70,7 @@ export function Roadmap({ g }: any) {
     <Card icon="flame" title={title}>{!rows.length && <p className="empty">Nothing here right now.</p>}
       {rows.map(([n, t, s]) => <div className="queue-row" key={n}><Badge tone={TONE[s]}>{s}</Badge><b>{n}</b><span className="muted">{t}</span></div>)}</Card>); };
   return (<>
-    <Card icon="star" title="Current development phase"><div className="row" style={{ gap: 10 }}><Badge tone="green">Phase 5 · Complete</Badge><span>Caller Library, Auto Call Taking, C1 Auto Allocation, Register and Login, Shift Sign On, Onboarding, realistic call locations and vehicle needs are all built. Phase 6 is next: Save Polish, a hosted map tile source and the Windows Installer.</span></div>
+    <Card icon="star" title="Current development phase"><div className="row" style={{ gap: 10 }}><Badge tone="green">Phase 6 · Complete</Badge><span>Save polish and automatic backups, personal settings kept apart, the Windows installer, automatic updates and a choice of map tile source are done. Phase 7 is next: online multiplayer.</span></div>
       <div className="legend" style={{ marginTop: 10 }}>{(['Planned', 'In Development', 'Testing', 'Completed', 'On Hold'] as St[]).map((s) => <span key={s}><Badge tone={TONE[s]}>{s}</Badge></span>)}</div></Card>
     {sec('Features in development', ['In Development', 'Testing'])}{sec('Planned features', ['Planned'])}{sec('Completed features', ['Completed'])}{sec('On hold', ['On Hold'])}
     <Card icon="warn" title="Known issues">{ISSUES.map((i) => <div className="queue-row" key={i}><Badge tone="red">Known</Badge><span>{i}</span></div>)}</Card>
@@ -87,6 +87,7 @@ export function Roadmap({ g }: any) {
 
 type Cat = 'New features' | 'Improvements' | 'Bug fixes' | 'Interface changes' | 'Configuration changes';
 const REL: { v: string; date: string; items: [Cat, string][] }[] = [
+  { v: '0.7.3', date: '31 Dec 2026', items: [['New features', 'Choose where the map pictures come from in Settings, Map & Region: OpenStreetMap, Geoapify or MapTiler (free key), or your own tile address. There is a Test button, and the game falls back to OpenStreetMap if a key is missing'], ['Configuration changes', 'Phase 6 complete']] },
   { v: '0.7.2', date: '31 Dec 2026', items: [['Interface changes', 'VECTOR CAD is now DispatchX CAD. The new name is used across the game, the installer and the shortcuts'], ['Improvements', 'Saves, backups, accounts and settings from VECTOR CAD are copied across automatically the first time DispatchX CAD starts. The originals are left untouched']] },
   { v: '0.7.1', date: '23 Dec 2026', items: [['New features', 'Automatic backups: timed copies of your game, plus one when you close the game, load a save or start a new game. Restore any of them in Settings, Account & Saves'], ['Improvements', 'Personal settings (appearance, notifications, layouts, column widths) are now stored apart from the game, so loading a save or backup never changes them and saves no longer carry them'], ['New features', 'Windows installer set-up with the VECTOR CAD icon, a desktop shortcut and a Start menu entry (built with npm run dist:win)'], ['New features', 'Automatic updates: the installed game checks for a newer version, downloads it and installs it when you close the game. See Settings, About & Updates']] },
   { v: '0.7.0', date: '23 Dec 2026', items: [['Configuration changes', 'Phase 5 complete. Roadmap updated: Phases 4 and 5 are marked Completed and Phase 6 (Save Polish, hosted map tiles, Windows Installer) is next']] },

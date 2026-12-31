@@ -1,0 +1,6 @@
+{
+  "osm": { "name": "OpenStreetMap (free, light use only)", "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png", "key": false, "credit": "© OpenStreetMap contributors", "hint": "The standard OpenStreetMap map. Free, but run by volunteers: fine for you, not for a public release." },
+  "geoapify": { "name": "Geoapify (OpenStreetMap look, free key)", "url": "https://maps.geoapify.com/v1/tile/osm-carto/{z}/{x}/{y}.png?apiKey={key}", "key": true, "credit": "© OpenStreetMap contributors · Powered by Geoapify", "hint": "Draws the same standard OpenStreetMap style. Needs a free key from geoapify.com." },
+  "maptiler": { "name": "MapTiler (OpenStreetMap style, free key)", "url": "https://api.maptiler.com/maps/openstreetmap/256/{z}/{x}/{y}.png?key={key}", "key": true, "credit": "© OpenStreetMap contributors · © MapTiler", "hint": "An OpenStreetMap-style map. Needs a free key from maptiler.com." },
+  "custom": { "name": "Custom tile address", "url": "", "key": false, "credit": "© OpenStreetMap contributors", "hint": "Your own tile server. Use {z}, {x} and {y} where the zoom and tile numbers go." }
+}

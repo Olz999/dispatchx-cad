@@ -4,6 +4,8 @@ import { ACCENTS } from '../theme';
 import { LAYOUTS, LAYOUT_ORDER, CAT_COLOURS, URG_COLOUR, CAT5_COLOUR, COLOURS, COLOUR_ORDER, SYSTEM_PAIR, resolveSettings } from '../themes';
 import { SOUNDS, playAlert, notif, EVENTS } from '../sounds';
 import { toast, STATUS_KEY, Modal, Icon, ask } from '../ui';
+import { Card, Field, Select } from './sx';
+import { TILE_SOURCES } from '../tiles';
 import { Accessibility } from './SettingsExtra';
 import { AppearanceReset, UserPrefsExtra, NotificationsExtra, Workspace, Account, Saves } from './SettingsUser';
 import { CadRegion, CadViews, CallTakingExtra, DispatchPrefs, ResourcePrefs, BuildingsMgmt, MapExtra } from './SettingsCad';
@@ -383,7 +385,24 @@ const Appearance = ({ g, tab }: any) => <Tabs first={tab} tabs={[['Appearance', 
 const UserPrefs = ({ g, tab }: any) => <Tabs first={tab} tabs={[['General', <><UserPrefsExtra g={g} /><UserPrefsBody g={g} /></>], ['Workspaces', <Workspace g={g} />]]} />;
 const CadPrefs = ({ g }: any) => <><CadPrefsBody g={g} /><CadViews g={g} /></>;
 const CallTaking = ({ g }: any) => <><CallTakingBody g={g} /><CallTakingExtra g={g} /></>;
-const MapRegion = ({ g }: any) => <><MapRegionBody g={g} /><MapExtra g={g} /></>;
+function TileSource({ g }: any) {
+  const t = { provider: 'osm', key: '', url: '', ...(g.settings.tileSource || {}) }, src = TILE_SOURCES[t.provider] || TILE_SOURCES.osm;
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null); const [busy, setBusy] = useState(false);
+  const put = (patch: any) => { setMsg(null); set({ tileSource: { ...t, ...patch } }); };
+  return (
+    <Card icon="map" title="Map pictures" sub="Where the map pictures come from. Every choice uses OpenStreetMap data. Players need an internet connection, and nothing has to be downloaded.">
+      <Field label="Map source"><Select value={t.provider} onChange={(v: string) => put({ provider: v })} options={Object.entries(TILE_SOURCES).map(([id, x]: any) => [id, x.name])} /></Field>
+      <p className="sub" style={{ margin: '0 0 8px' }}>{src.hint}</p>
+      {src.key && <Field label="Key"><input className="search" style={{ marginBottom: 0 }} type="password" placeholder="Paste your key here" value={t.key} onChange={(e) => put({ key: e.target.value })} /></Field>}
+      {t.provider === 'custom' && <Field label="Tile address"><input className="search" style={{ marginBottom: 0 }} placeholder="https://example.com/tiles/{z}/{x}/{y}.png" value={t.url} onChange={(e) => put({ url: e.target.value })} /></Field>}
+      <div className="row" style={{ gap: 8, marginTop: 8 }}>
+        <button className="btn" disabled={busy} onClick={async () => { setBusy(true); const r = await window.api.tilesTest(t); setMsg({ ok: r.ok, text: r.ok ? 'This map source works.' : r.error || 'That did not work.' }); setBusy(false); }}>Test this source</button>
+        {msg && <span className={msg.ok ? 'ok' : 'bad'}>{msg.text}</span>}
+      </div>
+      {t.provider === 'osm' && <p className="sub" style={{ margin: '8px 0 0' }}>The free OpenStreetMap server is for light use. Before the game is shared with other players, switch to a hosted source above.</p>}
+    </Card>);
+}
+const MapRegion = ({ g }: any) => <><TileSource g={g} /><MapRegionBody g={g} /><MapExtra g={g} /></>;
 const AccountSaves = ({ g, tab }: any) => <Tabs first={tab} tabs={[['Account', <Account g={g} />], ['Saves', <Saves g={g} />]]} />;
 const Resources = ({ g, tab }: any) => <Tabs first={tab} tabs={[['Resources', <ResourcePrefs g={g} />], ['Status guide', <Statuses />]]} />;
 const AboutUpdates = ({ g, tab }: any) => <Tabs first={tab} tabs={[['Updates', <Updates />], ['System', <SysInfo g={g} />], ['Changelog', <Changelog />], ['Roadmap', <Roadmap g={g} />], ['Credits', <About />]]} />;

@@ -4,6 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const { createInitialState } = require('./game/state');
 const { createSaves, migrate, VERSION } = require('./game/saves');
+const tiles = require('./tiles');
 const { createUpdater } = require('./updater');
 const { createUserSettings, split: splitSettings } = require('./game/usersettings');
 const { Engine } = require('./game/engine');
@@ -180,13 +181,22 @@ app.whenReady().then(async () => {
   protocol.handle('osmtile', async (req) => {
     const [, z, x, y] = new URL(req.url).pathname.split('/');
     if (![z, x, y].every((n) => /^\d+$/.test(n))) return new Response('bad tile', { status: 400 });
+    const src = tiles.resolve(engine.s.settings);                // the chosen tile server (OpenStreetMap unless changed in Settings)
     try {
-      const buf = await netLayer.cachedFetch(`tile:${z}/${x}/${y}`, `https://tile.openstreetmap.org/${z}/${x}/${y}.png`, {
+      const buf = await netLayer.cachedFetch(`tile:${src.id}:${z}/${x}/${y}`, tiles.tileUrl(src, z, x, y), {
         ttlMs: 14 * 24 * 3600 * 1000, ext: 'png',
-        limits: { host: 'tile.openstreetmap.org', perSecond: 60, burst: 80, retries: 3, lifo: true, timeoutMs: 15000 }, signal: req.signal,
+        limits: { host: 'tiles-' + src.id, perSecond: src.id === 'osm' ? 20 : 40, burst: src.id === 'osm' ? 30 : 60, retries: 3, lifo: true, timeoutMs: 15000 }, signal: req.signal,
       });
-      return new Response(buf, { headers: { 'content-type': 'image/png', 'cache-control': 'max-age=86400' } });
+      const type = buf[0] === 0xff ? 'image/jpeg' : 'image/png';
+      return new Response(buf, { headers: { 'content-type': type, 'cache-control': 'no-store' } });
     } catch { return new Response('tile unavailable', { status: 502 }); }
+  });
+  // Lets Settings try a tile server before the player relies on it.
+  ipcMain.handle('tiles:test', async (_e, settings) => {
+    const src = tiles.resolve({ tileSource: settings });
+    if (src.fellBack && settings && settings.provider !== 'osm') return { ok: false, error: 'Enter the key or address first.' };
+    try { const r = await fetch(tiles.tileUrl(src, 12, 2046, 1362), { headers: { 'User-Agent': `DispatchXCAD/${app.getVersion()} (desktop CAD simulation game)` } }); return r.ok ? { ok: true } : { ok: false, error: `The tile server answered ${r.status}. Check the key.` }; }
+    catch { return { ok: false, error: 'The tile server could not be reached.' }; }
   });
 
   ipcMain.handle('state:get', () => engine.s);
