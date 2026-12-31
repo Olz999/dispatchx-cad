@@ -7,7 +7,7 @@ import { mergedGroups } from '../catalogue';
 import logoUrl from '../assets/logo.png';
 import { set, Card, Field, Select } from './sx';
 
-export const APP = { name: 'DispatchX CAD', version: '0.7.6', phase: 'Phase 6 complete', build: '2026.12.31.5', released: '31 Dec 2026' };
+export const APP = { name: 'DispatchX CAD', version: '0.7.7', phase: 'Phase 6 complete', build: '2026.12.31.6', released: '31 Dec 2026' };
 
 export function Updates() {
   const [u, setU] = useState<any>(null); const [busy, setBusy] = useState(false);
@@ -89,6 +89,7 @@ export function Roadmap({ g }: any) {
 
 type Cat = 'New features' | 'Improvements' | 'Bug fixes' | 'Interface changes' | 'Configuration changes';
 const REL: { v: string; date: string; items: [Cat, string][] }[] = [
+  { v: '0.7.7', date: '31 Dec 2026', items: [['Bug fixes', 'Update pop-up: the game now looks for updates every 10 minutes and when you return to the window, instead of every 4 hours'], ['Bug fixes', 'A downloaded update can no longer be forgotten by a later check']] },
   { v: '0.7.6', date: '31 Dec 2026', items: [['Configuration changes', 'Roadmap and build phases updated: Phase 6 details, Phase 7 online multiplayer plan, Police and Fire, hosting and website, and new milestones'], ['Configuration changes', 'Interim release to test the update pop-up']] },
   { v: '0.7.5', date: '31 Dec 2026', items: [['New features', 'When a new version is found while the game is open, a pop-up appears on the main screen: first showing the download, then offering Install and restart or Later'], ['Bug fixes', 'Installing an update no longer shows the installer window, and the game reopens by itself']] },
   { v: '0.7.4', date: '31 Dec 2026', items: [['Configuration changes', 'Update test: this version was delivered through automatic updates']] },

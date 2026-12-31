@@ -1,7 +1,7 @@
 {
   "name": "dispatchx-cad",
   "productName": "DispatchX CAD",
-  "version": "0.7.6",
+  "version": "0.7.7",
   "description": "UK ambulance CAD simulation: 999 call taking and dispatch",
   "main": "electron/main.js",
   "scripts": {
