@@ -50,12 +50,16 @@ const methods = {
     return v.prefix + Date.now().toString().slice(-5);
   },
   spend(cost) { if (this.s.credits < cost) return false; this.s.credits -= cost; return true; },
-  placeOk(lat, lng, minM = 120) {
+  // Buildings of the same service keep the full gap. Buildings of different services may stand close together (a fire
+  // station beside an ambulance station or hospital is normal), so they only need to avoid sitting on top of each other.
+  placeOk(lat, lng, minM = 120, service = 'ambulance') {
     if (typeof lat !== 'number' || typeof lng !== 'number' || !isFinite(lat) || !isFinite(lng)) return 'Choose a place on the map.';
     const rg = this.s.region;
     if (rg && rg.center && hav(lat, lng, rg.center[0], rg.center[1]) > rg.radiusKm * 1250) return 'That is outside your play area.';
-    for (const st of this.s.stations) if (hav(lat, lng, st.lat, st.lng) < minM) return `Too close to ${st.name}.`;
-    for (const h of this.s.hospitals) if (hav(lat, lng, h.lat, h.lng) < minM) return `Too close to ${h.name}.`;
+    const near = (o, m) => { const d = hav(lat, lng, o.lat, o.lng); return d < m ? `Too close to ${o.name}. Keep at least ${m} m away (it is ${Math.round(d)} m).` : null; };
+    const OTHER = 25;
+    for (const st of this.s.stations) { const bad = near(st, (st.service || 'ambulance') === service ? minM : Math.min(minM, OTHER)); if (bad) return bad; }
+    for (const h of this.s.hospitals) { const bad = near(h, service === 'ambulance' ? minM : Math.min(minM, OTHER)); if (bad) return bad; }
     return null;
   },
   cleanName(n, max = 40) { return String(n || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max); },
@@ -94,7 +98,7 @@ const methods = {
   shopBuyBuilding({ code, lat, lng, name }) {
     const b = B(code); if (!b) return { ok: false, error: 'Unknown building.' };
     if (b.limit && this.s.stations.filter((x) => x.code === code).length >= b.limit) return { ok: false, error: `You can only have ${b.limit} ${b.name}.` };
-    const bad = this.placeOk(lat, lng); if (bad) return { ok: false, error: bad };
+    const bad = this.placeOk(lat, lng, 120, b.service || 'ambulance'); if (bad) return { ok: false, error: bad };
     const nm = this.cleanName(name) || `${b.name} ${this.s.stations.filter((x) => x.code === code).length + 1}`;
     if (!this.spend(b.cost)) return { ok: false, error: `You need ${b.cost.toLocaleString('en-GB')} credits.` };
     const id = 'b' + (this.s.seq.building = (this.s.seq.building || 0) + 1);
