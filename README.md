@@ -1,30 +1,66 @@
 # DispatchX CAD
 
-UK ambulance CAD simulation: answer 999 calls (ECAS), triage, then dispatch resources.
+A realistic UK emergency dispatch simulation, starting with the ambulance service. You are both the call taker and the dispatcher: answer 999 calls through ECAS (Emergency Call Assessment System), triage the patient, create the incident, then allocate and manage ambulances until the job is closed.
 
-## Run
+Police and Fire are planned for later, so DispatchX is the name for the whole game.
+
+**Current version:** 0.7.6 (Phase 6 complete). Windows is the main target.
+
+## Features
+
+- **ECAS call taking**: structured triage with a bank of 137 call types, categories C1 to C4, and escalation when the caller's story changes.
+- **Dispatch**: Call Stacks, Resources and allocation pages, with vehicles ranked by real driving ETA. Required resources depend on the incident (a cardiac arrest needs 2, a chest pain needs 1).
+- **Real UK map**: OpenStreetMap, with live roads, addresses and hospitals. RTC calls are placed on realistic roads. Players need an internet connection, and there are no map downloads.
+- **Vehicles**: to scene, on scene, conveying to hospital, handover, and back to post. Moving To Post is temporary cover and does not change a vehicle's base. A vehicle's base can be changed separately in Buildings.
+- **Calls**: Manual and Auto call modes, procedural callers, and Auto Call Taking. C1 Auto Allocation sends exactly one resource.
+- **Economy**: credits, shop, shifts, hospitals and the System Status Plan.
+- **Accounts**: register, login, onboarding and shift sign on.
+- **Multi-screen**: run the game across several windows, kept in sync in real time.
+- **Settings**: 13 pages, grouped by tabs. Includes a building icon library and a choice of map tile source (OpenStreetMap, Geoapify, MapTiler or a custom URL).
+- **Saves**: game saves hold game data only. Personal settings are stored separately. Automatic backups run on a timer, and also on quit, load and new game, with a restore list in Settings, Saves.
+- **Installer and updates**: Windows installer with desktop and Start menu shortcuts. The game checks GitHub Releases for new versions, downloads them in the background, and shows an "Update available" and "Update ready" pop-up.
+
+## Running from source
+
+Needs Node.js. In the project folder:
+
 ```
-npm install      # first time only
-npm start        # build, then launch
-npm run dev      # hot reload while developing
-npm run dist     # make an installer for your OS
+npm install        # first time only
+npm start          # build, then launch the game
+npm run dev        # hot reload while developing
 ```
 
-## Phase 2 (this build)
-- **Call Stacks** page: Unallocated, Allocated, On scene, Conveying, At hospital, Closed. Pick one stack to show only that stack.
-- **Resources** page: every vehicle with live location, status, incident, ETA and quick actions.
-- **Allocation panel**: select an incident to see available vehicles ranked by real driving ETA, then Allocate or Stand down.
-- **Game clock**: pause, or run at 1x to 20x from the top bar. Vehicles, timers and calls follow the game clock.
-- **Vehicle simulation**: to scene, on scene, conveying to the nearest emergency hospital, handover, back to post. Response targets earn credits.
-- **Calls**: Manual and Auto modes (volume, quiet spells, evening peaks, surges), plus background auto-calls in Manual.
-- **Settings**: Screen setup (single or multiple screens; the Screens button only shows for multiple), CAD Preferences, Call Taking, Map & Region.
-- **Real map data**: Settings > Map & Region downloads roads, addresses and hospitals from OpenStreetMap once per region and stores them locally.
+## Building the Windows installer
 
-## Avoiding rate limits
-All outbound requests go through `electron/net/limiter.js`: token bucket per host, in-flight de-duplication,
-disk cache with TTL (stale served on failure), retry with exponential backoff honouring `Retry-After`, and mirror failover.
-Map tiles load through a local `osmtile://` protocol. Map data downloads are split into small areas and cached.
-Routing runs locally on the downloaded roads, so no routing service or per-call lookups are needed.
+```
+npm run dist:win       # makes the installer in the release folder
+npm run release:win    # builds and publishes a GitHub Release (needs GH_TOKEN)
+```
+
+Raise `version` in `package.json` before every release, or installed games will not see an update. Set `GH_TOKEN` only in your own command window and never share it. Full steps are in `INSTALLER-AND-UPDATES.md`.
+
+Windows Smart App Control can block an unsigned installer. A code-signing certificate is needed before a public release.
+
+## How it is built
+
+- Electron main process owns the single game state. The windows (React 18, TypeScript, Vite, Leaflet) sync through IPC.
+- Game logic lives in `electron/game/*.js`. Triage data is in `src/shared/triage-bank.json`.
+- Map data comes from `electron/geo/live.js` (Nominatim, OSRM, Overpass). Tiles load through a local `osmtile://` protocol.
+- Updates are handled by `electron/updater.js` (electron-updater).
+- Designed for multiplayer: the update handshake already carries a network protocol number.
+
+## Fair use of free map services
+
+All outside requests go through `electron/net/limiter.js`: a limit per host, de-duplication, disk caching, retry with backoff that respects `Retry-After`, and mirror failover. Tile prefetching is not used, to follow the OpenStreetMap tile policy. The free OpenStreetMap tile server is fine for one player. Before the game is shared widely, choose a hosted tile source in Settings, Map & Region.
 
 ## Roadmap
-3 ECAS + Pathways triage · 4 Economy, shop, remaining settings · 5 Callers, saves, polish
+
+| Phase | Focus | Status |
+|---|---|---|
+| 1 to 5 | Shell, real map, ECAS triage, economy, callers, accounts, onboarding | Complete |
+| 6 | Backups, installer, automatic updates, tile source choice | Complete |
+| 7 | Online multiplayer (up to 25 players, host roles), then Overhaul Polish | Planned, next |
+| Later | Specialist incidents, Triage scoring, Police and Fire, hosting and website | Planned |
+| On hold | HEMS (air ambulance) | On hold |
+
+The same roadmap and a changelog are in the game under Settings, About.
