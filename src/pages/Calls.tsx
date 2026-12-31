@@ -2,6 +2,7 @@ import { catName } from '../themes';
 import { useEffect, useState } from 'react';
 import { act, mmss, useTicker, fmtClock } from '../store';
 import Ecas from './Ecas';
+import { hasFire } from '../serviceView';
 import { Icon, openIncident } from '../ui';
 import { CallVolume, AutoTakingToggle } from './CallVolume';
 
@@ -33,7 +34,7 @@ export default function Calls({ g }: { g: any }) {
   return (
     <div className="page">
       <div className="row between">
-        <div><h1>Emergency Call Assessment System: 999</h1><p className="sub">Eligible services: Ambulance</p></div>
+        <div><h1>Emergency Call Assessment System: 999</h1><p className="sub">Eligible services: Ambulance{hasFire(g) ? ', Fire' : ''}</p></div>
         <div className="seg" style={c.autoTaking ? { display: 'none' } : undefined}>
           {['manual', 'auto'].map((m) => (
             <button key={m} className={c.mode === m ? 'on' : ''} onClick={() => act({ type: 'CALL_MODE_SET', mode: m })}>{m === 'manual' ? 'Manual' : 'Auto'}</button>

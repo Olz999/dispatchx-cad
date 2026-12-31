@@ -1,0 +1,757 @@
+{
+ "service": {
+  "ask": "Emergency, which service do you need?",
+  "says": {
+   "ambulance": [
+    "Ambulance, please.",
+    "I need an ambulance."
+   ],
+   "fire": [
+    "Fire, please.",
+    "Fire brigade, quickly!",
+    "I need the fire service."
+   ]
+  },
+  "wrong": [
+   "No, I said {svc}. Please put me through to {svc}.",
+   "That's not what I asked for, I need {svc}."
+  ],
+  "connect": {
+   "ambulance": "Ambulance service. Tell me exactly what has happened.",
+   "fire": "Fire service. Tell me exactly what has happened."
+  }
+ },
+ "core": {
+  "address": {
+   "ask": "What is the address?"
+  },
+  "happened": {
+   "ask": "What is on fire, or what has happened?"
+  },
+  "trapped": {
+   "ask": "Is anyone trapped or still inside?"
+  },
+  "hurt": {
+   "ask": "Is anyone hurt?"
+  },
+  "spread": {
+   "ask": "Is it spreading, or is anything dangerous nearby?"
+  },
+  "name": {
+   "ask": "What is your name, and are you somewhere safe?"
+  }
+ },
+ "coreOrder": [
+  "address",
+  "happened",
+  "trapped",
+  "hurt",
+  "spread",
+  "name"
+ ],
+ "types": {
+  "fire-persons": {
+   "opening": [
+    "There's a fire in the building and people are still inside! Please hurry!",
+    "My neighbour's flat is on fire and someone's still in there!"
+   ],
+   "happened": [
+    "A building is on fire and there are people inside.",
+    "Flames are coming out of the windows and I think someone is still in there."
+   ],
+   "follow": [
+    {
+     "id": "btype",
+     "ask": "What type of building?",
+     "say": [
+      "It's a block of flats.",
+      "It's a terraced house.",
+      "It's a small office building."
+     ]
+    },
+    {
+     "id": "floor",
+     "ask": "Which floor is the fire on?",
+     "say": [
+      "The first floor.",
+      "It's on the ground floor.",
+      "The second floor, I can see it from the street."
+     ]
+    },
+    {
+     "id": "people",
+     "ask": "How many people are inside, and where?",
+     "say": [
+      "Two people, upstairs at the back, I can hear them shouting.",
+      "One person, on the first floor.",
+      "I think three people, we can't see them."
+     ]
+    }
+   ],
+   "advice": "Get out and stay out. Do not go back in for anyone. Keep clear of the building and wait where the crews can find you. Fire crews are being sent now."
+  },
+  "high-rise": {
+   "opening": [
+    "There's a fire in a tower block, the flames are on one of the upper floors!"
+   ],
+   "happened": [
+    "A fire in a high-rise block of flats, you can see flames from the street."
+   ],
+   "follow": [
+    {
+     "id": "floor",
+     "ask": "Which floor is the fire on?",
+     "say": [
+      "About the eighth floor.",
+      "The twelfth floor, I counted the windows.",
+      "Somewhere around the fifth floor."
+     ]
+    },
+    {
+     "id": "floors",
+     "ask": "How many floors are there?",
+     "say": [
+      "It's about fifteen floors.",
+      "Around twenty floors.",
+      "Ten, I think."
+     ]
+    },
+    {
+     "id": "stair",
+     "ask": "Is there smoke in the stairwell?",
+     "reveals": "flag:Smoke in Stairwell",
+     "yes": [
+      "Yes, smoke is coming down the stairs.",
+      "Yes, the stairwell is filling up."
+     ],
+     "no": [
+      "No, the stairs are clear at the moment.",
+      "No, I can't see any in the stairwell."
+     ]
+    }
+   ],
+   "advice": "If the fire is not in your flat, stay where you are unless smoke or heat is coming in. If the fire is in your flat, get out, close the door behind you and do not use the lift."
+  },
+  "rtc-trapped": {
+   "opening": [
+    "There's been a really bad crash and someone's stuck in a car!"
+   ],
+   "happened": [
+    "A road traffic collision, and a person is trapped in one of the cars."
+   ],
+   "follow": [
+    {
+     "id": "vehicles",
+     "ask": "How many vehicles are involved?",
+     "say": [
+      "Two cars.",
+      "Three vehicles, a van and two cars.",
+      "Just the one car, it hit a wall."
+     ]
+    },
+    {
+     "id": "trappedn",
+     "ask": "How many people are trapped?",
+     "say": [
+      "One person, the driver.",
+      "Two people, they can't get the doors open."
+     ]
+    },
+    {
+     "id": "fuel",
+     "ask": "Is there fuel leaking or smoke?",
+     "reveals": "flag:Fuel Leak",
+     "yes": [
+      "Yes, there's fuel running across the road.",
+      "Yes, I can smell petrol."
+     ],
+     "no": [
+      "No, I can't see any fuel or smoke.",
+      "No, nothing like that."
+     ]
+    }
+   ],
+   "advice": "Do not move the person unless there is smoke or fire. Keep other people away from the vehicles and well back from the road. Switch off hazard-free engines only if it is safe. Crews are on the way."
+  },
+  "water-person": {
+   "opening": [
+    "Someone has fallen in the water and can't get out!"
+   ],
+   "happened": [
+    "A person is in the water and in trouble."
+   ],
+   "follow": [
+    {
+     "id": "see",
+     "ask": "Can you still see them?",
+     "reveals": "none",
+     "yes": [
+      "Yes, I can still see them, they're about ten metres out.",
+      "Yes, they're still above water."
+     ],
+     "no": [
+      "I can still see them.",
+      "Yes, I can see them."
+     ]
+    },
+    {
+     "id": "hold",
+     "ask": "Are they holding on to anything?",
+     "reveals": "none",
+     "yes": [
+      "They're holding on to a post.",
+      "No, nothing, they're just treading water."
+     ],
+     "no": [
+      "No, nothing at all."
+     ]
+    },
+    {
+     "id": "where",
+     "ask": "Is it a river, lake or the sea?",
+     "say": [
+      "It's the river.",
+      "It's a lake in the park.",
+      "It's the sea, near the harbour wall."
+     ]
+    }
+   ],
+   "advice": "Do not go into the water. If there is a lifebuoy or rope, throw it, but stay on dry ground. Keep your eyes on the person and keep telling them help is coming."
+  },
+  "collapse": {
+   "opening": [
+    "A building has collapsed and there are people in the rubble!"
+   ],
+   "happened": [
+    "Part of a building has collapsed and people may be underneath."
+   ],
+   "follow": [
+    {
+     "id": "amount",
+     "ask": "How much has collapsed?",
+     "say": [
+      "The whole front wall has come down.",
+      "About half the building.",
+      "The roof and one floor have fallen in."
+     ]
+    },
+    {
+     "id": "under",
+     "ask": "How many people could be underneath?",
+     "say": [
+      "At least two, we saw them go in.",
+      "I think three or four people.",
+      "I don't know, someone said the shop was busy."
+     ]
+    },
+    {
+     "id": "gas",
+     "ask": "Can you smell gas?",
+     "reveals": "flag:Gas Leak",
+     "yes": [
+      "Yes, there's a strong smell of gas.",
+      "Yes, I can smell gas."
+     ],
+     "no": [
+      "No, I can't smell any gas.",
+      "No, no gas."
+     ]
+    }
+   ],
+   "advice": "Keep well away from the building and do not go inside or try to dig. Stop others going near it. If you can smell gas, do not use a phone lighter or switch anything on near it. Crews are on the way."
+  },
+  "building-fire": {
+   "opening": [
+    "There's a fire in a building, there's loads of smoke!",
+    "Our neighbour's house is on fire!"
+   ],
+   "happened": [
+    "A building is on fire.",
+    "There is smoke and flames coming from a building."
+   ],
+   "follow": [
+    {
+     "id": "btype",
+     "ask": "What type of building?",
+     "say": [
+      "It's a house.",
+      "It's a shop with flats above.",
+      "It's a small factory unit."
+     ]
+    },
+    {
+     "id": "floor",
+     "ask": "Which floor is the fire on?",
+     "say": [
+      "The ground floor.",
+      "The first floor.",
+      "I think it's in the kitchen at the back."
+     ]
+    },
+    {
+     "id": "people",
+     "ask": "How many people are inside, and where?",
+     "reveals": "inside",
+     "yes": [
+      "There are two people upstairs, they can't get out!",
+      "One person is still inside, on the first floor."
+     ],
+     "no": [
+      "Nobody, everyone is out and we've counted.",
+      "Nobody is inside, they're all standing outside."
+     ]
+    }
+   ],
+   "advice": "Get out and stay out. Do not go back in for any reason. Close doors behind you if it is safe to, and keep clear of the building. Crews are on the way."
+  },
+  "industrial-fire": {
+   "opening": [
+    "There's a big fire at a unit on the industrial estate!"
+   ],
+   "happened": [
+    "A large fire at an industrial site."
+   ],
+   "follow": [
+    {
+     "id": "made",
+     "ask": "What is made or stored there?",
+     "say": [
+      "They store pallets and packaging.",
+      "It's a fuel depot, I think.",
+      "It's a paint and chemical store."
+     ]
+    },
+    {
+     "id": "hazard",
+     "ask": "Are there gas cylinders or chemicals?",
+     "reveals": "flag:Gas Cylinders|Chemicals",
+     "yes": [
+      "Yes, there are gas cylinders stacked outside.",
+      "Yes, there are chemical drums by the door."
+     ],
+     "no": [
+      "No, nothing like that that I can see.",
+      "Not that I know of."
+     ]
+    },
+    {
+     "id": "counted",
+     "ask": "Is everyone accounted for?",
+     "say": [
+      "Yes, everyone is out.",
+      "We're still checking the roll call.",
+      "I think so, the manager is counting."
+     ]
+    }
+   ],
+   "advice": "Move upwind and well away from the site. Do not breathe the smoke. Keep everyone back and tell the crews about anything stored there when they arrive."
+  },
+  "hazmat": {
+   "opening": [
+    "There's some kind of chemical spill and it smells awful!"
+   ],
+   "happened": [
+    "A chemical spill, with a strong smell."
+   ],
+   "follow": [
+    {
+     "id": "what",
+     "ask": "What is the substance?",
+     "say": [
+      "I don't know, it's a clear liquid in a drum.",
+      "It says it's a cleaning chemical.",
+      "A yellow powder from a split bag."
+     ]
+    },
+    {
+     "id": "leak",
+     "ask": "Is it leaking or giving off fumes?",
+     "say": [
+      "It's leaking across the floor and there are fumes.",
+      "It's giving off a smell but not leaking much."
+     ]
+    },
+    {
+     "id": "touched",
+     "ask": "Has anyone touched or breathed it in?",
+     "say": [
+      "One of our staff is coughing.",
+      "No, we all got out straight away.",
+      "A man says his eyes are stinging."
+     ]
+    }
+   ],
+   "advice": "Move away upwind and keep others back. Do not touch the substance or breathe the fumes. Wash any skin that touched it with plenty of water if it is safe to. Crews are on the way."
+  },
+  "height-rescue": {
+   "opening": [
+    "There's someone stuck up high and they can't get down!"
+   ],
+   "happened": [
+    "A person is stuck at height and needs rescuing."
+   ],
+   "follow": [
+    {
+     "id": "high",
+     "ask": "How high up are they?",
+     "say": [
+      "About ten metres up, on a ledge.",
+      "On a roof, third floor height.",
+      "Halfway up a crane."
+     ]
+    },
+    {
+     "id": "injured",
+     "ask": "Are they injured or stuck?",
+     "say": [
+      "They're stuck and frightened but not hurt.",
+      "They seem to be hurt, they're holding their arm."
+     ]
+    },
+    {
+     "id": "fall",
+     "ask": "Could they fall?",
+     "say": [
+      "Yes, it's very narrow.",
+      "I don't think so, they're sitting down."
+     ]
+    }
+   ],
+   "advice": "Tell the person to stay still and not to try to climb down. Keep people away from underneath. Stay in sight of them and keep talking to them."
+  },
+  "vehicle-fire": {
+   "opening": [
+    "A car is on fire at the side of the road!"
+   ],
+   "happened": [
+    "A vehicle is on fire."
+   ],
+   "follow": [
+    {
+     "id": "vtype",
+     "ask": "What type of vehicle?",
+     "say": [
+      "A car.",
+      "A white van.",
+      "A lorry."
+     ]
+    },
+    {
+     "id": "near",
+     "ask": "Is it near a building?",
+     "say": [
+      "No, it's by itself on the road.",
+      "It's parked close to a house.",
+      "It's in a car park, near other cars."
+     ]
+    },
+    {
+     "id": "kind",
+     "ask": "Is it electric, gas or carrying a load?",
+     "reveals": "flag:Electric Vehicle|Gas Cylinders",
+     "yes": [
+      "It's an electric car, I think.",
+      "It's carrying gas bottles."
+     ],
+     "no": [
+      "No, a normal petrol car.",
+      "No, it's empty."
+     ]
+    }
+   ],
+   "advice": "Keep well away from the vehicle, at least fifty metres if you can. Do not try to put it out. Stay clear of the smoke and keep others back."
+  },
+  "wildfire": {
+   "opening": [
+    "There's a grass fire on the common and it's getting bigger!"
+   ],
+   "happened": [
+    "A fire in grass or scrub."
+   ],
+   "follow": [
+    {
+     "id": "size",
+     "ask": "How big is the area?",
+     "say": [
+      "About the size of a football pitch.",
+      "It's a few metres wide at the moment.",
+      "A large patch, it's growing fast."
+     ]
+    },
+    {
+     "id": "homes",
+     "ask": "Is it moving towards homes or roads?",
+     "reveals": "homes",
+     "yes": [
+      "Yes, it's heading towards the houses.",
+      "Yes, it's moving towards the road."
+     ],
+     "no": [
+      "No, it's burning away from the houses.",
+      "No, it's in the middle of the field."
+     ]
+    },
+    {
+     "id": "reach",
+     "ask": "Can vehicles reach it?",
+     "say": [
+      "Yes, there's a track you can drive down.",
+      "Only on foot, it's quite rough ground."
+     ]
+    }
+   ],
+   "advice": "Move away from the fire and upwind. Do not try to fight it. Keep people and pets away, and tell the crews if the track is blocked."
+  },
+  "fire-alarm": {
+   "opening": [
+    "The fire alarm is going off at the building and we don't know why."
+   ],
+   "happened": [
+    "A fire alarm is sounding."
+   ],
+   "follow": [
+    {
+     "id": "smoke",
+     "ask": "Can you see or smell smoke?",
+     "reveals": "smoke",
+     "yes": [
+      "Yes, I can smell burning near the kitchen.",
+      "Yes, there's a bit of smoke in the corridor."
+     ],
+     "no": [
+      "No, I can't see or smell anything.",
+      "No smoke, it's just the alarm."
+     ]
+    },
+    {
+     "id": "btype",
+     "ask": "What type of building?",
+     "say": [
+      "It's an office block.",
+      "It's a care home.",
+      "It's a block of flats."
+     ]
+    },
+    {
+     "id": "left",
+     "ask": "Has everyone left?",
+     "say": [
+      "Yes, everybody is outside.",
+      "Most people are out, we're counting."
+     ]
+    }
+   ],
+   "advice": "Leave the building by the nearest exit and do not go back in. Gather at the assembly point and do not use the lifts."
+  },
+  "flooding": {
+   "opening": [
+    "Water is pouring into the house, it's flooding!"
+   ],
+   "happened": [
+    "Flooding in a property."
+   ],
+   "follow": [
+    {
+     "id": "deep",
+     "ask": "How deep is the water?",
+     "say": [
+      "About ankle deep.",
+      "Up to my knees in the kitchen.",
+      "It's just the carpet so far."
+     ]
+    },
+    {
+     "id": "electrics",
+     "ask": "Is it near electrics?",
+     "say": [
+      "Yes, near the sockets.",
+      "No, not as far as I can see."
+     ]
+    },
+    {
+     "id": "cutoff",
+     "ask": "Is anyone unable to get out?",
+     "reveals": "cutoff",
+     "yes": [
+      "Yes, my elderly neighbour can't get out of the back room.",
+      "Yes, someone is stuck upstairs and the stairs are flooded."
+     ],
+     "no": [
+      "No, everyone is out.",
+      "No, we can all get out."
+     ]
+    }
+   ],
+   "advice": "Keep away from electrics and do not touch anything electric standing in water. Move upstairs or somewhere safe if you need to. If you can, switch off the water at the stop tap."
+  },
+  "stuck-lift": {
+   "opening": [
+    "Some people are stuck in a lift and the alarm button isn't working."
+   ],
+   "happened": [
+    "People are stuck in a lift."
+   ],
+   "follow": [
+    {
+     "id": "people",
+     "ask": "How many people are inside?",
+     "say": [
+      "Two people.",
+      "Three of us, it's just stopped.",
+      "One lady on her own."
+     ]
+    },
+    {
+     "id": "unwell",
+     "ask": "Is anyone unwell?",
+     "reveals": "unwell",
+     "yes": [
+      "Yes, one lady feels faint and is struggling to breathe.",
+      "Yes, a man says he's having chest pain."
+     ],
+     "no": [
+      "No, everyone is okay, just fed up.",
+      "No, nobody is unwell."
+     ]
+    },
+    {
+     "id": "floor",
+     "ask": "Which floor is it on?",
+     "say": [
+      "Between the second and third floors.",
+      "It's stopped at the fourth floor.",
+      "Somewhere near the ground floor."
+     ]
+    }
+   ],
+   "advice": "Stay calm and do not try to force the doors or climb out. Stay in the lift and keep talking to the people inside. Crews are on the way."
+  },
+  "bin-fire": {
+   "opening": [
+    "There's a bin on fire outside."
+   ],
+   "happened": [
+    "A bin is on fire."
+   ],
+   "follow": [
+    {
+     "id": "against",
+     "ask": "Is it against a building or vehicle?",
+     "reveals": "against",
+     "yes": [
+      "Yes, it's right up against the side of the building.",
+      "Yes, it's next to a parked car."
+     ],
+     "no": [
+      "No, it's out on its own.",
+      "No, nowhere near anything."
+     ]
+    },
+    {
+     "id": "inside",
+     "ask": "What is in it?",
+     "say": [
+      "Just rubbish.",
+      "Cardboard and wood.",
+      "I don't know, it's full of black smoke."
+     ]
+    }
+   ],
+   "advice": "Keep well back and do not try to put it out. Keep other people away and make sure nothing is parked next to it."
+  },
+  "animal-rescue": {
+   "opening": [
+    "There's an animal stuck and we can't get it out!"
+   ],
+   "happened": [
+    "An animal is stuck and needs rescuing."
+   ],
+   "follow": [
+    {
+     "id": "animal",
+     "ask": "What animal is it?",
+     "say": [
+      "A horse stuck in a ditch.",
+      "A cat up a tree.",
+      "A dog stuck in some railings."
+     ]
+    },
+    {
+     "id": "where",
+     "ask": "Where is it stuck?",
+     "say": [
+      "In a muddy ditch.",
+      "About five metres up a tree.",
+      "Between two metal railings."
+     ]
+    },
+    {
+     "id": "danger",
+     "ask": "Is it in danger or distress?",
+     "say": [
+      "It's very frightened and struggling.",
+      "It's calm but it can't get out."
+     ]
+    }
+   ],
+   "advice": "Do not try to rescue it yourself and keep other people away from it. Keep dogs and children back. Crews are on the way."
+  }
+ },
+ "name": {
+  "safe": [
+   "I'm outside, in the road, we're safe.",
+   "Yes, I'm standing outside, we're a safe distance away.",
+   "Yes, I've moved to the car park."
+  ],
+  "unsafe": [
+   "I'm still a bit close, but I'll move back.",
+   "Not really, we're close to it, but I'll move."
+  ]
+ },
+ "replies": {
+  "trapped": {
+   "yes": [
+    "Yes, someone is trapped!",
+    "Yes, there's somebody still inside, please be quick!",
+    "Yes, a person can't get out."
+   ],
+   "no": [
+    "No, nobody is trapped.",
+    "No, everyone is out.",
+    "No, not that I can see."
+   ],
+   "lift": [
+    "Yes, a few people are stuck in the lift, but they're not in danger."
+   ]
+  },
+  "hurt": {
+   "yes": [
+    "Yes, someone is hurt.",
+    "Yes, one person has been hurt, they need an ambulance.",
+    "Yes, there's an injured person."
+   ],
+   "no": [
+    "No, nobody is hurt.",
+    "No, no injuries that I can see.",
+    "No, everyone seems fine."
+   ]
+  },
+  "spread": {
+   "spreading": [
+    "Yes, it's spreading quickly.",
+    "Yes, it's getting bigger all the time."
+   ],
+   "still": [
+    "No, it doesn't seem to be spreading.",
+    "It's staying where it is for now."
+   ],
+   "danger": [
+    "There are some dangerous things nearby.",
+    "Yes, there's something dangerous close by."
+   ],
+   "clear": [
+    "No, nothing dangerous that I can see."
+   ]
+  }
+ }
+}

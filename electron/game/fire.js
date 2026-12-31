@@ -57,21 +57,21 @@ const methods = {
       return this.createFireIncident(t, addr);
     } finally { this._firePending--; }
   },
-  createFireIncident(t, addr) {
-    const s = this.s, d = new Date(s.clock.sim), g = GR[t.grade], year = d.getFullYear();
+  createFireIncident(t, addr, opts = {}) {
+    const s = this.s, d = new Date(s.clock.sim), g = GR[opts.grade || t.grade], year = d.getFullYear();
     const code = `${String(d.getDate()).padStart(2, '0')}${String(d.getMonth() + 1).padStart(2, '0')}${year}`;
-    const caller = NAMES.person(Math.random() < 0.5 ? 'm' : 'f', Math.round(rnd(22, 70)), year, null).name;
+    const caller = opts.callerName || NAMES.person(Math.random() < 0.5 ? 'm' : 'f', Math.round(rnd(22, 70)), year, null).name;
     const flags = []; if (t.persons) flags.push('Persons Reported');
-    for (const [h, p] of t.hazards || []) if (Math.random() < p) flags.push(h);
+    if (!opts.fromCall) for (const [h, p] of t.hazards || []) if (Math.random() < p) flags.push(h);   // a call-taker finds hazards by asking
     const attend = t.attend.map((x) => ({ ...x }));
     const inc = {
-      id: `${code}(${String(s.seq.incident++).padStart(4, '0')})`, service: 'fire', services: ['FIRE'], category: g.cat, grade: t.grade, typeId: t.id,
+      id: `${code}(${String(s.seq.incident++).padStart(4, '0')})`, service: 'fire', services: ['FIRE'], category: GR[opts.grade || t.grade].cat, grade: opts.grade || t.grade, typeId: t.id,
       location: addr.text, lat: addr.lat, lng: addr.lng, status: 'UNALLOCATED', createdAt: s.clock.sim, complaint: t.label, patient: null,
-      callerNumber: '07' + String(Math.floor(Math.random() * 1e9)).padStart(9, '0'),
+      callerNumber: opts.callerNumber || '07' + String(Math.floor(Math.random() * 1e9)).padStart(9, '0'),
       firstArrivalAt: 0, responseSec: 0, targetMet: null, outcome: null, conveyingBy: null, hospital: null, closedAt: 0,
       callTaker: s.operator?.id ? `Operator ${s.operator.id}` : 'Operator', timeline: [], callAt: s.clock.sim, detAt: 0, cbAt: 0,
       personsReported: !!t.persons, attend, required: attend.reduce((a, x) => a + x.n, 0), workMin: Math.round(rnd(t.workMin[0], t.workMin[1])), workDone: 0,
-      details: { callType: t.label, description: t.description, callerName: caller, callerType: 'Member of the public', flags, hazards: flags.filter((f) => f !== 'Persons Reported').join(', '), when: 'Just now', autoTaken: true },
+      details: { callType: t.label, description: t.description, callerName: caller, callerType: 'Member of the public', flags, hazards: flags.filter((f) => f !== 'Persons Reported').join(', '), when: 'Just now', autoTaken: !opts.fromCall },
     };
     const dup = s.incidents.find((o) => o.status !== 'CLEARED' && o.service === 'fire' && hav(o.lat, o.lng, inc.lat, inc.lng) < 120 && s.clock.sim - o.createdAt < 60 * MIN);
     this.tl(inc, `Incident ${inc.id} created as ${g.name} (${t.label})`);
@@ -80,13 +80,13 @@ const methods = {
     this.earn(s.rules.creditsPerCall); s.stats.callsHandled++;
     this.log('info', `Incident ${inc.id} created: Fire, ${g.name}, ${t.label}, ${addr.text}.`);
     this.alert('call', { title: 'NEW FIRE CALL', incidentId: inc.id });
-    if (t.link) this.createLinkedAmbulance(inc, t);
+    if (t.link && !opts.noLink) this.createLinkedAmbulance(inc, t);
     return inc;
   },
   /** A fire job with people hurt or trapped also creates an ambulance incident at the same address. Each has its own stack,
    *  target and credits. The two are marked as linked. Needs an ambulance station that covers the area. */
-  createLinkedAmbulance(fireInc, t) {
-    const L = t.link, hasAmb = this.s.stations.some((x) => (x.service || 'ambulance') === 'ambulance');
+  createLinkedAmbulance(fireInc, t, link = null) {
+    const L = link || t.link, hasAmb = this.s.stations.some((x) => (x.service || 'ambulance') === 'ambulance');
     if (!hasAmb) { this.tl(fireInc, 'No ambulance cover, so no linked ambulance incident was created'); return null; }
     const amb = this.createIncident({
       category: L.category, addr: { lat: fireInc.lat, lng: fireInc.lng, text: fireInc.location }, complaint: L.complaint,

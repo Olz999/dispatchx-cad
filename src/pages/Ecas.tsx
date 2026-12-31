@@ -4,6 +4,8 @@ import { act, mmss, useTicker } from '../store';
 import { Icon, toast, ask } from '../ui';
 import BANK from '../shared/triage-bank.json';
 import { findGroup } from '../catalogue';
+import { ServiceChoice, FireWizard, FireSummary } from './EcasFire';
+import { hasFire } from '../serviceView';
 
 const B: any = BANK;
 const CAT_TEXT = ['', 'Life-threatening', 'Emergency', 'Urgent', 'Less urgent', 'Healthcare professional admission, patient needs hospital transport', 'Alternative community pathway, no ambulance response'];
@@ -25,7 +27,7 @@ function Transcript({ c }: { c: any }) {
   );
 }
 
-function AskRow({ c, k, text, locked }: { c: any; k: string; text: string; locked?: boolean }) {
+export function AskRow({ c, k, text, locked }: { c: any; k: string; text: string; locked?: boolean }) {
   const asked = c.t.asked[k];
   return (
     <button className={'qrow' + (asked ? ' done' : '') + (locked ? ' locked' : '')} disabled={locked || asked} onClick={() => act({ type: 'CALL_ASK', id: c.id, qid: k })}>
@@ -150,6 +152,7 @@ export default function Ecas({ g, id, onClose }: { g: any; id: string; onClose: 
   const [tab, setTab] = useState<'details' | 'triage' | 'complete'>('triage');
   const [busy, setBusy] = useState(false);
   if (!c || !c.t) return (<div className="page"><p className="empty">This call has ended.</p><button className="btn" onClick={onClose}>Back to the queue</button></div>);
+  const fireCall = c.t.service === 'fire', pickSvc = c.t.service === null;
   const f = { name: c.t.said.name || (c.t.asked.name ? 'Unknown' : ''), dob: c.t.said.dob || '', address: c.t.said.address || '', happened: c.t.said.happened || '' };
   const secs = (Date.now() - (c.answeredAt || Date.now())) / 1000;
   const create = async () => {
@@ -163,7 +166,7 @@ export default function Ecas({ g, id, onClose }: { g: any; id: string; onClose: 
       <div className="row between">
         <div><a className="back" href="#/calls" onClick={(e) => { e.preventDefault(); onClose(); }}>← Call queue</a>
           <h1 style={{ margin: '4px 0 0' }}>Emergency Call Assessment System: 999 <span className="mode">{g.calls.mode === 'manual' ? 'MANUAL MODE' : 'AUTO MODE'}</span></h1>
-          <p className="sub" style={{ margin: 0 }}>Eligible services: Ambulance</p></div>
+          <p className="sub" style={{ margin: 0 }}>Eligible services: Ambulance{hasFire(g) ? ', Fire' : ''}</p></div>
         <div className="row" style={{ gap: 8 }}>
           <div className="seg">{['manual', 'auto'].map((m) => <button key={m} className={g.calls.mode === m ? 'on' : ''} onClick={() => act({ type: 'CALL_MODE_SET', mode: m })}>{m === 'manual' ? 'Manual' : 'Auto'}</button>)}</div>
           <button className={'btn' + (c.hold ? ' primary' : '')} onClick={() => act({ type: 'CALL_HOLD', id: c.id, hold: !c.hold })}>{c.hold ? 'Resume call' : 'Hold'}</button>
@@ -179,9 +182,21 @@ export default function Ecas({ g, id, onClose }: { g: any; id: string; onClose: 
         {([['details', 'Incident Details'], ['triage', 'Pathway Triage'], ['complete', 'Complete Call']] as const).map(([k, l]) => (
           <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>))}
       </div>
-      {tab === 'triage' && <div className="ecas-grid"><Transcript c={c} /><Wizard c={c} onEnd={() => setTab('complete')} /></div>}
-      {tab === 'details' && <div className="ecas-grid one"><div>{<Summary c={c} f={f} />}</div></div>}
-      {tab === 'complete' && (
+      {tab === 'triage' && <div className="ecas-grid"><Transcript c={c} />{pickSvc ? <ServiceChoice c={c} /> : fireCall ? <FireWizard g={g} c={c} onEnd={() => setTab('complete')} /> : <Wizard c={c} onEnd={() => setTab('complete')} />}</div>}
+      {tab === 'details' && <div className="ecas-grid one"><div>{fireCall ? <FireSummary g={g} c={c} /> : pickSvc ? <p className="empty">Choose the service first.</p> : <Summary c={c} f={f} />}</div></div>}
+      {tab === 'complete' && fireCall && (
+        <div className="ecas-grid">
+          <div><FireSummary g={g} c={c} /></div>
+          <div className="card">
+            <div className="ecas-h">CALL ACTIONS</div>
+            <p className="sub">The fire incident already exists, so crews can be sent. End the call when you have everything you need.</p>
+            {!c.incidentId && <div className="alertbox"><Icon n="warn" size={15} /> Ask for the address and what has happened first.</div>}
+            <button className="btn primary wide big" disabled={!c.incidentId || busy} onClick={async () => { setBusy(true); const r = await act({ type: 'CALL_COMPLETE', id: c.id }); setBusy(false); if (r?.ok) { toast('ok', `Fire incident ${r.incidentId} is on the stack.`); onClose(); } else toast('error', r?.error || 'Could not end the call.'); }}>{busy ? 'Ending…' : 'End Call'}</button>
+            <button className="btn wide" style={{ marginTop: 8 }} onClick={() => setTab('triage')}>← Back to triage</button>
+          </div>
+        </div>
+      )}
+      {tab === 'complete' && !fireCall && (
         <div className="ecas-grid">
           <div><Summary c={c} f={f} /></div>
           <div className="card">

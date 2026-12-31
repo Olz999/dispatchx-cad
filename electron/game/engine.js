@@ -230,7 +230,7 @@ class Engine {
   // The same event for the same incident or resource is not repeated within five seconds, and bursts of toasts are combined.
   callEnded(c, outcome, incidentId = '') {
     const h = (this.s.calls.history ||= []);
-    h.unshift({ id: c.id, number: c.number, at: Date.now(), startedAt: c.createdAt, outcome, incidentId, nature: (c.truth && c.truth.group && TRI.group(c.truth.group) ? TRI.group(c.truth.group).label : '') });
+    h.unshift({ id: c.id, number: c.number, at: Date.now(), startedAt: c.createdAt, outcome, incidentId, nature: (c.truth && c.truth.group && this.groupSpec(c.truth.group) ? this.groupSpec(c.truth.group).label : '') });
     if (h.length > 100) h.length = 100;
   }
   alert(kind, p = {}) {
@@ -376,13 +376,14 @@ class Engine {
   }
   generateCalls(dtSimSec) {
     const cg = this.s.calls;
-    if (cg.autoTaking || cg.mode === 'auto' || cg.backgroundAuto) this.generateFireCalls(dtSimSec);   // extra fire calls once a fire station is built
-    if (cg.autoTaking) { this.generateAutoCalls(dtSimSec); return; }
+    if (cg.autoTaking) { this.generateFireCalls(dtSimSec); this.generateAutoCalls(dtSimSec); return; }   // Auto Call Taking makes fire incidents directly
     if (!(cg.mode === 'auto' || cg.backgroundAuto)) return;
     let lambda = this.rate() * dtSimSec / 3600;
     while (lambda > 0) { if (Math.random() < Math.min(1, lambda)) this.spawnCall(); lambda -= 1; }
+    // Fire calls ring in alongside the ambulance ones, only once a fire station that takes calls is owned.
+    if (this.fireOwned()) { let lf = this.rate() * dtSimSec / 3600 * 0.35; while (lf > 0) { if (Math.random() < Math.min(1, lf)) this.spawnCall('fire'); lf -= 1; } }
   }
-  spawnCall() {
+  spawnCall(service = 'ambulance') {
     const cg = this.s.calls;
     if (cg.queue.filter((c) => c.state === 'ringing').length >= cg.maxRinging) return null;
     const d = new Date(this.s.clock.sim);
@@ -392,6 +393,14 @@ class Engine {
       number: '07' + String(Math.floor(Math.random() * 1e9)).padStart(9, '0'),
       createdAt: Date.now(), state: 'ringing',
     };
+    if (service === 'fire' && this.fireOwned()) {
+      const ft = this.pickFireType();
+      if (ft) {
+        cg.queue.push(call); call.pretruth = this.fireCallTruth(ft);
+        this.addressNow({ group: ft.id }).then((a) => { call.pre = a; }).catch(() => {});
+        return call;
+      }
+    }
     cg.queue.push(call);
     // Work out where this call is from now, in the background, so it is ready when the call is answered.
     call.pretruth = this.newTruth();   // decided now, so the caller's location can suit what is wrong (collisions happen on main roads)
@@ -993,7 +1002,7 @@ class Engine {
         if (auto) { const { quiet, surge, ...au } = auto; s.calls.auto = { ...s.calls.auto, ...au }; if (quiet) s.calls.auto.quiet = { ...(s.calls.auto.quiet || {}), ...quiet }; if (surge) s.calls.auto.surge = { ...(s.calls.auto.surge || {}), ...surge }; }
         return { ok: true };
       }
-      case 'CALL_GENERATE': if (s.calls.autoTaking) return { ok: !!(await this.spawnAutoIncident()) }; return { ok: !!this.spawnCall() };
+      case 'CALL_GENERATE': if (s.calls.autoTaking) return { ok: !!(await this.spawnAutoIncident()) }; return { ok: !!this.spawnCall(a.service === 'fire' || (!a.service && this.fireOwned() && Math.random() < 0.26) ? 'fire' : 'ambulance') };
       case 'CALL_EVENT': return this.callEvent(a.kind);
       case 'CALL_ANSWER': {
         const c = s.calls.queue.find((x) => x.id === a.id); if (!c) return { ok: false };
@@ -1001,14 +1010,29 @@ class Engine {
         if (c.state !== 'active') {
           c.state = 'active'; c.answeredAt = Date.now(); c.answeredSim = s.clock.sim;
           c.truth = c.pretruth || this.newTruth(); delete c.pretruth;
-          c.transcript = [{ who: 'caller', text: TRI.openingLine(c.truth) }];
           c.t = { rec: {}, asked: {}, said: {}, bridged: false, advised: false };
-          await this.askQ(c, 'breathing');       // the standard greeting is the first question
+          if (this.fireOwned()) {
+            // With a fire station, every call starts by finding out which service is needed.
+            c.t.service = null;
+            c.transcript = [{ who: 'me', text: require('../../src/shared/fire-calls.json').service.ask }, { who: 'caller', text: this.fireServiceLine(c.truth) }];
+          } else {
+            c.transcript = [{ who: 'caller', text: TRI.openingLine(c.truth) }];
+            await this.askQ(c, 'breathing');       // the standard greeting is the first question
+          }
         }
         return { ok: true };
       }
       case 'CALL_HOLD': { const c = s.calls.queue.find((x) => x.id === a.id); if (c) c.hold = !!a.hold; return { ok: !!c }; }
-      case 'CALL_ASK': { const c = s.calls.queue.find((x) => x.id === a.id); if (!c || !c.truth) return { ok: false }; return this.askQ(c, String(a.qid)); }
+      case 'CALL_SERVICE': {
+        const c = s.calls.queue.find((x) => x.id === a.id); if (!c || !c.t || c.t.service !== null) return { ok: false };
+        const SC = require('../../src/shared/fire-calls.json').service, want = c.truth.service === 'fire' ? 'fire' : 'ambulance', got = a.service === 'fire' ? 'fire' : 'ambulance', name = { fire: 'Fire', ambulance: 'Ambulance' };
+        if (got !== want) { c.transcript.push({ who: 'me', text: `${name[got]} service, what has happened?` }, { who: 'caller', text: pick(SC.wrong).replace(/\{svc\}/g, name[want]) }); return { ok: false, error: `The caller needs the ${name[want]} service.` }; }
+        c.t.service = want; c.transcript.push({ who: 'me', text: SC.connect[want] });
+        if (want === 'fire') c.transcript.push({ who: 'caller', text: pick(require('../../src/shared/fire-calls.json').types[c.truth.group].opening) });
+        else { c.transcript.push({ who: 'caller', text: TRI.openingLine(c.truth) }); await this.askQ(c, 'breathing'); }
+        return { ok: true };
+      }
+      case 'CALL_ASK': { const c = s.calls.queue.find((x) => x.id === a.id); if (!c || !c.truth || (c.t && c.t.service === null)) return { ok: false }; if (c.truth.service === 'fire') return this.fireAsk(c, String(a.qid)); return this.askQ(c, String(a.qid)); }
       case 'CALL_RECORD': {
         const c = s.calls.queue.find((x) => x.id === a.id); if (!c || !c.t) return { ok: false };
         c.t.rec[a.qid] = a.value;
@@ -1020,10 +1044,16 @@ class Engine {
         if (!c.t.bridged) { c.t.bridged = true; c.transcript.push({ who: 'me', text: TRI.BANK.core.bridge }, { who: 'caller', text: 'Okay, just please hurry. What else do you need to know?' }); }
         return { ok: true };
       }
-      case 'CALL_DISPOSE': { const c = s.calls.queue.find((x) => x.id === a.id); if (!c || !c.t) return { ok: false }; c.disposition = TRI.dispose(c); return { ok: true, disposition: c.disposition }; }
+      case 'CALL_DISPOSE': { const c = s.calls.queue.find((x) => x.id === a.id); if (!c || !c.t) return { ok: false }; if (c.truth.service === 'fire') { c.t.determined = true; await this.fireSync(c); return { ok: true, disposition: c.disposition }; } c.disposition = TRI.dispose(c); return { ok: true, disposition: c.disposition }; }
       case 'CALL_ADVISED': { const c = s.calls.queue.find((x) => x.id === a.id); if (c && c.t && !c.t.advised) { c.t.advised = true; c.transcript.push({ who: 'me', text: c.disposition?.advice || '' }); } return { ok: !!c }; }
       case 'CALL_COMPLETE': {
         const c = s.calls.queue.find((x) => x.id === a.id); if (!c || !c.truth || c.busy) return { ok: false, error: 'This call cannot be completed.' };
+        if (c.truth.service === 'fire') {
+          if (!c.incidentId) return { ok: false, error: 'Ask for the address and what has happened first.' };
+          await this.fireSync(c); this.callEnded(c, 'Incident created', c.incidentId);
+          s.calls.queue = s.calls.queue.filter((x) => x.id !== a.id);
+          return { ok: true, incidentId: c.incidentId };
+        }
         if (!c.disposition) c.disposition = TRI.dispose(c);
         c.busy = true;
         const f = a.fields || {};
@@ -1166,5 +1196,6 @@ require('./autocall').install(Engine);
 require('./autoalloc').install(Engine);
 require('./services').install(Engine);
 require('./fire').install(Engine);
+require('./firecall').install(Engine);
 require('./ssp').install(Engine); require('./catalogue').install(Engine);
 module.exports = { Engine };
