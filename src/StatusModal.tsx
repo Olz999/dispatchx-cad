@@ -10,6 +10,8 @@ const TILES: [string, string, string][] = [
   ['TRANSPORTING', '#6b7280', 'Set automatically when the resource leaves scene with a patient for hospital.'],
   ['AT HOSPITAL', '#6b7280', 'Set automatically when the resource arrives at hospital.'],
   ['HANDOVER', '#6b7280', 'Set automatically after the arrival time at hospital, while the patient is handed over.'],
+  ['AT CUSTODY', '#6b7280', 'Police only. Set automatically when the vehicle arrives at a Custody Suite. It waits here if the suite has no free cell.'],
+  ['BOOKING IN', '#6b7280', 'Police only. Set automatically while the prisoner is booked in to a cell.'],
   ['TO POST', '#ffdd00', 'Sends the resource to a standby post. You will choose which post next.'],
   ['AT POST', '#fdf6c3', 'The resource is waiting at a post. Choose this to return a resource to service from out of service, or to end a meal break.'],
   ['MEAL BREAK', '#111827', 'The crew take a 30 minute meal break. They are not available until it ends, or you recall them.'],

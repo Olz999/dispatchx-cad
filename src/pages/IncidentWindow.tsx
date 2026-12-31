@@ -2,6 +2,7 @@ import { CAT_COLOURS, catName, catShort } from '../themes';
 import { useEffect, useState } from 'react';
 import { act, simNow, useTicker, mmss, hhmmss, fmtClock, TZ, getState } from '../store';
 import { TransportPanel } from '../TransportFlow';
+import { CustodyPanel } from '../CustodyFlow';
 import { Icon, openIncident, requestAllocate, requestStandDown, statusLabel, statusText, TYPE_NAME, canDrag, Modal, toast } from '../ui';
 
 const CATC = CAT_COLOURS;
@@ -19,7 +20,7 @@ function splitAddress(loc: string) {
   const postcode = parts.length && pc.test(parts[parts.length - 1]) ? parts.pop() : '';
   return { street: parts[0] || '', town: parts[1] || '', postcode };
 }
-const FLAG_HOT = ['Persons Reported', 'Gas Cylinders', 'Chemicals', 'Electric Vehicle', 'Fuel Leak', 'Gas Leak', 'Smoke in Stairwell', 'Awaiting Essential Vehicle', 'Scene Unsafe', 'Weapons or Violence', 'Police Assistance Required', 'Fire Service Assistance Required', 'Access Difficult', 'Caller Unable to Access Patient', 'Multiple Casualties'];
+const FLAG_HOT = ['Persons Reported', 'Gas Cylinders', 'Chemicals', 'Electric Vehicle', 'Fuel Leak', 'Gas Leak', 'Smoke in Stairwell', 'Awaiting Essential Vehicle', 'Custody Decision Required', 'Police Van Required', 'Scene Unsafe', 'Weapons or Violence', 'Police Assistance Required', 'Fire Service Assistance Required', 'Access Difficult', 'Caller Unable to Access Patient', 'Multiple Casualties'];
 const FLAG_CLIN = ['Unconscious', 'Not Breathing Normally', 'Abnormal Breathing', 'Condition Unknown', 'Clinical Update Received', 'Pregnant', 'Neonatal', 'Infant'];
 function Flags({ list }: { list: string[] }) {
   if (!list || !list.length) return null;
@@ -58,15 +59,21 @@ function Details({ inc }: any) {
 
 // Countdown shown beside a crew that is working a stage with a known end: on scene, at hospital or in handover.
 function timeLeft(r: any, inc: any, now: number) {
-  if (!['AT SCENE', 'AT HOSPITAL', 'HANDOVER'].includes(r.status)) return null;
+  if (!['AT SCENE', 'AT HOSPITAL', 'HANDOVER', 'AT CUSTODY', 'BOOKING IN'].includes(r.status)) return null;
   const txt = (t: string) => <span className="cdown"><Icon n="clock" size={12} /> {t}</span>;
   if (r.status === 'AT SCENE') {
+    if (inc.custodyState === 'pending') return txt('Awaiting custody decision');
+    if (inc.custodyState === 'custody' && !inc.conveyingBy && r.loadUntil) return <span className="cdown"><Icon n="clock" size={12} /> <b className="mono">{mmss(Math.max(0, (r.loadUntil - now) / 1000))}</b> until transporting</span>;
+    if (inc.custodyState === 'custody' && !inc.conveyingBy) return txt(inc.vanRequested ? 'Awaiting a Police Van' : 'Preparing for transport');
+    if (inc.custodyState === 'release') return <span className="cdown"><Icon n="clock" size={12} /> <b className="mono">{mmss(Math.max(0, (r.dwellUntil - now) / 1000))}</b> until clear</span>;
     if (inc.decision === 'pending') return txt('Awaiting transport decision');
     if (inc.decision === 'transport' && !inc.conveyingBy && r.type !== 'DCA') return txt('Awaiting transport vehicle');
     if (inc.decision === 'transport' && r.loadUntil) return <span className="cdown"><Icon n="clock" size={12} /> <b className="mono">{mmss(Math.max(0, (r.loadUntil - now) / 1000))}</b> until transporting</span>;
     if (inc.decision === 'discharge') return <span className="cdown"><Icon n="clock" size={12} /> <b className="mono">{mmss(Math.max(0, (r.dwellUntil - now) / 1000))}</b> until clear</span>;
     return <span className="cdown"><Icon n="clock" size={12} /> <b className="mono">{mmss(Math.max(0, (r.dwellUntil - now) / 1000))}</b> until assessment complete</span>;
   }
+  if (r.status === 'AT CUSTODY') return txt(r.cellsNeeded ? 'Waiting for a cell' : 'Arriving');
+  if (r.status === 'BOOKING IN') return <span className="cdown"><Icon n="clock" size={12} /> <b className="mono">{mmss(Math.max(0, (r.dwellUntil - now) / 1000))}</b> until booked in</span>;
   if (r.redirectTo) return txt('Being redirected to another hospital');
   return <span className="cdown"><Icon n="clock" size={12} /> <b className="mono">{mmss(Math.max(0, (r.dwellUntil - now) / 1000))}</b> {r.status === 'AT HOSPITAL' ? 'until handover' : 'until clear'}</span>;
 }
@@ -218,6 +225,7 @@ export default function IncidentWindow({ g, id }: { g: any; id: string }) {
       </div>
       <Flags list={inc.details?.flags} />
       <TransportPanel g={g} inc={inc} />
+      <CustodyPanel g={g} inc={inc} />
       <div className="iw-tabs">{TABS.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} style={tab === k ? { background: CATC[inc.category] } : undefined} onClick={() => setTab(k)}>{l.toUpperCase()}</button>)}</div>
       {tab === 'details' && <Details inc={inc} />}
       {tab === 'dispatch' && <Dispatch g={g} inc={inc} now={now} />}

@@ -100,10 +100,12 @@ const methods = {
     if (b.limit && this.s.stations.filter((x) => x.code === code).length >= b.limit) return { ok: false, error: `You can only have ${b.limit} ${b.name}.` };
     const bad = this.placeOk(lat, lng, 120, b.service || 'ambulance'); if (bad) return { ok: false, error: bad };
     const nm = this.cleanName(name) || `${b.name} ${this.s.stations.filter((x) => x.code === code).length + 1}`;
-    if (!this.spend(b.cost)) return { ok: false, error: `You need ${b.cost.toLocaleString('en-GB')} credits.` };
+    // Your first Custody Suite is free.
+    const cost = code === 'CUSTODY' && !this.s.stations.some((x) => x.code === 'CUSTODY') ? 0 : b.cost;
+    if (!this.spend(cost)) return { ok: false, error: `You need ${cost.toLocaleString('en-GB')} credits.` };
     const id = 'b' + (this.s.seq.building = (this.s.seq.building || 0) + 1);
     this.s.stations.push({ id, code, name: nm, lat, lng, type: b.service || 'ambulance', service: b.service || 'ambulance', spaces: b.spaces, upgrades: { parking: 0, wash: 0, fuel: 0, workshop: 0 } });
-    this.log('good', `Built ${nm} (${b.name}) for ${b.cost.toLocaleString('en-GB')} credits.`);
+    this.log('good', `Built ${nm} (${b.name}) for ${cost.toLocaleString('en-GB')} credits.`);
     // The first fire station that takes calls comes with one pump (a Water Pump if it is an On-Call Fire Station), free of charge.
     let starter = null;
     if (b.service === 'fire' && CAT.fire.starter.calls.includes(code) && !this.s.fireStarter) {
@@ -296,7 +298,7 @@ const methods = {
       const moving = r.status === 'MOBILE' || r.status === 'TRANSPORTING' || r.status === 'TO POST';
       if (moving) { r.fuel = Math.max(3, r.fuel - 0.6 * m); r.health = Math.max(5, r.health - 0.12 * m); r.clean = Math.max(5, r.clean - 0.1 * m); }
       else if (r.status === 'AT SCENE') r.clean = Math.max(5, r.clean - 0.2 * m);
-      else if (r.status === 'AT HOSPITAL' || r.status === 'HANDOVER') r.clean = Math.max(5, r.clean - 0.4 * m);
+      else if (r.status === 'AT HOSPITAL' || r.status === 'HANDOVER' || r.status === 'AT CUSTODY' || r.status === 'BOOKING IN') r.clean = Math.max(5, r.clean - 0.4 * m);
       const st = this.station(r); if (!st) continue; const u = st.upgrades || {};
       if (r.serviceUntil && r.status === 'OOS UNAVAILABLE' && r.serviceNote) {   // an automatic servicing stop from an older save: release it
         r.serviceUntil = 0; r.serviceFix = []; r.serviceNote = ''; r.status = 'AT POST'; r.oosReason = '';
@@ -313,7 +315,7 @@ const methods = {
     }
   },
 };
-const BUSY_NOW = new Set(['MOBILE', 'AT SCENE', 'TRANSPORTING', 'AT HOSPITAL', 'HANDOVER']);
+const BUSY_NOW = new Set(['MOBILE', 'AT SCENE', 'TRANSPORTING', 'AT HOSPITAL', 'HANDOVER', 'AT CUSTODY', 'BOOKING IN']);
 
 function install(Engine) { Object.assign(Engine.prototype, methods); }
 module.exports = { install, capsOf, current, nextStart, hhmm, ukMinutes, CAT };

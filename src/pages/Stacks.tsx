@@ -62,7 +62,9 @@ function StackTable({ g, stack, rows, now, onSelect, onDropRes }: any) {
 // ---- Which stacks the player wants to see. Saved with the player's settings, so every window agrees. ----
 const SORTS: [string, string][] = [['cat', 'Category, then oldest'], ['oldest', 'Oldest first'], ['newest', 'Newest first'], ['elapsed', 'Longest running'], ['location', 'Location A–Z']];
 const sorter = (sort: string, now: number) => (a: any, b: any) => sort === 'oldest' ? a.createdAt - b.createdAt : sort === 'newest' ? b.createdAt - a.createdAt : sort === 'elapsed' ? ((b.closedAt || now) - b.createdAt) - ((a.closedAt || now) - a.createdAt) : sort === 'location' ? String(a.location).localeCompare(String(b.location)) : a.category - b.category || a.createdAt - b.createdAt;
-const allOn = () => Object.fromEntries(STACKS.map((s) => [s.key, true]));
+// Police have one extra stack, for vehicles at a Custody Suite. It is kept here so ambulance and fire players never see it.
+const CUSTODY_STACK = { key: 'custody', label: 'At custody', statuses: ['AT CUSTODY'], empty: 'No vehicles are at a Custody Suite' };
+const allOn = () => Object.fromEntries([...STACKS, CUSTODY_STACK].map((s) => [s.key, true]));
 type View = { shown: Record<string, boolean>; sort: string; hideEmpty: boolean };
 const readView = (g: any): View => { const v = g.settings?.stacksView || {}; return { shown: { ...allOn(), ...(v.shown || {}) }, sort: v.sort || 'cat', hideEmpty: !!v.hideEmpty }; };
 const saveView = (v: View) => { setOpt('stacksView', v); act({ type: 'SETTINGS_SET', patch: { stacksView: v } }); };
@@ -76,7 +78,7 @@ export default function Stacks({ g, route }: { g: any; route: string }) {
   const now = simNow(g);
   const ord: string[] | null = g.settings?.stackOrder || null;
   const STK0 = ord ? [...STACKS].sort((a, b) => (ord.indexOf(a.key) + 99) % 99 - (ord.indexOf(b.key) + 99) % 99) : STACKS;
-  const STK = sv !== 'ambulance' ? STK0.filter((x) => x.key !== 'conveying' && x.key !== 'hospital') : STK0;   // fire crews do not convey
+  const STK = sv === 'ambulance' ? STK0 : sv === 'police' ? STK0.filter((x) => x.key !== 'hospital').flatMap((x) => x.key === 'conveying' ? [{ ...x, label: 'Transporting', empty: 'No prisoners are being transported' }, CUSTODY_STACK] : [x]) : STK0.filter((x) => x.key !== 'conveying' && x.key !== 'hospital');   // fire crews do not convey; police convey to custody
   const view: View = useOpt('stacksView', readView(g));
   const patch = (p: Partial<View>) => saveView({ ...view, ...p });
   const shownKeys = STK.filter((s) => view.shown[s.key]).map((s) => s.key);

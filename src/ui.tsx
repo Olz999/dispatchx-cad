@@ -7,7 +7,7 @@ export const ask = (msg: string) => (getState() as any)?.settings?.userPrefs?.co
 
 // ---------- status groups ----------
 export const FREE = new Set(['AT POST', 'TO POST', 'CLEAR', 'AVAILABLE']);
-export const BUSY = new Set(['ALLOCATED', 'MOBILE', 'AT SCENE', 'TRANSPORTING', 'AT HOSPITAL', 'HANDOVER']);
+export const BUSY = new Set(['ALLOCATED', 'MOBILE', 'AT SCENE', 'TRANSPORTING', 'AT HOSPITAL', 'HANDOVER', 'AT CUSTODY', 'BOOKING IN']);
 export const canDrag = (status: string) => FREE.has(status) || BUSY.has(status) || status === 'OOS AVAILABLE';
 /** Status text as shown to the player. A meal break counts down: X30, X29, X28... */
 export const statusText = (r: any, now: number) => r.status === 'MEAL BREAK' ? `MEAL BREAK (X${Math.max(0, Math.ceil((r.breakUntil - now) / 60000))})` : (r.status === 'OOS AVAILABLE' || r.status === 'OOS UNAVAILABLE') && r.oosReason ? `${r.status} - ${r.oosReason}` : r.status;

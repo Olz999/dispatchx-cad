@@ -111,12 +111,13 @@ function Vehicles({ g, sv }: any) {
   </>);
 }
 
+const bPrice = (g: any, b: any) => (b.code === 'CUSTODY' && !g.stations.some((s: any) => s.code === 'CUSTODY') ? 0 : b.cost);
 function Buildings({ g, sv }: any) {
   const [b, setB] = useState<any>(null);
   return (<>
     <div className="shop-grid">
       {CAT.buildings.filter((x: any) => svcOf(x) === sv).map((x: any) => {
-        const m = BLD[x.code], have = g.stations.filter((s: any) => s.code === x.code).length, maxed = x.limit && have >= x.limit;
+        const m = BLD[x.code], have = g.stations.filter((s: any) => s.code === x.code).length, maxed = x.limit && have >= x.limit, price = x.code === 'CUSTODY' && !have ? 0 : x.cost;   // your first Custody Suite is free
         const vehs = CAT.vehicles.filter((v: any) => v.at.includes(x.code));
         return (
           <div className={`card2 t-${m.tone}`} key={x.code}>
@@ -124,14 +125,14 @@ function Buildings({ g, sv }: any) {
             <div className="row2"><Badge tone={x.spaces ? m.tone : 'slate'} icon="parking">{x.spaces ? `${x.spaces} parking spaces` : 'No parking'}</Badge>{(x as any).cells && <Badge tone="slate" icon="lock">{(x as any).cells} cells</Badge>}{x.role && <Badge tone={x.role === 'calls' ? 'red' : x.role === 'specialist' ? 'indigo' : 'slate'} title={ROLE_NOTE[x.role]}>{x.role === 'calls' ? 'Takes calls' : x.role === 'specialist' ? 'Specialist calls' : 'Support only'}</Badge>}{have > 0 && <Badge tone="green" icon="ok">{have} built</Badge>}</div>
             {x.upgrades.length > 0 && <><div className="need">Upgrades available</div><div className="row2">{x.upgrades.map((u: string) => <Badge key={u} tone={UPG[u].tone} icon={UPG[u].icon}>{(CAT.buildingUpgrades as any)[u].name}</Badge>)}</div></>}
             {vehs.length > 0 && <div className="need"><Icon n="truck" size={12} /> Holds {vehs.length} vehicle type{vehs.length > 1 ? 's' : ''}: {vehs.map((v: any) => v.code).join(', ')}</div>}
-            <div className="foot"><span className="price"><Icon n="coins" size={16} />{x.cost ? n(x.cost) : 'Free'}</span>
-              <button className="btn primary" disabled={g.credits < x.cost || maxed} title={maxed ? 'You already have one' : ''} onClick={() => setB(x)}>{maxed ? 'Built' : g.credits < x.cost ? 'Too expensive' : 'Build'}</button></div>
+            <div className="foot"><span className="price"><Icon n="coins" size={16} />{price ? n(price) : 'Free'}{x.code === 'CUSTODY' && !have ? <small style={{ marginLeft: 6 }}>(your first one)</small> : null}</span>
+              <button className="btn primary" disabled={g.credits < price || maxed} title={maxed ? 'You already have one' : ''} onClick={() => setB(x)}>{maxed ? 'Built' : g.credits < price ? 'Too expensive' : 'Build'}</button></div>
           </div>);
       })}
     </div>
     {b && <PlaceMap g={g} title={`Build ${b.name}`} sub="Click the map where you want it. Choose a name, then review." defaultName={`${b.name} ${g.stations.filter((s: any) => s.code === b.code).length + 1}`}
-      confirmLabel={`Confirm and build${b.cost ? ` for ${n(b.cost)} credits` : ''}`} onClose={() => setB(null)}
-      summary={<><div className="kv"><span>Type</span><b>{b.name}</b></div><div className="kv"><span>Parking</span><b>{b.spaces} spaces</b></div>{b.service === 'fire' && CAT.fire.starter.calls.includes(b.code) && !g.fireStarter && <div className="kv"><span>Starter vehicle</span><b>{b.code === 'ON-CALL FS' ? 'One Water Pump, free' : 'One Rescue Pump, free'}</b></div>}{b.service === 'police' && (CAT as any).police.starter.calls.includes(b.code) && !g.policeStarter && <div className="kv"><span>Starter vehicles</span><b>Two Incident Response Vehicles, free</b></div>}{(b as any).cells ? <div className="kv"><span>Cells</span><b>{(b as any).cells}</b></div> : null}<Cost cost={b.cost} /><After g={g} cost={b.cost} /></>}
+      confirmLabel={`Confirm and build${bPrice(g, b) ? ` for ${n(bPrice(g, b))} credits` : ''}`} onClose={() => setB(null)}
+      summary={<><div className="kv"><span>Type</span><b>{b.name}</b></div><div className="kv"><span>Parking</span><b>{b.spaces} spaces</b></div>{b.service === 'fire' && CAT.fire.starter.calls.includes(b.code) && !g.fireStarter && <div className="kv"><span>Starter vehicle</span><b>{b.code === 'ON-CALL FS' ? 'One Water Pump, free' : 'One Rescue Pump, free'}</b></div>}{b.service === 'police' && (CAT as any).police.starter.calls.includes(b.code) && !g.policeStarter && <div className="kv"><span>Starter vehicles</span><b>Two Incident Response Vehicles, free</b></div>}{(b as any).cells ? <div className="kv"><span>Cells</span><b>{(b as any).cells}</b></div> : null}<Cost cost={bPrice(g, b)} /><After g={g} cost={bPrice(g, b)} /></>}
       onConfirm={async (lat: number, lng: number, name: string) => { const r = await act({ type: 'SHOP_BUY_BUILDING', code: b.code, lat, lng, name }); if (r?.ok) { toast('ok', r.starter ? `${r.name} built, with ${r.starter}.` : `${r.name} built.`); setB(null); } return r; }} />}
   </>);
 }

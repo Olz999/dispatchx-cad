@@ -137,6 +137,7 @@ const methods = {
     this.tl(inc, `Resource ${res.callsign} arrived at scene`);
     if (!inc.firstArrivalAt) {
       inc.firstArrivalAt = sim; inc.responseSec = Math.round((sim - inc.createdAt) / 1000); inc.lastWork = sim;
+      if (inc.service === 'police' && !inc.arrestRolled) this.policeRollArrest(inc);   // does this job end in an arrest?
       const fs = this.svcStats(inc.service); fs.respTotal += inc.responseSec; fs.respCount++;   // fire keeps its own response figures, so the ambulance ones stay as they were
       inc.targetMet = inc.responseSec <= this.incTarget(inc);
       const mm = Math.floor(inc.responseSec / 60), ss = String(inc.responseSec % 60).padStart(2, '0');
@@ -163,7 +164,7 @@ const methods = {
       const done = inc.workDone >= need;
       if (done && m.missingEssential.length) { this.addFlag(inc, 'Awaiting Essential Vehicle'); if (!inc.essentialNoted) { inc.essentialNoted = true; this.tl(inc, `Work is complete but the incident cannot close until it has: ${m.missingEssential.join(', ')}`); } }
       const end = done && !m.missingEssential.length ? sim : sim + Math.max(2000, ((need - inc.workDone) / rate) * MIN);
-      for (const r of scene) r.dwellUntil = end;
+      if (!(inc.arrest && inc.custodyState)) for (const r of scene) r.dwellUntil = end;   // once there is an arrest, the custody steps set the timing
     }
   },
   /** A fire crew has finished: it goes to Clear where it is. There is nothing to decide about hospitals. */

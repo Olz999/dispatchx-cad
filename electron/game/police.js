@@ -82,6 +82,7 @@ const methods = {
   policeFinishScene(res, inc) {
     const sim = this.s.clock.sim, need = inc.workMin * (this.s.rules.timeScale || 1), m = this.fireMatch(inc);
     if (inc.workDone < need || m.missingEssential.length) { res.dwellUntil = sim + 3000; return; }
+    if (inc.arrest) { this.policeCustodyStep(res, inc); return; }
     this.clearInPlace(res, inc);
   },
   /** Raise or lower a police incident's grade by hand. Only Emergency, Priority and Response24 can be moved. */

@@ -23,7 +23,7 @@ const REQUIRED_BY_GROUP = {
   'rtc-motorcyclist': 2, 'crush-injury': 2, 'fall-height': 2, 'childbirth-complicated': 2,
 };
 const NO_ALLOC = new Set(['OOS UNAVAILABLE', 'END OF SHIFT', 'CREW EMERGENCY', 'MEAL BREAK']);  // cannot be allocated at all (OOS AVAILABLE can, in an emergency)
-const BUSY = new Set(['ALLOCATED', 'MOBILE', 'AT SCENE', 'TRANSPORTING', 'AT HOSPITAL', 'HANDOVER']);
+const BUSY = new Set(['ALLOCATED', 'MOBILE', 'AT SCENE', 'TRANSPORTING', 'AT HOSPITAL', 'HANDOVER', 'AT CUSTODY', 'BOOKING IN']);
 const CLOSE_REASONS = new Set(['No longer required', 'False alarm / good intent', 'Duplicate incident', 'Cancelled by caller']);
 const { conveyChance } = require('./conveyance');
 const CONVEY_CHANCE = { 1: 0.95, 2: 0.85, 3: 0.55, 4: 0.3, 5: 1, 6: 0 };   // Urgent (HCP) patients always need hospital
@@ -359,6 +359,7 @@ class Engine {
     this.expireCalls();
     this.moveResources();
     this.tickFire(c.sim);   // runs for fire and police incidents
+    this.tickCustody();
     this.progressResources();
     this.syncIncidents();
     if (this.tickN % 3 === 0) this.updateLocations();
@@ -619,7 +620,7 @@ class Engine {
   standDown(callsign, reason = 'Stood down by dispatcher') {
     const r = this.s.resources.find((x) => x.callsign === callsign);
     if (!r || !BUSY.has(r.status)) return { ok: false, error: 'That vehicle is not committed to an incident.' };
-    if (['TRANSPORTING', 'AT HOSPITAL', 'HANDOVER'].includes(r.status)) return { ok: false, error: `${callsign} has a patient on board and cannot be stood down or redirected.` };
+    if (['TRANSPORTING', 'AT HOSPITAL', 'HANDOVER', 'AT CUSTODY', 'BOOKING IN'].includes(r.status)) return { ok: false, error: `${callsign} has a patient or prisoner on board and cannot be stood down or redirected.` };
     const inc = this.incidentOf(r);
     if (inc) {
       if (inc.conveyingBy === r.callsign) inc.conveyingBy = null;
@@ -684,6 +685,7 @@ class Engine {
       res.dest = { lat: inc.lat, lng: inc.lng, kind: 'incident' };
     } else if (res.status === 'TRANSPORTING') {
       // The destination is whatever the dispatcher confirmed. It can't be changed once the crew has left the scene.
+      if (inc && inc.service === 'police') { res.dest = this.custodyDest(res, inc); if (!res.dest) { this.clearInPlace(res, inc); } return; }
       const h = (inc && inc.hospitalId && this.s.hospitals.find((x) => x.id === inc.hospitalId)) || this.chooseHospital(res.lat, res.lng);
       res.dest = { lat: h.lat, lng: h.lng, kind: 'hospital', name: h.name };
       if (inc) { inc.hospital = h.name; inc.hospitalId = h.id; }
@@ -741,6 +743,8 @@ class Engine {
           this.log('bad', `${res.callsign} on scene at ${inc.id} in ${mm}:${ss}. Target missed${inc.penalty ? `, -${inc.penalty} credits` : ''}.`); this.alert('onScene', { text: `${res.callsign} on scene at ${inc.id} in ${mm}:${ss}. Target missed.`, incidentId: inc.id });
         }
       }
+    } else if (res.status === 'TRANSPORTING' && inc && inc.service === 'police') {
+      this.arriveAtCustody(res, inc);
     } else if (res.status === 'TRANSPORTING') {
       res.status = 'AT HOSPITAL'; res.dest = null; res.hospitalName = inc?.hospital || res.hospitalName || 'Hospital';
       res.hospitalId = inc?.hospitalId || res.hospitalId || null;
@@ -778,6 +782,7 @@ class Engine {
       else if (res.status === 'AT HOSPITAL' && res.redirectTo && sim >= res.dwellUntil) this.redirectAfterRefusal(res);
       else if (res.status === 'AT HOSPITAL' && sim >= res.dwellUntil) { this.tl(this.incidentOf(res), `Resource ${res.callsign} began handover at ${res.hospitalName || 'hospital'}`); res.status = 'HANDOVER'; res.dwellUntil = sim + (this.s.rules.handoverDurMin ?? 3) * MIN * this.s.rules.timeScale; }
       else if (res.status === 'HANDOVER' && sim >= res.dwellUntil) this.goClear(res);
+      else if (res.status === 'BOOKING IN' && sim >= res.dwellUntil) this.goClear(res);
     }
   }
 
@@ -914,6 +919,7 @@ class Engine {
       if (rs.length === 0) st = inc.firstArrivalAt && !inc.keepOpen ? 'CLEARED' : 'UNALLOCATED';
       else if (rs.some((r) => r.status === 'TRANSPORTING')) st = 'CONVEYING';
       else if (rs.some((r) => r.status === 'AT HOSPITAL' || r.status === 'HANDOVER')) st = 'AT HOSPITAL';
+      else if (rs.some((r) => r.status === 'AT CUSTODY' || r.status === 'BOOKING IN')) st = 'AT CUSTODY';
       else if (rs.some((r) => r.status === 'AT SCENE')) st = 'ON SCENE';
       else st = 'ALLOCATED';
       if (!inc.firstArrivalAt && !inc.escalated && (sim - inc.createdAt) / 1000 > this.incTarget(inc) * 1.5) { inc.escalated = true; this.tl(inc, 'Incident escalated for urgent review'); this.alert('escalated', { title: 'INCIDENT ESCALATED', text: `${inc.id} · urgent review`, incidentId: inc.id }); }
@@ -944,7 +950,7 @@ class Engine {
   updateLocations() {
     for (const r of this.s.resources) {
       if (r.status === 'AT POST' || r.status === 'OOS AVAILABLE' || r.status === 'OOS UNAVAILABLE' || r.status === 'END OF SHIFT') { r.locationText = this.postOf(r).name; r.street = ''; }
-      else if (r.status === 'AT HOSPITAL' || r.status === 'HANDOVER') r.locationText = r.hospitalName || (this.incidentOf(r)?.hospital) || 'Hospital';
+      else if (r.status === 'AT HOSPITAL' || r.status === 'HANDOVER' || r.status === 'AT CUSTODY' || r.status === 'BOOKING IN') r.locationText = r.hospitalName || (this.incidentOf(r)?.hospital) || 'Hospital';
       else r.locationText = this.placeName(r) || r.street || this.streetAt(r.lat, r.lng) || (this.incidentOf(r) ? this.streetOfText(this.incidentOf(r).location) : '') || '';
     }
   }
@@ -1144,6 +1150,8 @@ class Engine {
         st.vehicleOrder = (Array.isArray(a.order) ? a.order : []).filter((c, i, arr) => here.has(c) && arr.indexOf(c) === i);
         return { ok: true };
       }
+      case 'CUSTODY_CONFIRM': return this.custodyConfirm(a.incidentId, a.suiteId);
+      case 'CUSTODY_RELEASE': return this.custodyRelease(a.incidentId);
       case 'TRANSPORT_DISCHARGE': return this.transportDischarge(a.incidentId);
       case 'TRANSPORT_CONFIRM': return this.transportConfirm(a.incidentId, a.hospitalId, !!a.prealert);
       case 'POLICE_SPAWN': { if (!this.policeOwned()) return { ok: false, error: 'Build a police station that takes calls first.' }; const inc = await this.spawnPoliceIncident(a.typeId || null); return inc ? { ok: true, incidentId: inc.id } : { ok: false, error: 'No police incident could be created right now.' }; }
@@ -1203,5 +1211,6 @@ require('./services').install(Engine);
 require('./fire').install(Engine);
 require('./firecall').install(Engine);
 require('./police').install(Engine);
+require('./custody').install(Engine);
 require('./ssp').install(Engine); require('./catalogue').install(Engine);
 module.exports = { Engine };

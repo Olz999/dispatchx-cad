@@ -151,7 +151,7 @@ const STATUS_INFO: Record<string, [string, string, string]> = {
   'AT POST': ['Waiting at a post or station.', 'Yes', 'Yes'], 'TO POST': ['Driving to a post or station. Can be diverted.', 'Yes', 'Yes (change or cancel)'],
   'ALLOCATED': ['Assigned to an incident, not yet moving.', 'No', 'No'], 'MOBILE': ['Travelling to an incident.', 'No', 'No'],
   'AT SCENE': ['At the incident.', 'No', 'No'], 'TRANSPORTING': ['Conveying a patient.', 'No', 'No'], 'AT HOSPITAL': ['At hospital, until clear.', 'No', 'Only once clear'],
-  'HANDOVER': ['Handing over at hospital.', 'No', 'No'], 'MEAL BREAK': ['On a meal break.', 'No', 'No'],
+  'HANDOVER': ['Handing over at hospital.', 'No', 'No'], 'AT CUSTODY': ['At a Custody Suite, until booked in.', 'No', 'No'], 'BOOKING IN': ['Booking a prisoner in.', 'No', 'No'], 'MEAL BREAK': ['On a meal break.', 'No', 'No'],
   'OOS AVAILABLE': ['Out of service but could be recalled.', 'Emergencies only', 'No'], 'OOS UNAVAILABLE': ['Out of service (servicing, off road).', 'No', 'No'],
   'END OF SHIFT': ['Crew off duty.', 'No', 'No'], 'CREW EMERGENCY': ['Crew has raised an emergency.', 'No', 'No'],
 };

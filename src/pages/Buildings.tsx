@@ -54,6 +54,7 @@ export default function Buildings({ g }: { g: any }) {
           <button key={r.callsign} {...dnd(st, r)} className={`slot2 full dnd t-${VEH[r.type]?.tone || 'blue'}${over === r.callsign ? ' over' : ''}`} title={`${r.callsign} · ${vname(r.type)} · ${statusLabel(statusText(r, now))}. Drag to move.`} onClick={() => setRes(r.callsign)}>
             <Icon n={VEH[r.type]?.icon || 'truck'} size={18} /><span className="mono">{r.callsign}</span></button>) : <div key={'f' + i} className="slot2" title="Free space. Drop a vehicle here to move it to the end." onDragOver={(e) => { if (drag.current) e.preventDefault(); }} onDrop={(e) => { e.preventDefault(); const d = drag.current; drag.current = null; setOver(null); if (d) moveTo(st, d, null); }}><Icon n="plus" size={14} />Free</div>)}</div>
           : <p className="muted small">This building has no vehicle parking.</p>}
+        {st.code === 'CUSTODY' && (() => { const tot = st.cellsTotal ?? ((b?.cells || 0) + 5 * (up.cells || 0)), used = st.cellsUsed || 0; return <><div className="sub-h row between"><span>Cells ({used} of {tot} in use)</span></div><Meter wide v={tot ? (used / tot) * 100 : 0} tone={used >= tot ? 'red' : 'blue'} /></>; })()}
         <div className="sub-h">Facilities</div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {(b?.upgrades || []).map((u: string) => { const d: any = (CAT.buildingUpgrades as any)[u], have = up[u] || 0, max = have >= d.max, um = UPG[u];

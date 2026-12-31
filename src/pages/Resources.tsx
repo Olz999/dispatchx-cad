@@ -14,14 +14,14 @@ const COLS = [
 ];
 // Stack order: emergencies first, then free vehicles, then the job lifecycle in order, then posts, with out-of-service at the bottom.
 const RANK: Record<string, number> = {
-  'CREW EMERGENCY': 0, 'AVAILABLE': 1, 'CLEAR': 1, 'ALLOCATED': 2, 'MOBILE': 3, 'AT SCENE': 4, 'TRANSPORTING': 5, 'AT HOSPITAL': 6, 'HANDOVER': 7,
+  'CREW EMERGENCY': 0, 'AVAILABLE': 1, 'CLEAR': 1, 'ALLOCATED': 2, 'MOBILE': 3, 'AT SCENE': 4, 'TRANSPORTING': 5, 'AT HOSPITAL': 6, 'HANDOVER': 7, 'AT CUSTODY': 6, 'BOOKING IN': 7,
   'TO POST': 8, 'AT POST': 9, 'MEAL BREAK': 9.5, 'END OF SHIFT': 10, 'OOS AVAILABLE': 11, 'OOS UNAVAILABLE': 12,
 };
 const TYPE = { DCA: 'Double crewed ambulance (DCA)', SRV: 'Single response vehicle (SRV)', OTL: 'Operational team leader (OTL)' } as any;
 (CAT.vehicles as any[]).filter((x) => x.service === 'fire' || x.service === 'police').forEach((x) => { TYPE[x.code] = `${x.name} (${x.code})`; });
-const STATUSES = ['AVAILABLE', 'TO POST', 'AT POST', 'ALLOCATED', 'MOBILE', 'AT SCENE', 'TRANSPORTING', 'AT HOSPITAL', 'HANDOVER', 'CLEAR', 'MEAL BREAK', 'OOS AVAILABLE', 'OOS UNAVAILABLE', 'END OF SHIFT', 'CREW EMERGENCY'];
+const STATUSES = ['AVAILABLE', 'TO POST', 'AT POST', 'ALLOCATED', 'MOBILE', 'AT SCENE', 'TRANSPORTING', 'AT HOSPITAL', 'HANDOVER', 'AT CUSTODY', 'BOOKING IN', 'CLEAR', 'MEAL BREAK', 'OOS AVAILABLE', 'OOS UNAVAILABLE', 'END OF SHIFT', 'CREW EMERGENCY'];
 
-const etaText = (r: any, now: number) => r.status === 'ALLOCATED' ? 'Turning out…' : ['AT SCENE', 'AT HOSPITAL', 'HANDOVER'].includes(r.status) && r.dwellUntil > now ? `Time remaining ${mmss((r.dwellUntil - now) / 1000)}` : r.etaAt > 0 && ['MOBILE', 'TRANSPORTING', 'TO POST'].includes(r.status) ? `ETA ${mmss((r.etaAt - now) / 1000)}` : '';
+const etaText = (r: any, now: number) => r.status === 'ALLOCATED' ? 'Turning out…' : ['AT SCENE', 'AT HOSPITAL', 'HANDOVER', 'BOOKING IN'].includes(r.status) && r.dwellUntil > now ? `Time remaining ${mmss((r.dwellUntil - now) / 1000)}` : r.etaAt > 0 && ['MOBILE', 'TRANSPORTING', 'TO POST'].includes(r.status) ? `ETA ${mmss((r.etaAt - now) / 1000)}` : '';
 
 export default function Resources({ g }: { g: any }) {
   useTicker();

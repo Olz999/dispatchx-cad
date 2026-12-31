@@ -28,7 +28,7 @@ const COLS = 12, GAP = 14, ROW = 84;
 const FLEET: [string, string, string[]][] = [
   ['Available', '#7dd3fc', ['AVAILABLE', 'CLEAR']], ['At / to post', '#ffdd00', ['AT POST', 'TO POST']],
   ['Allocated', '#7c3aed', ['ALLOCATED']], ['Mobile', '#dc2626', ['MOBILE']], ['At scene', '#ea580c', ['AT SCENE']],
-  ['Transporting', '#ca8a04', ['TRANSPORTING']], ['Hospital / handover', '#0d9488', ['AT HOSPITAL', 'HANDOVER']],
+  ['Transporting', '#ca8a04', ['TRANSPORTING']], ['Hospital / handover', '#0d9488', ['AT HOSPITAL', 'HANDOVER']], ['Custody', '#0d9488', ['AT CUSTODY', 'BOOKING IN']],
   ['Meal break', '#64748b', ['MEAL BREAK']], ['Out of service', '#6b7280', ['OOS AVAILABLE', 'OOS UNAVAILABLE', 'END OF SHIFT']], ['Crew emergency', '#b91c1c', ['CREW EMERGENCY']],
 ];
 const colourOf = (status: string) => FLEET.find((f) => f[2].includes(status))?.[1] || '#6b7280';
@@ -97,7 +97,7 @@ export default function Dashboard({ g }: { g: any }) {
   const open = g.incidents.filter((i: any) => i.status !== 'CLEARED' && svcOf(i) === sv);
   const waiting = open.filter((i: any) => i.status === 'UNALLOCATED');
   const free = ['AT POST', 'TO POST', 'CLEAR', 'AVAILABLE'].reduce((n, x) => n + count(x), 0);
-  const busyN = ['ALLOCATED', 'MOBILE', 'AT SCENE', 'TRANSPORTING', 'AT HOSPITAL', 'HANDOVER'].reduce((n, x) => n + count(x), 0);
+  const busyN = ['ALLOCATED', 'MOBILE', 'AT SCENE', 'TRANSPORTING', 'AT HOSPITAL', 'HANDOVER', 'AT CUSTODY', 'BOOKING IN'].reduce((n, x) => n + count(x), 0);
   const out = amb.length - free - busyN;
   const ringing = g.calls.queue.filter((c: any) => c.state === 'ringing').length, active = g.calls.queue.filter((c: any) => c.state === 'active');
   const lastHour = g.incidents.filter((i: any) => now - i.createdAt < 3600000).length;
