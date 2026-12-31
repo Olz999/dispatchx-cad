@@ -126,7 +126,7 @@ export default function Dashboard({ g }: { g: any }) {
           {fleet.map((x) => { const len = (x.n / tot) * 100; const el = <circle key={x.label} cx="20" cy="20" r={R} fill="none" stroke={x.colour} strokeWidth="5" strokeDasharray={`${Math.max(0, len - 0.6)} ${100 - len + 0.6}`} strokeDashoffset={-off} transform="rotate(-90 20 20)" style={{ transition: 'all .8s' }} />; off += len; return el; })}
           <text x="20" y="21" textAnchor="middle" fontSize="8" fontWeight="800" fill="currentColor">{amb.length}</text><text x="20" y="26.5" textAnchor="middle" fontSize="2.8" fill="var(--muted)">VEHICLES</text></svg>
           <div className="legend">{fleet.map((x) => <span key={x.label}><em style={{ background: x.colour }} />{x.label}<b>{x.n}</b></span>)}</div></div>; }
-      case 'categories': { const C = (sv === 'fire' ? [11, 12, 13] : [1, 2, 3, 4, 5]).map((c) => ({ c, n: open.filter((i: any) => i.category === c).length })), m = Math.max(1, ...C.map((x) => x.n));
+      case 'categories': { const C = (sv === 'fire' ? [11, 12, 13] : sv === 'police' ? [21, 22, 23, 24, 25] : [1, 2, 3, 4, 5]).map((c) => ({ c, n: open.filter((i: any) => i.category === c).length })), m = Math.max(1, ...C.map((x) => x.n));
         return <div className="dbars">{C.map(({ c, n }) => <div className="catrow" key={c}><b style={{ width: 54 }}>{catShort(c)}</b><div className="bar"><i style={{ width: `${(n / m) * 100}%`, background: `var(--c${c})` }} /></div><span className="mono">{n}</span></div>)}</div>; }
       case 'perf': { const C = 2 * Math.PI * 40, arc = C / 2; return <div className="dgauge"><svg viewBox="0 0 100 62"><path d="M10 54 A40 40 0 0 1 90 54" fill="none" stroke="var(--line)" strokeWidth="10" strokeLinecap="round" /><path d="M10 54 A40 40 0 0 1 90 54" fill="none" stroke={pct >= 85 ? '#22c55e' : pct >= 60 ? '#f59e0b' : '#ef4444'} strokeWidth="10" strokeLinecap="round" opacity={judged ? 1 : 0} strokeDasharray={`${(arc * (judged ? pct : 0)) / 100} ${C}`} style={{ transition: 'all .8s' }} /><text x="50" y="48" textAnchor="middle" fontSize="19" fontWeight="800" fill="currentColor">{judged ? pct + '%' : '–'}</text><text x="50" y="58" textAnchor="middle" fontSize="6" fill="var(--muted)">TARGETS MET</text></svg>
         <div className="gs"><div><b>{st.callsHandled}</b><span>Calls handled</span></div><div><b>{st.callsAbandoned}</b><span>Abandoned</span></div><div><b>{avgResp ? mmss(avgResp) : 'n/a'}</b><span>Avg response</span></div><div><b>{st.targetsMissed}</b><span>Targets missed</span></div></div></div>; }
@@ -152,7 +152,7 @@ export default function Dashboard({ g }: { g: any }) {
   return (
     <div className="page dash">
       <div className="dash-top">
-        <div className="dash-hello"><h1>{hello}, Operator {g.operator.id}</h1><p><span className="dlive"><i />LIVE</span>{g.region.name} · {sv === 'fire' ? 'fire' : 'ambulance'} service<span className={'phase ' + String(phase).split(' ')[0]}>{phase}</span></p></div>
+        <div className="dash-hello"><h1>{hello}, Operator {g.operator.id}</h1><p><span className="dlive"><i />LIVE</span>{g.region.name} · {sv} service<span className={'phase ' + String(phase).split(' ')[0]}>{phase}</span></p></div>
         <div className="dash-clock"><b>{clock}</b><span>{date}</span></div>
         <div className="dash-actions">
           {edit && <><button className="btn" onClick={() => setPicker(!picker)}>Add widget{hidden.length ? ` (${hidden.length})` : ''}</button><button className="btn" onClick={() => commit(DEFAULT)}>Reset layout</button></>}

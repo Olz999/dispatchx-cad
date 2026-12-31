@@ -112,6 +112,14 @@ const methods = {
       const r = this.makeVehicle(vc, this.s.stations.find((x) => x.id === id)); this.s.resources.push(r); starter = r.callsign;
       this.log('good', `${nm} opens with a ${V(vc).name}, ${r.callsign}. It comes with the station at no charge.`);
     }
+    // The first police station that takes calls comes with two Incident Response Vehicles, free of charge.
+    if (b.service === 'police' && CAT.police.starter.calls.includes(code) && !this.s.policeStarter) {
+      this.s.policeStarter = true;
+      const st = this.s.stations.find((x) => x.id === id), vc = CAT.police.starter.vehicle, names = [];
+      for (let i = 0; i < CAT.police.starter.count; i++) { if (this.buildingUsed(st) >= this.buildingSpaces(st)) break; const r = this.makeVehicle(vc, st); this.s.resources.push(r); names.push(r.callsign); }
+      starter = names.join(' and ');
+      this.log('good', `${nm} opens with ${names.length} ${V(vc).name}${names.length === 1 ? '' : 's'}, ${starter}. They come with the station at no charge.`);
+    }
     return { ok: true, id, name: nm, starter };
   },
   shopBuyVehicle({ code, stationId }) {

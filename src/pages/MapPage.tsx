@@ -31,10 +31,10 @@ function describe(g: any, k: string): { tip: string; pop: string; off: number } 
   if (k.startsWith('st:')) {
     const s = g.stations.find((x: any) => x.id === k.slice(3)); if (!s) return { tip: '', pop: '', off: 18 };
     const n = g.resources.filter((r: any) => r.stationId === s.id).length, cap = spacesOf(s), up = s.upgrades || {};
-    const chips = [up.wash && 'Wash Bay', up.fuel && 'Fuel Bunker', up.workshop && 'Workshop', up.parking && `Additional Vehicle Parking ×${up.parking}`].filter(Boolean) as string[];
-    const fireSt = s.service === 'fire', bName = (BUILDING_TYPES.find((x) => x[0] === (s.code || 'STANDARD')) || [0, fireSt ? 'Fire Station' : 'Ambulance Station'])[1];
+    const chips = [up.wash && 'Wash Bay', up.fuel && 'Fuel Bunker', up.workshop && 'Workshop', up.cells && `Extra Cells ×${up.cells}`, up.parking && `Additional Vehicle Parking ×${up.parking}`].filter(Boolean) as string[];
+    const sName = s.service === 'fire' ? 'Fire' : s.service === 'police' ? 'Police' : 'Ambulance', bName = (BUILDING_TYPES.find((x) => x[0] === (s.code || 'STANDARD')) || [0, sName + ' Station'])[1];
     return { off: 20, tip: T(s.name, `${bName} · ${n}/${cap} vehicles`),
-      pop: `<div class="ph"><span class="pi ${fireSt ? 'red' : 'green'}"></span><h4>${esc(s.name)}</h4></div>${row('Type', bName)}${row('Service', fireSt ? 'Fire' : 'Ambulance')}${row('Address', esc(s.address || 'Not available yet'))}${row('Vehicles', `<em class="cap${n >= cap ? ' full' : ''}">${n}/${cap}</em>`)}${chips.length ? `<div class="pu"><small>Upgrades</small><div>${chips.map((c) => `<i>${esc(c)}</i>`).join('')}</div></div>` : ''}<button class="pbtn" data-pa="${k}">Manage Building</button>` };
+      pop: `<div class="ph"><span class="pi ${s.service === 'fire' ? 'red' : s.service === 'police' ? 'blue' : 'green'}"></span><h4>${esc(s.name)}</h4></div>${row('Type', bName)}${row('Service', sName)}${row('Address', esc(s.address || 'Not available yet'))}${row('Vehicles', `<em class="cap${n >= cap ? ' full' : ''}">${n}/${cap}</em>`)}${chips.length ? `<div class="pu"><small>Upgrades</small><div>${chips.map((c) => `<i>${esc(c)}</i>`).join('')}</div></div>` : ''}<button class="pbtn" data-pa="${k}">Manage Building</button>` };
   }
   if (k.startsWith('h:')) {
     const h = g.hospitals[+k.slice(2)]; if (!h) return { tip: '', pop: '', off: 18 };

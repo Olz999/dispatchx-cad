@@ -7,7 +7,7 @@ import { mergedGroups } from '../catalogue';
 import logoUrl from '../assets/logo.png';
 import { set, Card, Field, Select } from './sx';
 
-export const APP = { name: 'DispatchX CAD', version: '0.9.3', phase: 'Phase 7 in development', build: '2026.12.31.16', released: '31 Dec 2026' };
+export const APP = { name: 'DispatchX CAD', version: '0.10.0', phase: 'Phase 8 in development', build: '2026.12.31.20', released: '31 Dec 2026' };
 
 export function Updates() {
   const [u, setU] = useState<any>(null); const [busy, setBusy] = useState(false);
@@ -32,7 +32,7 @@ export function SysInfo({ g }: any) {
   const session = useMemo(() => 'S-' + Date.now().toString(36).toUpperCase().slice(-6) + '-' + Math.random().toString(36).slice(2, 5).toUpperCase(), []);
   const groups = mergedGroups(g.catalogue);
   const kv = (k: string, v: any) => <div className="formrow"><span>{k}</span><b className="mono" style={{ textAlign: 'right' }}>{v}</b></div>;
-  const mods: [string, boolean][] = [['Call Taking (ECAS 999)', true], ['Dispatch and allocation', true], ['Resources', true], ['Hospitals and transport', true], ['Buildings and Shop', true], ['System Status Plan', true], ['Map', true], ['Multiplayer', false], ['Police and Fire services', false]];
+  const mods: [string, boolean][] = [['Call Taking (ECAS 999)', true], ['Dispatch and allocation', true], ['Resources', true], ['Hospitals and transport', true], ['Buildings and Shop', true], ['System Status Plan', true], ['Map', true], ['Multiplayer', false], ['Fire service', true], ['Police service', false]];
   return (<>
     <Card icon="info" title="Application">
       {kv('Application name', APP.name)}{kv('Version number', APP.version + ' (' + APP.phase + ')')}{kv('Build number', APP.build)}{kv('Release date', APP.released)}{kv('Current session identifier', session)}
@@ -42,9 +42,9 @@ export function SysInfo({ g }: any) {
       {kv('Current game state', `${g.clock.paused ? 'Paused' : 'Running'} · ${g.incidents.filter((i: any) => i.status !== 'CLEARED').length} open incidents · ${g.resources.length} vehicles · ${g.stations.length} buildings`)}
       {kv('Screen set-up', g.settings.screenSetup === 'multi' ? 'Multiple screens' : 'Single screen')}
     </Card>
-    <Card icon="shield" title="Services" sub="Everything in the game carries a service tag. Fire arrives in Phase 7.">
-      {([['ambulance', 'Ambulance'], ['fire', 'Fire']] as const).map(([sv, nm]) => { const b = g.stations.filter((x: any) => (x.service || 'ambulance') === sv).length, v = g.resources.filter((x: any) => (x.service || 'ambulance') === sv).length, n = g.incidents.filter((x: any) => x.status !== 'CLEARED' && (x.service || 'ambulance') === sv).length;
-        return kv(nm, b || sv === 'ambulance' ? `${b} buildings · ${v} vehicles · ${n} open incidents` : 'No buildings yet. Fire calls only appear once you build a fire station.'); })}
+    <Card icon="shield" title="Services" sub="Everything in the game carries a service tag. Fire arrived in Phase 7 and Police in Phase 8.">
+      {([['ambulance', 'Ambulance'], ['fire', 'Fire'], ['police', 'Police']] as const).map(([sv, nm]) => { const b = g.stations.filter((x: any) => (x.service || 'ambulance') === sv).length, v = g.resources.filter((x: any) => (x.service || 'ambulance') === sv).length, n = g.incidents.filter((x: any) => x.status !== 'CLEARED' && (x.service || 'ambulance') === sv).length;
+        return kv(nm, b || sv === 'ambulance' ? `${b} buildings · ${v} vehicles · ${n} open incidents` : `No buildings yet. ${nm} calls only appear once you build a ${nm.toLowerCase()} station.`); })}
     </Card>
     <Card icon="box" title="Enabled CAD modules"><div className="legend">{mods.map(([n, on]) => <span key={n}><Badge tone={on ? 'green' : 'slate'}>{on ? 'On' : 'Not yet'}</Badge> {n}</span>)}</div></Card>
     <Card icon="map" title="Maps"><p className="sub" style={{ margin: 0 }}>Map tiles and data are cached on disk and requested through a rate-limited queue, so repeated views never hit OpenStreetMap twice.</p></Card>
@@ -61,8 +61,14 @@ const ITEMS: [string, string, St][] = [
   ['Phase 7 · Stage 3', 'Fire incidents, stacks and dispatching, with the Ambulance / Fire switcher', 'Completed'],
   ['Phase 7 · Stage 4', 'Linked incidents for joint jobs', 'Completed'],
   ['Phase 7 · Stage 5', 'Fire call taking: the "Which service do you need?" step and the fire question flow', 'Completed'],
-  ['Phase 7 · Stage 6', 'Overhaul polish', 'Testing'],
-  ['Phase 8', 'Police Service Integration', 'Planned'],
+  ['Phase 7 · Stage 6', 'Overhaul polish', 'Completed'],
+  ['Phase 8 · Stage 1', 'Police buildings and vehicles in the Shop', 'Testing'],
+  ['Phase 8 · Stage 2', 'Police incidents, stacks and dispatching, with the five grades', 'Planned'],
+  ['Phase 8 · Stage 3', 'Custody', 'Planned'],
+  ['Phase 8 · Stage 4', 'Timed calls: Response24 and Scheduled Appointments', 'Planned'],
+  ['Phase 8 · Stage 5', 'Linked incidents across all three services', 'Planned'],
+  ['Phase 8 · Stage 6', 'Police call taking', 'Planned'],
+  ['Phase 8 · Stage 7', 'Overhaul polish', 'Planned'],
   ['Phase 9', 'Online Multiplayer Development: sessions of up to 25 players, host roles and permissions, shared team incidents', 'Planned'],
   ['Phase 10', 'Apple (Mac) Development. Mac only for now, no mobile', 'Planned'],
   ['Specialist incidents', 'Special jobs for IRU, ATV, MCU, ACU and WV vehicles', 'Planned'],
@@ -81,7 +87,7 @@ export function Roadmap({ g }: any) {
     <Card icon="flame" title={title}>{!rows.length && <p className="empty">Nothing here right now.</p>}
       {rows.map(([n, t, s]) => <div className="queue-row" key={n}><Badge tone={TONE[s]}>{s}</Badge><b>{n}</b><span className="muted">{t}</span></div>)}</Card>); };
   return (<>
-    <Card icon="star" title="Current development phase"><div className="row" style={{ gap: 10 }}><Badge tone="blue">Phase 7 · Stage 6</Badge><span>Fire Service Integration is built and in final testing. It adds service tags, Required Services checks, fire buildings and vehicles in the Shop, fire incidents with their own stacks and dispatching, linked incidents for joint jobs, and fire call taking. Phase 8 is Police, Phase 9 is online multiplayer and Phase 10 is the Mac version.</span></div>
+    <Card icon="star" title="Current development phase"><div className="row" style={{ gap: 10 }}><Badge tone="blue">Phase 8 · Stage 1</Badge><span>Police Service Integration has started, in seven stages. Stage 1 adds police buildings and vehicles to the Shop, the Extra Cells upgrade, and Police in the service switcher. Fire Service Integration (Phase 7) is complete. Phase 9 is online multiplayer and Phase 10 is the Mac version.</span></div>
       <div className="legend" style={{ marginTop: 10 }}>{(['Planned', 'In Development', 'Testing', 'Completed', 'On Hold'] as St[]).map((s) => <span key={s}><Badge tone={TONE[s]}>{s}</Badge></span>)}</div></Card>
     {sec('Features in development', ['In Development', 'Testing'])}{sec('Planned features', ['Planned'])}{sec('Completed features', ['Completed'])}{sec('On hold', ['On Hold'])}
     <Card icon="warn" title="Known issues">{ISSUES.map((i) => <div className="queue-row" key={i}><Badge tone="red">Known</Badge><span>{i}</span></div>)}</Card>
@@ -98,6 +104,7 @@ export function Roadmap({ g }: any) {
 
 type Cat = 'New features' | 'Improvements' | 'Bug fixes' | 'Interface changes' | 'Configuration changes';
 const REL: { v: string; date: string; items: [Cat, string][] }[] = [
+  { v: '0.10.0', date: '31 Dec 2026', items: [['New features', 'Phase 8, Stage 1: eight police buildings and eleven police vehicles in the Shop, with a Police tab beside Ambulance and Fire'], ['New features', 'The first police station that takes calls (Neighbourhood, Police or Command) comes with two Incident Response Vehicles, free'], ['New features', 'Custody Suites have 10 cells, and a new Extra Cells upgrade adds 5 more (up to three times)'], ['New features', 'Police appears in the top-bar switcher, and on Resources, the Map and Buildings, once you own a police building'], ['Configuration changes', 'Police does not generate calls yet. Until you build a police building, the game is exactly as it was']] },
   { v: '0.9.3', date: '31 Dec 2026', items: [['New features', 'Phase 7, Stage 6, the overhaul polish: fire keeps its own response times and targets on the Dashboard, and Career statistics add both services together'], ['Bug fixes', 'Fire stations on the Map now say Fire Station and Fire in their pop-up, not Ambulance, and fire routes are drawn in red'], ['Bug fixes', 'A fire incident no longer shows patient rows, and it keeps the call transcript, in its Incident Details'], ['Configuration changes', 'Long test runs with ambulance and fire together found no faults: nothing stuck, no mixed-up vehicles and no crew sent to hospital']] },
   { v: '0.9.2', date: '31 Dec 2026', items: [['Configuration changes', 'Call taking takes the colour of the service on the call. A fire call uses red for the speech bubbles, tabs and accents. Ambulance stays green, and Police will be blue']] },
   { v: '0.9.1', date: '31 Dec 2026', items: [['New features', 'Phase 7, Stage 5: once you own a fire station, every 999 call starts with "Which service do you need?". Ambulance calls carry on as before'], ['New features', 'Fire calls ask six questions, then follow-up questions for the incident type. Answers can change the type, raise the grade, set Persons Reported and show hazard flags'], ['New features', 'The fire incident appears as soon as the address and what has happened are known, so crews can be sent while the call carries on'], ['New features', 'If someone is hurt or trapped, a linked ambulance incident is created, as long as an ambulance station covers the area'], ['New features', 'Fire calls ring in with the ambulance ones when calls are automatic. Call Volume has a button to ring a fire call now'], ['Configuration changes', 'Until you build a fire station, call taking is exactly as it was']] },

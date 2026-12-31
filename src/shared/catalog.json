@@ -189,6 +189,107 @@
    "service": "fire",
    "role": "support",
    "limit": 1
+  },
+  {
+   "code": "NPS",
+   "name": "Neighbourhood Police Station",
+   "spaces": 3,
+   "cost": 5000,
+   "upgrades": [
+    "parking",
+    "wash"
+   ],
+   "service": "police",
+   "role": "calls"
+  },
+  {
+   "code": "POLICE",
+   "name": "Police Station",
+   "spaces": 8,
+   "cost": 10000,
+   "upgrades": [
+    "parking",
+    "wash",
+    "fuel"
+   ],
+   "service": "police",
+   "role": "calls"
+  },
+  {
+   "code": "COMMAND PS",
+   "name": "Command Police Station",
+   "spaces": 14,
+   "cost": 30000,
+   "upgrades": [
+    "parking",
+    "wash",
+    "fuel",
+    "workshop"
+   ],
+   "service": "police",
+   "role": "calls"
+  },
+  {
+   "code": "ROADS",
+   "name": "Roads Policing Base",
+   "spaces": 6,
+   "cost": 35000,
+   "upgrades": [
+    "parking",
+    "wash",
+    "fuel"
+   ],
+   "service": "police",
+   "role": "specialist"
+  },
+  {
+   "code": "ARMED",
+   "name": "Armed Response Base",
+   "spaces": 4,
+   "cost": 35000,
+   "upgrades": [
+    "parking",
+    "wash",
+    "fuel"
+   ],
+   "service": "police",
+   "role": "specialist"
+  },
+  {
+   "code": "OSB",
+   "name": "Operational Support Base",
+   "spaces": 6,
+   "cost": 35000,
+   "upgrades": [
+    "parking",
+    "wash",
+    "fuel"
+   ],
+   "service": "police",
+   "role": "specialist"
+  },
+  {
+   "code": "CUSTODY",
+   "name": "Custody Suite",
+   "spaces": 2,
+   "cost": 20000,
+   "upgrades": [
+    "parking",
+    "cells"
+   ],
+   "service": "police",
+   "role": "support",
+   "cells": 10
+  },
+  {
+   "code": "PCR",
+   "name": "Police Control Room",
+   "spaces": 0,
+   "cost": 0,
+   "upgrades": [],
+   "service": "police",
+   "role": "support",
+   "limit": 1
   }
  ],
  "buildingUpgrades": {
@@ -215,6 +316,12 @@
    "what": "Vehicle repair and maintenance",
    "max": 1,
    "cost": 7000
+  },
+  "cells": {
+   "name": "Extra Cells",
+   "what": "Adds 5 cells to a Custody Suite",
+   "max": 3,
+   "cost": 5000
   }
  },
  "vehicles": [
@@ -570,6 +677,179 @@
    "caps": [
     "foam"
    ]
+  },
+  {
+   "code": "IRV",
+   "name": "Incident Response Vehicle",
+   "cost": 1000,
+   "crew": 2,
+   "prefix": "IR",
+   "at": [
+    "NPS",
+    "POLICE",
+    "COMMAND PS"
+   ],
+   "service": "police",
+   "caps": [
+    "response"
+   ]
+  },
+  {
+   "code": "PVAN",
+   "name": "Police Van",
+   "cost": 2000,
+   "crew": 2,
+   "prefix": "PV",
+   "at": [
+    "NPS",
+    "POLICE",
+    "COMMAND PS",
+    "CUSTODY"
+   ],
+   "service": "police",
+   "caps": [
+    "van"
+   ]
+  },
+  {
+   "code": "TC",
+   "name": "Traffic Car",
+   "cost": 3000,
+   "crew": 2,
+   "prefix": "TC",
+   "at": [
+    "POLICE",
+    "COMMAND PS",
+    "ROADS"
+   ],
+   "service": "police",
+   "caps": [
+    "traffic",
+    "response"
+   ]
+  },
+  {
+   "code": "DSU",
+   "name": "Dog Support Unit",
+   "cost": 4000,
+   "crew": 1,
+   "prefix": "DS",
+   "at": [
+    "POLICE",
+    "COMMAND PS",
+    "OSB"
+   ],
+   "service": "police",
+   "caps": [
+    "dog"
+   ]
+  },
+  {
+   "code": "DRONE",
+   "name": "Drone Vehicle",
+   "cost": 4000,
+   "crew": 2,
+   "prefix": "DR",
+   "at": [
+    "COMMAND PS",
+    "OSB"
+   ],
+   "service": "police",
+   "caps": [
+    "drone"
+   ]
+  },
+  {
+   "code": "CIU",
+   "name": "Collision Investigation Unit",
+   "cost": 6000,
+   "crew": 2,
+   "prefix": "CI",
+   "at": [
+    "COMMAND PS",
+    "ROADS"
+   ],
+   "service": "police",
+   "caps": [
+    "collision"
+   ]
+  },
+  {
+   "code": "PSU",
+   "name": "Police Support Unit Carrier",
+   "cost": 7000,
+   "crew": 7,
+   "prefix": "PSU",
+   "at": [
+    "COMMAND PS",
+    "OSB"
+   ],
+   "service": "police",
+   "caps": [
+    "psu"
+   ]
+  },
+  {
+   "code": "P-WV",
+   "name": "Welfare Vehicle",
+   "cost": 7500,
+   "crew": 2,
+   "prefix": "PW",
+   "at": [
+    "COMMAND PS",
+    "OSB"
+   ],
+   "service": "police",
+   "caps": [
+    "welfare"
+   ]
+  },
+  {
+   "code": "ARV",
+   "name": "Armed Response Vehicle",
+   "cost": 8000,
+   "crew": 3,
+   "prefix": "AR",
+   "at": [
+    "COMMAND PS",
+    "ARMED"
+   ],
+   "service": "police",
+   "caps": [
+    "armed"
+   ]
+  },
+  {
+   "code": "ATC",
+   "name": "Armed Traffic Car",
+   "cost": 9000,
+   "crew": 2,
+   "prefix": "AT",
+   "at": [
+    "COMMAND PS",
+    "ARMED",
+    "ROADS"
+   ],
+   "service": "police",
+   "caps": [
+    "traffic",
+    "armed"
+   ]
+  },
+  {
+   "code": "FPC",
+   "name": "Firearms Personnel Carrier",
+   "cost": 10000,
+   "crew": 6,
+   "prefix": "FP",
+   "at": [
+    "COMMAND PS",
+    "ARMED"
+   ],
+   "service": "police",
+   "caps": [
+    "carrier"
+   ]
   }
  ],
  "hospitalTypes": [
@@ -770,6 +1050,17 @@
    ],
    "vehicle": "R-PUMP",
    "onCallVehicle": "W-PUMP"
+  }
+ },
+ "police": {
+  "starter": {
+   "calls": [
+    "NPS",
+    "POLICE",
+    "COMMAND PS"
+   ],
+   "vehicle": "IRV",
+   "count": 2
   }
  }
 }

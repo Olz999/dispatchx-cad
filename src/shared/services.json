@@ -11,11 +11,18 @@
    "short": "FIRE",
    "colour": "#dc2626",
    "enabled": true
+  },
+  "police": {
+   "name": "Police",
+   "short": "POL",
+   "colour": "#2563eb",
+   "enabled": true
   }
  },
  "order": [
   "ambulance",
-  "fire"
+  "fire",
+  "police"
  ],
  "callBuildings": {
   "ambulance": null,
@@ -23,6 +30,11 @@
    "ON-CALL FS",
    "FIRE",
    "COMMAND"
+  ],
+  "police": [
+   "NPS",
+   "POLICE",
+   "COMMAND PS"
   ]
  },
  "note": "callBuildings lists the building codes that generate calls for a service. null means every building of that service (the ambulance rule as it has always been)."
