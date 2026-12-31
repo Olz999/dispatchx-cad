@@ -7,7 +7,7 @@ import { mergedGroups } from '../catalogue';
 import logoUrl from '../assets/logo.png';
 import { set, Card, Field, Select } from './sx';
 
-export const APP = { name: 'DispatchX CAD', version: '0.8.3', phase: 'Phase 7 in development', build: '2026.12.31.10', released: '31 Dec 2026' };
+export const APP = { name: 'DispatchX CAD', version: '0.8.4', phase: 'Phase 7 in development', build: '2026.12.31.11', released: '31 Dec 2026' };
 
 export function Updates() {
   const [u, setU] = useState<any>(null); const [busy, setBusy] = useState(false);
@@ -98,6 +98,7 @@ export function Roadmap({ g }: any) {
 
 type Cat = 'New features' | 'Improvements' | 'Bug fixes' | 'Interface changes' | 'Configuration changes';
 const REL: { v: string; date: string; items: [Cat, string][] }[] = [
+  { v: '0.8.4', date: '31 Dec 2026', items: [['Configuration changes', 'The Ambulance / Fire switch now sits between the screens button and the notifications button in the top bar'], ['New features', 'The Resources page has its own Ambulance / Fire buttons, so you can show both resource stacks at once. Each window remembers its choice, and one service always stays on show']] },
   { v: '0.8.3', date: '31 Dec 2026', items: [['Bug fixes', 'A fire station can now be built close to an ambulance station or hospital. The 120 m gap only applies between buildings of the same service, and different services need just 25 m'], ['Bug fixes', 'The "Too close" message now says how far away the nearest building is']] },
   { v: '0.8.2', date: '31 Dec 2026', items: [['New features', 'Phase 7, Stage 3: fire incidents with three grades (Emergency, Prompt, Non-Emergency), their own stacks and dispatching, and an Ambulance / Fire switch in the top bar'], ['New features', 'Full attendance: any suitable appliance can start a job, work is slower until the rest arrive, and full attendance pays a bonus. Essential vehicles such as the Rescue Pump are still required'], ['New features', 'On-call crews take two to three extra minutes to go mobile'], ['New features', 'Persons Reported calls sort to the top of their grade'], ['New features', 'A button in Call Volume creates a fire incident at once'], ['Configuration changes', 'Fire incidents never appear unless a fire station that takes calls is owned']] },
   { v: '0.8.1', date: '31 Dec 2026', items: [['New features', 'Phase 7, Stage 2: seven fire buildings and thirteen fire vehicles in the Shop, with an Ambulance / Fire switch'], ['New features', 'The first fire station that takes calls comes with one pump, free: a Rescue Pump, or a Water Pump for an On-Call Fire Station'], ['New features', 'Fire buildings and vehicles show on the Map, Buildings and Resources pages'], ['Configuration changes', 'Dashboard, Standby Posts and ambulance dispatch only count ambulance vehicles; a fire vehicle cannot be sent to an ambulance incident']] },

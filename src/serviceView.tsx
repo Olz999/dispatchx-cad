@@ -25,3 +25,32 @@ export function ServiceSwitch({ g }: { g: any }) {
     </div>
   );
 }
+
+/** The Resources page can show several services at once. Until the player picks, it follows the top-bar switch. */
+const RKEY = 'dx.resourceServices', REV = 'dx-resource-services';
+const readR = (): string[] | null => { try { const v = JSON.parse(sessionStorage.getItem(RKEY) || 'null'); return Array.isArray(v) && v.length ? v.filter((x: string) => (SVC.services as any)[x]) : null; } catch { return null; } };
+export function useResourceServices(g: any): [string[], (s: string) => void] {
+  const [sv] = useService(g);
+  const [pick, setPick] = useState<string[] | null>(readR);
+  useEffect(() => { const f = () => setPick(readR()); window.addEventListener(REV, f); return () => window.removeEventListener(REV, f); }, []);
+  const eff = hasFire(g) ? (pick && pick.length ? pick : [sv]) : ['ambulance'];
+  const toggle = (s: string) => {
+    const next = eff.includes(s) ? eff.filter((x) => x !== s) : [...eff, s];
+    if (!next.length) return;   // always keep one on show
+    const ordered = SVC.order.filter((x) => next.includes(x));
+    try { if (ordered.length === 1 && ordered[0] === sv) sessionStorage.removeItem(RKEY); else sessionStorage.setItem(RKEY, JSON.stringify(ordered)); } catch { /* fine */ }
+    window.dispatchEvent(new Event(REV));
+  };
+  return [SVC.order.filter((x) => eff.includes(x)), toggle];
+}
+
+/** Toggle buttons for the services shown on the Resources page. */
+export function ResourceServiceToggle({ g }: { g: any }) {
+  const [on, toggle] = useResourceServices(g);
+  if (!hasFire(g)) return null;
+  return (
+    <div className="seg svcsw" role="group" aria-label="Services shown on this page">
+      {SVC.order.map((k) => <button key={k} aria-pressed={on.includes(k)} className={on.includes(k) ? 'on ' + k : k} onClick={() => toggle(k)} title={`${on.includes(k) ? 'Hide' : 'Show'} ${(SVC.services as any)[k].name} resources`}>{(SVC.services as any)[k].name}</button>)}
+    </div>
+  );
+}

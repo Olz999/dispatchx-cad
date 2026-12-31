@@ -344,9 +344,9 @@ export default function App() {
           <nav className="tb-nav">
             {TOP.map((n) => <a key={n.path} href={`#${n.path}`} className={section === n.path ? 'active' : ''}><Icon n={n.icon} size={16} />{n.label}</a>)}
           </nav>
-          <ServiceSwitch g={g} />
           <span className="tb-sep" />
           {g.settings.screenSetup === 'multi' && <ScreensMenu />}
+          <ServiceSwitch g={g} />
           <History g={g} />
           <Banners g={g} />
           <SoundAlerts g={g} />

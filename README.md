@@ -4,7 +4,7 @@ A realistic UK emergency dispatch simulation, starting with the ambulance servic
 
 Police and Fire are planned for later, so DispatchX is the name for the whole game.
 
-**Current version:** 0.8.3 (Phase 7, Fire Service Integration, in development). Windows is the main target.
+**Current version:** 0.8.4 (Phase 7, Fire Service Integration, in development). Windows is the main target.
 
 ## Features
 
